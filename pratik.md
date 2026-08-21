@@ -1,6 +1,6 @@
 THIS IS FOR MY REFFERENCE FOR GIT USES.  :
 
-
+how are you pratik !!
 
 git add .
 git commit -m "Initial commit"
