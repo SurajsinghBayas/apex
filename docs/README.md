@@ -16,5 +16,5 @@ This folder contains all project documentation organized by type.
 |------|-------|-------|
 | [`legend-engine.md`](./research/legend-engine.md) | Suraj Bayas | #13 |
 | [`backend-infra.md`](./research/backend-infra.md) | Tarang Shah | #14 |
-| [`frontend-realtime.md`](./research/frontend-realtime.md) | Aman Rahangdale | — |
-| [`ux-and-auth.md`](./research/ux-and-auth.md) | Pratik Amane | — |
+| [`frontend-realtime.md`](./research/frontend-realtime.md) | Pratik Amane | #15 |
+| [`ux-and-auth.md`](./research/ux-and-auth.md) | Aman Rahangdale | #16 |
