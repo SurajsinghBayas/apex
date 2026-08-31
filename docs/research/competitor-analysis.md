@@ -1,7 +1,7 @@
 # Competitor Analysis & Market Positioning
 
 > **Issue:** [#17 — [RESEARCH] All — Competitor Analysis & Market Positioning](https://github.com/SurajsinghBayas/apex/issues/17)
-> **Contributors:** Suraj (CrewAI, LangGraph), Tarang (AutoGen, OpenAI Assistants), Aman (Dify, Flowise)
+> **Contributors:** Suraj (CrewAI, LangGraph), Tarang (AutoGen, OpenAI Assistants), Aman (Dify, Flowise), Pratik (Issue Author, Research Lead)
 > **Status:** Complete
 > **Completed:** 2026-08-31
 
