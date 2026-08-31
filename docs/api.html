@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex — API Reference</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0a;
+      --surface:   #111111;
+      --border:    #222222;
+      --muted:     #333333;
+      --text:      #e5e5e5;
+      --dim:       #888888;
+      --amber:     #F59E0B;
+      --amber-dim: #92600A;
+      --green:     #22c55e;
+      --red:       #ef4444;
+      --blue:      #3b82f6;
+      --purple:    #a78bfa;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      width: 240px;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0 48px;
+    }
+
+    nav::-webkit-scrollbar { width: 4px; }
+    nav::-webkit-scrollbar-track { background: transparent; }
+    nav::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    .nav-logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .nav-logo span {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--amber);
+    }
+
+    .nav-logo small {
+      display: block;
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    .nav-section {
+      padding: 8px 20px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    nav a {
+      display: block;
+      padding: 5px 20px;
+      font-size: 13px;
+      color: var(--dim);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--text);
+      border-left-color: var(--amber);
+      background: rgba(245,158,11,0.04);
+    }
+
+    /* ── Main ── */
+    main {
+      margin-left: 240px;
+      padding: 48px 60px;
+      max-width: 900px;
+      flex: 1;
+    }
+
+    /* ── Typography ── */
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--dim);
+      font-size: 14px;
+      margin-bottom: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subtitle code {
+      background: var(--muted);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 56px 0 20px;
+      padding-top: 56px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+    h3 {
+      margin: 32px 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    p { margin: 10px 0; color: var(--dim); }
+
+    /* ── Endpoint cards ── */
+    .endpoint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .method {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .method-get    { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .method-post   { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .method-patch  { background: rgba(59,130,246,0.12); color: var(--blue);  }
+    .method-delete { background: rgba(239,68,68,0.12);  color: var(--red);   }
+
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .auth-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: rgba(167,139,250,0.1);
+      color: var(--purple);
+      border: 1px solid rgba(167,139,250,0.2);
+    }
+
+    .rate-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: rgba(239,68,68,0.1);
+      color: var(--red);
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+
+    .endpoint-body { padding: 20px; }
+
+    .endpoint-desc { color: var(--dim); font-size: 13px; margin-bottom: 16px; }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(34,34,34,0.6);
+      color: var(--dim);
+      vertical-align: top;
+    }
+
+    td:first-child {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .req { color: var(--amber); font-size: 11px; font-weight: 600; }
+    .opt { color: var(--dim);   font-size: 11px; }
+
+    /* ── Code blocks ── */
+    .code-label {
+      font-size: 11px;
+      color: var(--dim);
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    pre {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    pre::-webkit-scrollbar { height: 4px; }
+    pre::-webkit-scrollbar-track { background: transparent; }
+    pre::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    .str  { color: #86efac; }
+    .key  { color: #93c5fd; }
+    .num  { color: #fbbf24; }
+    .bool { color: #c084fc; }
+    .null { color: #94a3b8; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--muted);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    /* ── Status badges ── */
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    .s200 { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .s201 { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .s204 { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .s400 { background: rgba(239,68,68,0.12);  color: var(--red);   }
+    .s401 { background: rgba(239,68,68,0.12);  color: var(--red);   }
+    .s403 { background: rgba(239,68,68,0.12);  color: var(--red);   }
+    .s404 { background: rgba(239,68,68,0.12);  color: var(--red);   }
+    .s409 { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .s429 { background: rgba(239,68,68,0.12);  color: var(--red);   }
+
+    .responses { margin-top: 12px; }
+    .response-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .response-row:last-child { border-bottom: none; }
+    .response-desc { color: var(--dim); font-size: 13px; }
+
+    /* ── SSE events table ── */
+    .sse-event-type {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amber);
+      background: rgba(245,158,11,0.08);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    /* ── Info boxes ── */
+    .info-box {
+      border-left: 3px solid var(--amber);
+      background: rgba(245,158,11,0.05);
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .security-box {
+      border-left: 3px solid var(--purple);
+      background: rgba(167,139,250,0.05);
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    /* ── Misc ── */
+    .divider { height: 1px; background: var(--border); margin: 40px 0; }
+
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { color: var(--dim); margin: 4px 0; font-size: 13px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .tag-amber  { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .tag-green  { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .tag-purple { background: rgba(167,139,250,0.12); color: var(--purple); }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      main { margin-left: 0; padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar Navigation ── -->
+<nav id="sidebar">
+  <div class="nav-logo">
+    <span>Apex</span>
+    <small>Backend API Reference v1.0</small>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <a href="#overview">Base URL &amp; Auth</a>
+  <a href="#errors">Error Format</a>
+  <a href="#rate-limits">Rate Limits</a>
+  <a href="#security">Security</a>
+
+  <div class="nav-section">Auth</div>
+  <a href="#auth-register">POST /auth/register</a>
+  <a href="#auth-login">POST /auth/login</a>
+
+  <div class="nav-section">Projects</div>
+  <a href="#projects-list">GET /projects</a>
+  <a href="#projects-get">GET /projects/:id</a>
+  <a href="#projects-create">POST /projects</a>
+  <a href="#projects-update">PATCH /projects/:id</a>
+  <a href="#projects-delete">DELETE /projects/:id</a>
+
+  <div class="nav-section">Model Configs</div>
+  <a href="#mc-create">POST /model-configs</a>
+  <a href="#mc-list">GET /model-configs</a>
+  <a href="#mc-get">GET /model-configs/:id</a>
+  <a href="#mc-update">PATCH /model-configs/:id</a>
+  <a href="#mc-delete">DELETE /model-configs/:id</a>
+
+  <div class="nav-section">Anchors</div>
+  <a href="#anchors-create">POST /anchors</a>
+  <a href="#anchors-list">GET /anchors</a>
+  <a href="#anchors-get">GET /anchors/:id</a>
+  <a href="#anchors-update">PATCH /anchors/:id</a>
+  <a href="#anchors-delete">DELETE /anchors/:id</a>
+  <a href="#anchors-inject">POST /anchors/:id/inject</a>
+
+  <div class="nav-section">Sessions</div>
+  <a href="#session-start">POST /session/start</a>
+  <a href="#session-get">GET /session/:id</a>
+  <a href="#session-stream">GET /session/:id/stream</a>
+
+  <div class="nav-section">System</div>
+  <a href="#health">GET /health</a>
+  <a href="#env">Environment Vars</a>
+</nav>
+
+<!-- ── Main Content ── -->
+<main>
+
+  <!-- Overview -->
+  <section id="overview">
+    <h1>Apex API Reference</h1>
+    <div class="subtitle">
+      Multi-agent AI harness — Legend orchestrator + Anchor workers<br><br>
+      <strong>Base URL</strong> &nbsp;<code>http://localhost:3001</code> (dev) &nbsp;·&nbsp; <code>https://api.apex.ai</code> (prod)<br>
+      <strong>Auth</strong> &nbsp;Bearer token — <code>Authorization: Bearer &lt;token&gt;</code><br>
+      <strong>Content-Type</strong> &nbsp;<code>application/json</code> for all request bodies<br>
+      <strong>Timestamps</strong> &nbsp;ISO 8601 UTC
+    </div>
+  </section>
+
+  <!-- Auth Section -->
+  <h2>Authentication</h2>
+
+  <div class="endpoint" id="auth-register">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/auth/register</span>
+      <span class="rate-badge">5 / hour</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Create a new account. Returns a JWT valid for 7 days. Password is hashed with bcrypt (cost 12) before storage.</p>
+
+      <div class="code-label">Request Body</div>
+      <pre><span class="key">"email"</span>:    <span class="str">"user@example.com"</span>,
+<span class="key">"password"</span>: <span class="str">"min8chars"</span>,
+<span class="key">"name"</span>:     <span class="str">"Ada Lovelace"</span>  <span class="null">// optional</span></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td>email</td><td>string</td><td><span class="req">required</span></td><td>valid email format</td></tr>
+            <tr><td>password</td><td>string</td><td><span class="req">required</span></td><td>minimum 8 characters</td></tr>
+            <tr><td>name</td><td>string</td><td><span class="opt">optional</span></td><td>1–100 chars</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:16px">201 Created</div>
+      <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="key">"user"</span>: {
+    <span class="key">"id"</span>:    <span class="str">"uuid"</span>,
+    <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,
+    <span class="key">"name"</span>:  <span class="str">"Ada Lovelace"</span>
+  }
+}</pre>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s409">409</span><span class="response-desc">Email already registered</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="auth-login">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/auth/login</span>
+      <span class="rate-badge">10 / 5 min</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Authenticate an existing account. Returns a fresh 7-day JWT.</p>
+
+      <div class="code-label">Request Body</div>
+      <pre>{
+  <span class="key">"email"</span>:    <span class="str">"user@example.com"</span>,
+  <span class="key">"password"</span>: <span class="str">"min8chars"</span>
+}</pre>
+
+      <div class="code-label" style="margin-top:16px">200 OK</div>
+      <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>,
+  <span class="key">"user"</span>:  { <span class="key">"id"</span>: <span class="str">"uuid"</span>, <span class="key">"email"</span>: <span class="str">"..."</span>, <span class="key">"name"</span>: <span class="str">"..."</span> }
+}</pre>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s401">401</span><span class="response-desc">Invalid email or password</span></div>
+        <div class="response-row"><span class="status-pill s429">429</span><span class="response-desc">Rate limit exceeded</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Section -->
+  <h2>Projects</h2>
+
+  <div class="info-box">
+    <strong>Ownership isolation:</strong> All project endpoints require auth. Users can only access their own projects. Missing or foreign projects return <code>404</code> — not <code>403</code> — to avoid leaking resource existence.
+  </div>
+
+  <div class="endpoint" id="projects-list">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/projects</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">List all projects owned by the authenticated user.</p>
+      <div class="code-label">200 OK</div>
+      <pre>[
+  {
+    <span class="key">"id"</span>:          <span class="str">"uuid"</span>,
+    <span class="key">"userId"</span>:      <span class="str">"uuid"</span>,
+    <span class="key">"name"</span>:        <span class="str">"Climate Blog"</span>,
+    <span class="key">"description"</span>: <span class="str">"Multi-agent blog writing system"</span>,
+    <span class="key">"createdAt"</span>:   <span class="str">"2026-08-31T12:00:00.000Z"</span>,
+    <span class="key">"updatedAt"</span>:   <span class="str">"2026-08-31T12:00:00.000Z"</span>
+  }
+]</pre>
+    </div>
+  </div>
+
+  <div class="endpoint" id="projects-get">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/projects/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Get a single project by UUID.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Project object</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found or not owned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="projects-create">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/projects</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="code-label">Request Body</div>
+      <pre>{
+  <span class="key">"name"</span>:        <span class="str">"Climate Blog"</span>,        <span class="null">// required, 1–100 chars</span>
+  <span class="key">"description"</span>: <span class="str">"Optional, max 500"</span>
+}</pre>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s201">201</span><span class="response-desc">Created project object</span></div>
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="projects-update">
+    <div class="endpoint-header">
+      <span class="method method-patch">PATCH</span>
+      <span class="endpoint-path">/projects/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Update name and/or description. All fields optional.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Updated project object</span></div>
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found or not owned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="projects-delete">
+    <div class="endpoint-header">
+      <span class="method method-delete">DELETE</span>
+      <span class="endpoint-path">/projects/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Permanently delete a project and all its data.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s204">204</span><span class="response-desc">Deleted — no body</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found or not owned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Configs Section -->
+  <h2>Model Configs</h2>
+
+  <div class="security-box">
+    <strong>API key security:</strong> Keys are encrypted with AES-256-CBC (random IV per write, stored as <code>iv_hex:ciphertext_hex</code>). The raw key is <strong>never returned</strong> in any response — only <code>hasApiKey: true/false</code> is exposed.
+  </div>
+
+  <div class="endpoint" id="mc-create">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/model-configs</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="code-label">Request Body</div>
+      <pre>{
+  <span class="key">"name"</span>:        <span class="str">"Groq Free"</span>,                <span class="null">// required</span>
+  <span class="key">"provider"</span>:    <span class="str">"groq"</span>,                    <span class="null">// required — see values below</span>
+  <span class="key">"model"</span>:       <span class="str">"qwen/qwen3.8-27b"</span>,        <span class="null">// required</span>
+  <span class="key">"apiKey"</span>:      <span class="str">"gsk_..."</span>,                 <span class="null">// optional — encrypted at rest</span>
+  <span class="key">"baseUrl"</span>:     <span class="str">""</span>,                        <span class="null">// optional — for ollama / custom</span>
+  <span class="key">"temperature"</span>: <span class="num">0.7</span>,                      <span class="null">// optional — 0–2, default 0.7</span>
+  <span class="key">"maxTokens"</span>:   <span class="num">4096</span>                       <span class="null">// optional — default 4096</span>
+}</pre>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>Provider value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>groq</td><td>Groq API (recommended free tier)</td></tr>
+            <tr><td>openrouter</td><td>OpenRouter — free model fallback</td></tr>
+            <tr><td>openai</td><td>OpenAI API</td></tr>
+            <tr><td>anthropic</td><td>Anthropic API</td></tr>
+            <tr><td>ollama</td><td>Local Ollama instance (set baseUrl)</td></tr>
+            <tr><td>custom</td><td>Any OpenAI-compatible API (set baseUrl)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:16px">201 Created</div>
+      <pre>{
+  <span class="key">"id"</span>:          <span class="str">"uuid"</span>,
+  <span class="key">"userId"</span>:      <span class="str">"uuid"</span>,
+  <span class="key">"name"</span>:        <span class="str">"Groq Free"</span>,
+  <span class="key">"provider"</span>:    <span class="str">"groq"</span>,
+  <span class="key">"model"</span>:       <span class="str">"qwen/qwen3.8-27b"</span>,
+  <span class="key">"baseUrl"</span>:     <span class="null">null</span>,
+  <span class="key">"temperature"</span>: <span class="str">"0.7"</span>,
+  <span class="key">"maxTokens"</span>:   <span class="num">4096</span>,
+  <span class="key">"hasApiKey"</span>:   <span class="bool">true</span>,   <span class="null">// raw key never returned</span>
+  <span class="key">"createdAt"</span>:   <span class="str">"..."</span>,
+  <span class="key">"updatedAt"</span>:   <span class="str">"..."</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="endpoint" id="mc-list">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/model-configs</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">List all model configs for the authenticated user.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Array of model config objects (same shape, <code>hasApiKey</code> bool)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="mc-get">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/model-configs/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Model config object</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found or not owned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="mc-update">
+    <div class="endpoint-header">
+      <span class="method method-patch">PATCH</span>
+      <span class="endpoint-path">/model-configs/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Update any field. Passing <code>apiKey</code> re-encrypts it with a fresh random IV.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Updated model config</span></div>
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found or not owned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="mc-delete">
+    <div class="endpoint-header">
+      <span class="method method-delete">DELETE</span>
+      <span class="endpoint-path">/model-configs/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s204">204</span><span class="response-desc">Deleted — no body</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anchors Section -->
+  <h2>Anchors</h2>
+
+  <p style="margin-bottom:16px">Anchor agents are specialized AI workers. Each belongs to a project and references a model config. One anchor per project can be the Legend (orchestrator) — enforced by a unique partial index in the database.</p>
+
+  <div class="endpoint" id="anchors-create">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/anchors</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="code-label">Request Body</div>
+      <pre>{
+  <span class="key">"projectId"</span>:     <span class="str">"uuid"</span>,                    <span class="null">// required — must be owned by caller</span>
+  <span class="key">"name"</span>:          <span class="str">"Researcher"</span>,              <span class="null">// required, 1–100 chars</span>
+  <span class="key">"role"</span>:          <span class="str">"researcher"</span>,             <span class="null">// required, 1–50 chars</span>
+  <span class="key">"systemPrompt"</span>:  <span class="str">"You are a research specialist..."</span>,
+  <span class="key">"modelConfigId"</span>: <span class="str">"uuid"</span>,                    <span class="null">// required — must belong to caller</span>
+  <span class="key">"isLegend"</span>:      <span class="bool">false</span>                       <span class="null">// optional — only one legend per project</span>
+}</pre>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s201">201</span><span class="response-desc">Anchor object</span></div>
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Project not owned by caller</span></div>
+        <div class="response-row"><span class="status-pill s409">409</span><span class="response-desc">Legend already exists for this project</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="anchors-list">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/anchors?projectId=:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">List anchors for a project. Cursor-based pagination.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Query Param</th><th>Type</th><th>Default</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>projectId</td><td>uuid</td><td>—</td><td><span class="req">required</span></td></tr>
+            <tr><td>limit</td><td>number</td><td>50</td><td>1–100</td></tr>
+            <tr><td>cursor</td><td>uuid</td><td>—</td><td>last anchor ID from previous page</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:12px">200 OK</div>
+      <pre>{
+  <span class="key">"data"</span>:       [ <span class="null">/* anchor objects */</span> ],
+  <span class="key">"nextCursor"</span>: <span class="str">"uuid"</span>  <span class="null">// null when no more pages</span>
+}</pre>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Project not owned by caller</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="anchors-get">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/anchors/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Anchor object</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Not owned</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="anchors-update">
+    <div class="endpoint-header">
+      <span class="method method-patch">PATCH</span>
+      <span class="endpoint-path">/anchors/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Update name, role, systemPrompt, or modelConfigId. All optional.</p>
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s200">200</span><span class="response-desc">Updated anchor</span></div>
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Not owned</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="anchors-delete">
+    <div class="endpoint-header">
+      <span class="method method-delete">DELETE</span>
+      <span class="endpoint-path">/anchors/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s204">204</span><span class="response-desc">Deleted</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Not owned</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="anchors-inject">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/anchors/:id/inject?sessionId=:sid</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Inject a context message into a running anchor mid-session. If the anchor is mid-LLM call the message is queued and applied before its next exchange. This is a power feature — steer running agents without stopping the session.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Query Param</th><th>Required</th></tr></thead>
+          <tbody>
+            <tr><td>sessionId</td><td><span class="req">required</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:12px">Request Body</div>
+      <pre>{
+  <span class="key">"content"</span>: <span class="str">"Focus on carbon capture and include 2024 statistics."</span>
+}</pre>
+
+      <div class="code-label" style="margin-top:12px">200 OK</div>
+      <pre>{ <span class="key">"result"</span>: <span class="str">"queued"</span> }</pre>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Missing sessionId or invalid content</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Not owned</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Anchor not found</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sessions Section -->
+  <h2>Sessions</h2>
+
+  <div class="endpoint" id="session-start">
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/session/start</span>
+      <span class="auth-badge">auth required</span>
+      <span class="rate-badge">20 / min</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Start a Legend → BullMQ → Anchor pipeline. Returns immediately with a <code>sessionId</code>; the pipeline runs asynchronously. Connect to the SSE stream to receive events.</p>
+
+      <div class="code-label">Request Body</div>
+      <pre>{
+  <span class="key">"projectId"</span>: <span class="str">"uuid"</span>,
+  <span class="key">"userInput"</span>: <span class="str">"Write a blog post about AI and climate change..."</span>
+}</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td>projectId</td><td>uuid</td><td>must be owned by caller</td></tr>
+            <tr><td>userInput</td><td>string</td><td>1–10000 chars</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:12px">201 Created</div>
+      <pre>{ <span class="key">"sessionId"</span>: <span class="str">"uuid"</span> }</pre>
+
+      <div class="info-box" style="margin-top:16px">
+        <strong>What happens after 201:</strong><br>
+        1. Legend Engine decomposes <code>userInput</code> into parallel subtasks<br>
+        2. Each task is matched to the best anchor role in the project<br>
+        3. Anchor jobs are enqueued in BullMQ (concurrency 10, 3× exponential backoff)<br>
+        4. A merge job waits for all anchors to complete then synthesizes final output<br>
+        5. All events stream over <code>GET /session/:id/stream</code>
+      </div>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s400">400</span><span class="response-desc">Validation failed</span></div>
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Project not owned</span></div>
+        <div class="response-row"><span class="status-pill s429">429</span><span class="response-desc">Rate limit — max 20 sessions/min</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="session-get">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/session/:id</span>
+      <span class="auth-badge">auth required</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Get session state from the database.</p>
+
+      <div class="code-label">200 OK</div>
+      <pre>{
+  <span class="key">"id"</span>:            <span class="str">"uuid"</span>,
+  <span class="key">"projectId"</span>:     <span class="str">"uuid"</span>,
+  <span class="key">"userId"</span>:        <span class="str">"uuid"</span>,
+  <span class="key">"userInput"</span>:     <span class="str">"..."</span>,
+  <span class="key">"status"</span>:        <span class="str">"running"</span>,
+  <span class="key">"mergeStrategy"</span>: <span class="str">"synthesis"</span>,
+  <span class="key">"mergedOutput"</span>:  <span class="null">null</span>,
+  <span class="key">"startedAt"</span>:     <span class="str">"2026-08-31T12:00:00.000Z"</span>,
+  <span class="key">"completedAt"</span>:   <span class="null">null</span>,
+  <span class="key">"createdAt"</span>:     <span class="str">"2026-08-31T11:59:55.000Z"</span>
+}</pre>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>status value</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>pending</td><td>Session created, Legend not started yet</td></tr>
+            <tr><td>planning</td><td>Legend is decomposing the task</td></tr>
+            <tr><td>awaiting_clarification</td><td>Input was too vague — session paused</td></tr>
+            <tr><td>running</td><td>Anchor workers are active</td></tr>
+            <tr><td>done</td><td>Merge complete, <code>mergedOutput</code> is set</td></tr>
+            <tr><td>failed</td><td>Unrecoverable error</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="responses">
+        <div class="response-row"><span class="status-pill s403">403</span><span class="response-desc">Session not owned</span></div>
+        <div class="response-row"><span class="status-pill s404">404</span><span class="response-desc">Not found</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="session-stream">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/session/:id/stream</span>
+      <span class="auth-badge">auth required</span>
+      <span class="tag tag-purple" style="margin-left:8px">SSE</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Server-Sent Events stream for a session. Connect before or immediately after <code>POST /session/start</code>. The connection is kept alive with heartbeats every 15s.</p>
+
+      <div class="info-box">
+        <strong>Response headers:</strong><br>
+        <code>Content-Type: text/event-stream</code><br>
+        <code>Cache-Control: no-cache, no-transform</code><br>
+        <code>X-Accel-Buffering: no</code> (disables nginx/proxy buffering)
+      </div>
+
+      <p style="margin:12px 0 8px">Each event arrives as:</p>
+      <pre>data: {"type":"...","...":"..."}\n\n</pre>
+
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>type</th><th>Payload fields</th><th>When</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="sse-event-type">assumption</span></td>
+              <td><code>text: string</code></td>
+              <td>Legend noted an inferred constraint</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">clarify</span></td>
+              <td><code>question: string</code></td>
+              <td>Input too vague — session paused</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">plan</span></td>
+              <td><code>tasks: Task[]</code></td>
+              <td>Legend decomposition complete</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">token</span></td>
+              <td><code>anchorId, token</code></td>
+              <td>Each streaming token from an anchor</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">done</span></td>
+              <td><code>anchorId, output</code></td>
+              <td>Anchor completed its task</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">merged</span></td>
+              <td><code>output: string</code></td>
+              <td>Final synthesized output ready</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">warning</span></td>
+              <td><code>message, failed[]</code></td>
+              <td>One or more anchors failed — partial merge</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">error</span></td>
+              <td><code>anchorId?, message, retryable</code></td>
+              <td>Hard error</td>
+            </tr>
+            <tr>
+              <td><span class="sse-event-type">heartbeat</span></td>
+              <td>—</td>
+              <td>Every 15s — keep connection alive</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-label" style="margin-top:16px">plan event — Task shape</div>
+      <pre>{
+  <span class="key">"id"</span>:          <span class="str">"task-research"</span>,
+  <span class="key">"title"</span>:       <span class="str">"Research AI &amp; Climate Data"</span>,
+  <span class="key">"description"</span>: <span class="str">"Find recent data on AI applications in climate science"</span>,
+  <span class="key">"anchor_role"</span>: <span class="str">"researcher"</span>,
+  <span class="key">"priority"</span>:    <span class="num">1</span>,
+  <span class="key">"depends_on"</span>:  [],
+  <span class="key">"dbId"</span>:        <span class="str">"uuid"</span>
+}</pre>
+
+      <div class="code-label" style="margin-top:16px">Example stream sequence</div>
+      <pre>data: {"type":"assumption","text":"Assuming 800-1200 word count, general audience"}
+
+data: {"type":"plan","tasks":[...]}
+
+data: {"type":"token","anchorId":"uuid","token":"Climate"}
+data: {"type":"token","anchorId":"uuid","token":" change"}
+data: {"type":"token","anchorId":"uuid","token":" research"}
+
+data: {"type":"done","anchorId":"uuid","output":"Climate change research..."}
+
+data: {"type":"merged","output":"# AI and Climate Change\n\n..."}</pre>
+    </div>
+  </div>
+
+  <!-- Health -->
+  <h2>System</h2>
+
+  <div class="endpoint" id="health">
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/health</span>
+      <span class="tag tag-green" style="margin-left:8px">public</span>
+    </div>
+    <div class="endpoint-body">
+      <p class="endpoint-desc">Live dependency check. Executes <code>SELECT 1</code> against NeonDB and <code>PING</code> against Redis. No auth required.</p>
+
+      <div class="code-label">200 OK — all services up</div>
+      <pre>{
+  <span class="key">"status"</span>: <span class="str">"ok"</span>,
+  <span class="key">"db"</span>:     <span class="str">"fulfilled"</span>,
+  <span class="key">"redis"</span>:  <span class="str">"fulfilled"</span>,
+  <span class="key">"time"</span>:   <span class="str">"2026-08-31T16:30:54.324Z"</span>
+}</pre>
+
+      <div class="code-label" style="margin-top:12px">200 OK — partial degradation</div>
+      <pre>{
+  <span class="key">"status"</span>: <span class="str">"degraded"</span>,
+  <span class="key">"db"</span>:     <span class="str">"fulfilled"</span>,
+  <span class="key">"redis"</span>:  <span class="str">"rejected"</span>,
+  <span class="key">"time"</span>:   <span class="str">"..."</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- Errors -->
+  <h2 id="errors">Error Format</h2>
+
+  <p>All errors follow a consistent JSON shape:</p>
+  <pre>{ <span class="key">"error"</span>: <span class="str">"Human-readable message"</span> }</pre>
+
+  <p style="margin-top:12px">Validation errors (400) include field-level detail:</p>
+  <pre>{
+  <span class="key">"error"</span>: {
+    <span class="key">"fieldErrors"</span>: { <span class="key">"email"</span>: [<span class="str">"Invalid email"</span>] },
+    <span class="key">"formErrors"</span>:  []
+  }
+}</pre>
+
+  <div class="table-wrap" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>400</td><td>Bad request / validation failed</td></tr>
+        <tr><td>401</td><td>Missing or invalid JWT</td></tr>
+        <tr><td>403</td><td>Authenticated but not authorized (resource belongs to another user)</td></tr>
+        <tr><td>404</td><td>Not found — also returned for resources not owned by caller (projects)</td></tr>
+        <tr><td>409</td><td>Conflict — duplicate email, or second legend on same project</td></tr>
+        <tr><td>429</td><td>Rate limit exceeded</td></tr>
+        <tr><td>500</td><td>Internal server error — stack trace hidden in production</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Rate Limits -->
+  <h2 id="rate-limits">Rate Limits</h2>
+
+  <p>Rate limit state is stored in Redis — distributed, survives restarts. All other endpoints have no global rate limit.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Endpoint</th><th>Limit</th><th>Window</th></tr></thead>
+      <tbody>
+        <tr><td>POST /auth/register</td><td>5</td><td>1 hour</td></tr>
+        <tr><td>POST /auth/login</td><td>10</td><td>5 minutes</td></tr>
+        <tr><td>POST /session/start</td><td>20</td><td>1 minute</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Security -->
+  <h2 id="security">Security</h2>
+
+  <div class="security-box">
+    <ul style="list-style:none;padding:0">
+      <li style="margin:6px 0"><strong style="color:var(--text)">Passwords</strong> — bcrypt (cost factor 12). Never stored in plaintext.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">JWTs</strong> — HS256, expire in 7 days. Verified on every protected route.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">API keys</strong> — AES-256-CBC, random IV per write, stored as <code>iv_hex:ciphertext_hex</code>. Never returned in any response.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">CORS</strong> — locked to <code>FRONTEND_URL</code> env var in production.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">Ownership</strong> — every resource route checks user ownership. Auth alone is not sufficient.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">Project masking</strong> — foreign projects return 404 (not 403) to prevent enumeration attacks.</li>
+      <li style="margin:6px 0"><strong style="color:var(--text)">Anchor output</strong> — API key patterns (e.g. <code>sk-...</code>, <code>gsk_...</code>) are scrubbed from streamed tokens before reaching the client.</li>
+    </ul>
+  </div>
+
+  <!-- Environment Vars -->
+  <h2 id="env">Environment Variables</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Variable</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>DATABASE_URL</td><td><span class="req">required</span></td><td>NeonDB PostgreSQL connection string</td></tr>
+        <tr><td>REDIS_URL</td><td><span class="req">required</span></td><td>Upstash Redis TCP URL (no <code>/1</code> suffix — db 0 only)</td></tr>
+        <tr><td>BULLMQ_REDIS_URL</td><td><span class="req">required</span></td><td>Separate Redis connection for BullMQ workers (avoids BLPOP blocking)</td></tr>
+        <tr><td>JWT_SECRET</td><td><span class="req">required</span></td><td>HS256 signing secret — generate with <code>openssl rand -hex 32</code></td></tr>
+        <tr><td>ENCRYPTION_KEY</td><td><span class="req">required</span></td><td>Exactly 64 hex chars (32 bytes) for AES-256 — generate with <code>openssl rand -hex 32</code></td></tr>
+        <tr><td>GROQ_API_KEY</td><td><span class="req">one required</span></td><td>Groq API key — free tier at console.groq.com. Primary provider.</td></tr>
+        <tr><td>OPENROUTER_API_KEY</td><td><span class="req">one required</span></td><td>OpenRouter API key — fallback free model provider</td></tr>
+        <tr><td>FRONTEND_URL</td><td><span class="opt">prod only</span></td><td>CORS allowed origin e.g. <code>https://app.apex.ai</code></td></tr>
+        <tr><td>PORT</td><td><span class="opt">optional</span></td><td>Default <code>3001</code></td></tr>
+        <tr><td>NODE_ENV</td><td><span class="opt">optional</span></td><td>Set to <code>production</code> to hide stack traces in error responses</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('[id]');
+  const links = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
