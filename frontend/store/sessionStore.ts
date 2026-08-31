@@ -1,0 +1,93 @@
+import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+
+// Status cycle: idle → planning → running → merging → done → failed → reconnecting
+export type SessionStatus =
+  | 'idle'
+  | 'planning'
+  | 'running'
+  | 'merging'
+  | 'done'
+  | 'failed'
+  | 'reconnecting';
+
+export interface TaskPlan {
+  anchorId: string;
+  persona:  string;
+  model:    string;
+  task:     string;
+}
+
+export interface LegendMessage {
+  id:      string;
+  type:    'assumption' | 'clarify';
+  message: string;
+}
+
+export interface Warning {
+  id:      string;
+  message: string;
+}
+
+interface SessionState {
+  sessionId:      string | null;
+  status:         SessionStatus;
+  legendPlan:     TaskPlan[];
+  legendMessages: LegendMessage[];
+  mergedOutput:   string;
+  warnings:       Warning[];
+  prompt:         string;
+}
+
+interface SessionActions {
+  setSessionId:     (id: string) => void;
+  setStatus:        (status: SessionStatus) => void;
+  setLegendPlan:    (tasks: TaskPlan[]) => void;
+  addLegendMessage: (msg: Omit<LegendMessage, 'id'>) => void;
+  setMergedOutput:  (output: string) => void;
+  addWarning:       (w: Omit<Warning, 'id'>) => void;
+  setPrompt:        (prompt: string) => void;
+  reset:            () => void;
+}
+
+const initialState: SessionState = {
+  sessionId:      null,
+  status:         'idle',
+  legendPlan:     [],
+  legendMessages: [],
+  mergedOutput:   '',
+  warnings:       [],
+  prompt:         '',
+};
+
+export const useSessionStore = create<SessionState & SessionActions>()(
+  devtools(
+    (set) => ({
+      ...initialState,
+
+      setSessionId:  (id)     => set({ sessionId: id }),
+      setStatus:     (status) => set({ status }),
+      setLegendPlan: (tasks)  => set({ legendPlan: tasks }),
+
+      addLegendMessage: (msg) =>
+        set((s) => ({
+          legendMessages: [
+            ...s.legendMessages,
+            { ...msg, id: crypto.randomUUID() },
+          ],
+        })),
+
+      setMergedOutput: (output) => set({ mergedOutput: output }),
+
+      addWarning: (w) =>
+        set((s) => ({
+          warnings: [...s.warnings, { ...w, id: crypto.randomUUID() }],
+        })),
+
+      setPrompt: (prompt) => set({ prompt }),
+
+      reset: () => set(initialState),
+    }),
+    { name: 'sessionStore' }
+  )
+);
