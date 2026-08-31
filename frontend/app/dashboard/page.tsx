@@ -8,62 +8,155 @@ import { MergedOutputPanel       } from '@/components/session/MergedOutputPanel'
 import { AnchorDirectMessageModal } from '@/components/session/AnchorDirectMessageModal';
 import { useUiStore              } from '@/store/uiStore';
 import { useSessionStore         } from '@/store/sessionStore';
-import { Activity                } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, GitBranch } from 'lucide-react';
 
 /**
- * Dashboard page — Agent Dashboard (Issue: Build the core Agent Dashboard)
- *
- * Covers:
- * ✅ Responsive layout (sidebar + main panel) — layout.tsx + Sidebar.tsx
- * ✅ Legend input area + Anchor output cards
- * ✅ Legend task decomposition plan display (LegendPlanPanel)
- * ✅ Which anchors Legend assigned to which subtasks (LegendPlanPanel)
- * ✅ AnchorCard: name, model, status, live output, SSE streaming, status badges
- * ✅ Direct message to specific anchor (AnchorDirectMessageModal - Message tab)
- * ✅ Live context injection into any anchor (AnchorDirectMessageModal - Inject tab)
- * ✅ Zustand: sessionStore, anchorStore, legendStore
+ * Session Workspace — frontend.md §4.3
+ * Layout: 35% LegendPanel (left) / 65% AnchorGrid (right)
+ * Topbar: ← Projects | Project name | Session ID | Graph View toggle
  */
 export default function DashboardPage() {
   const viewMode   = useUiStore((s) => s.viewMode);
+  const setViewMode = useUiStore((s) => s.setViewMode);
   const legendPlan = useSessionStore((s) => s.legendPlan);
+  const status     = useSessionStore((s) => s.status);
 
   return (
-    <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18, minHeight: '100%' }}>
+    <div
+      style={{
+        display:       'flex',
+        flexDirection: 'column',
+        height:        '100%',
+        overflow:      'hidden',
+      }}
+    >
+      {/* ── Topbar — frontend.md §4.3 ── */}
+      <div
+        style={{
+          display:        'flex',
+          alignItems:     'center',
+          justifyContent: 'space-between',
+          padding:        '10px 20px',
+          borderBottom:   '1px solid hsl(var(--border))',
+          background:     'hsl(var(--card))',
+          flexShrink:     0,
+          gap:            16,
+        }}
+      >
+        {/* Left: back + project name */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link
+            href="/"
+            style={{
+              display:        'flex',
+              alignItems:     'center',
+              gap:            4,
+              fontSize:       12,
+              color:          'hsl(var(--muted-foreground))',
+              textDecoration: 'none',
+              fontWeight:     500,
+              transition:     'color 0.15s',
+            }}
+          >
+            <ArrowLeft size={13} /> Projects
+          </Link>
+          <span style={{ color: 'hsl(var(--border))' }}>·</span>
+          <span
+            style={{
+              fontSize:   13,
+              fontWeight: 600,
+              color:      'hsl(var(--foreground))',
+              fontFamily: 'var(--font-display)',
+            }}
+          >
+            Session Workspace
+          </span>
+          {legendPlan.length > 0 && (
+            <>
+              <span style={{ color: 'hsl(var(--border))' }}>·</span>
+              <span style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
+                {legendPlan.length} agent{legendPlan.length > 1 ? 's' : ''}
+              </span>
+            </>
+          )}
+        </div>
 
-      {/* Page header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'white', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Activity size={22} color="hsl(261,80%,70%)" />
-            Session
-          </h1>
-          <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>
-            {legendPlan.length > 0
-              ? `${legendPlan.length} agent${legendPlan.length > 1 ? 's' : ''} in fleet`
-              : 'Start a new run with the Legend Engine below'}
-          </p>
+        {/* Right: Graph View button */}
+        <button
+          onClick={() => setViewMode(viewMode === 'graph' ? 'cards' : 'graph')}
+          style={{
+            display:      'flex',
+            alignItems:   'center',
+            gap:          5,
+            padding:      '5px 12px',
+            background:   viewMode === 'graph' ? 'hsl(var(--raised))' : 'transparent',
+            border:       `1px solid ${viewMode === 'graph' ? 'hsl(var(--border-strong))' : 'hsl(var(--border))'}`,
+            borderRadius: '6px',
+            cursor:       'pointer',
+            color:        viewMode === 'graph' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+            fontSize:     12,
+            fontWeight:   500,
+            transition:   'all 0.15s',
+          }}
+        >
+          <GitBranch size={12} /> Graph View
+        </button>
+      </div>
+
+      {/* ── Main workspace — 35% / 65% split ── */}
+      <div
+        style={{
+          display:   'flex',
+          flex:      1,
+          overflow:  'hidden',
+          minHeight: 0,
+        }}
+      >
+        {/* LEFT — Legend Panel (35%) */}
+        <div
+          style={{
+            width:         '35%',
+            minWidth:      280,
+            maxWidth:      440,
+            borderRight:   '1px solid hsl(var(--border))',
+            display:       'flex',
+            flexDirection: 'column',
+            gap:           12,
+            padding:       '16px',
+            overflowY:     'auto',
+          }}
+        >
+          {/* Input + status */}
+          <LegendPanel />
+
+          {/* Task plan (slides in once plan arrives) */}
+          <LegendPlanPanel />
+
+          {/* Merged output (final result) */}
+          <MergedOutputPanel />
+        </div>
+
+        {/* RIGHT — Anchor Grid (65%) */}
+        <div
+          style={{
+            flex:      1,
+            overflowY: 'auto',
+            padding:   '16px',
+            minHeight: 0,
+          }}
+        >
+          {viewMode === 'graph' ? (
+            <div style={{ height: '100%', minHeight: 400 }}>
+              <TaskGraphView />
+            </div>
+          ) : (
+            <AnchorGrid />
+          )}
         </div>
       </div>
 
-      {/* ① Legend Engine — prompt input, status, view toggle */}
-      <LegendPanel />
-
-      {/* ② Legend Plan — task decomposition breakdown (visible after first run) */}
-      <LegendPlanPanel />
-
-      {/* ③ Agent outputs — card grid OR React Flow graph */}
-      {viewMode === 'graph' ? (
-        <div style={{ flex: 1, minHeight: 500 }}>
-          <TaskGraphView />
-        </div>
-      ) : (
-        <AnchorGrid />
-      )}
-
-      {/* ④ Merged synthesis — slides in when session completes */}
-      <MergedOutputPanel />
-
-      {/* ⑤ Direct Message + Context Injection modal (portal-style overlay) */}
+      {/* Direct Message modal */}
       <AnchorDirectMessageModal />
     </div>
   );

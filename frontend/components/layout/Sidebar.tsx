@@ -2,68 +2,86 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Bot, Settings, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { LayoutGrid, Bot, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useUiStore } from '@/store/uiStore';
 
 const NAV_ITEMS = [
-  { href: '/dashboard',         icon: LayoutDashboard, label: 'Dashboard'  },
-  { href: '/dashboard/anchors', icon: Bot,             label: 'Agents'     },
-  { href: '/dashboard/settings',icon: Settings,        label: 'Settings'   },
+  { href: '/dashboard',          icon: LayoutGrid, label: 'Session'  },
+  { href: '/dashboard/anchors',  icon: Bot,         label: 'Agents'   },
+  { href: '/dashboard/settings', icon: Settings,    label: 'Settings' },
 ];
 
+// Apex wordmark — geometric A, no icon
+function ApexMark({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-label="Apex"
+    >
+      {/* Triangle/chevron mark in amber */}
+      <path
+        d="M12 3L22 19H2L12 3Z"
+        fill="none"
+        stroke="hsl(38,92%,50%)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.5 14H16.5"
+        stroke="hsl(38,92%,50%)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Sidebar() {
-  const pathname    = usePathname();
-  const sidebarOpen = useUiStore((s) => s.sidebarOpen);
+  const pathname     = usePathname();
+  const sidebarOpen  = useUiStore((s) => s.sidebarOpen);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
 
   return (
     <aside
       style={{
-        width:          sidebarOpen ? 220 : 64,
-        minWidth:       sidebarOpen ? 220 : 64,
-        background:     'hsl(var(--card))',
-        borderRight:    '1px solid hsl(var(--border))',
-        display:        'flex',
-        flexDirection:  'column',
-        transition:     'width 0.25s ease, min-width 0.25s ease',
-        overflow:       'hidden',
-        position:       'relative',
-        zIndex:         10,
+        width:         sidebarOpen ? 216 : 60,
+        minWidth:      sidebarOpen ? 216 : 60,
+        background:    'hsl(var(--card))',
+        borderRight:   '1px solid hsl(var(--border))',
+        display:       'flex',
+        flexDirection: 'column',
+        transition:    'width 0.22s ease, min-width 0.22s ease',
+        overflow:      'hidden',
+        position:      'relative',
+        zIndex:        10,
       }}
     >
       {/* Logo */}
       <div
         style={{
-          padding:      '20px 16px 16px',
+          padding:      '18px 14px 14px',
           display:      'flex',
           alignItems:   'center',
           gap:          10,
           borderBottom: '1px solid hsl(var(--border))',
-          minHeight:    64,
+          minHeight:    60,
         }}
       >
-        <div
-          style={{
-            background:   'linear-gradient(135deg, hsl(261 80% 55%), hsl(280 70% 60%))',
-            borderRadius: '10px',
-            padding:      '7px',
-            display:      'flex',
-            flexShrink:   0,
-            boxShadow:    '0 4px 12px hsl(261 80% 55% / 0.4)',
-          }}
-        >
-          <Zap size={16} color="white" fill="white" />
+        <div style={{ flexShrink: 0 }}>
+          <ApexMark size={22} />
         </div>
         {sidebarOpen && (
           <span
             style={{
-              fontSize:    18,
+              fontSize:    17,
               fontWeight:  800,
-              background:  'linear-gradient(135deg, hsl(261 80% 75%), hsl(200 80% 75%))',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
+              fontFamily:  'var(--font-display)',
+              color:       'hsl(var(--foreground))',
               whiteSpace:  'nowrap',
+              letterSpacing: '-0.02em',
             }}
           >
             Apex
@@ -72,31 +90,31 @@ export function Sidebar() {
       </div>
 
       {/* Nav items */}
-      <nav style={{ flex: 1, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <nav style={{ flex: 1, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {NAV_ITEMS.map(({ href, icon: Icon, label }) => {
-          const active = pathname === href || pathname.startsWith(href + '/');
+          const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href + '/'));
           return (
             <Link
               key={href}
               href={href}
               style={{
-                display:      'flex',
-                alignItems:   'center',
-                gap:          10,
-                padding:      '9px 10px',
-                borderRadius: '10px',
-                background:   active ? 'hsl(261 80% 55% / 0.15)' : 'transparent',
-                border:       `1px solid ${active ? 'hsl(261 80% 55% / 0.3)' : 'transparent'}`,
-                color:        active ? 'hsl(261 80% 75%)' : 'hsl(var(--muted-foreground))',
+                display:       'flex',
+                alignItems:    'center',
+                gap:           10,
+                padding:       '8px 10px',
+                borderRadius:  '8px',
+                background:    active ? 'hsl(38 92% 50% / 0.12)' : 'transparent',
+                border:        `1px solid ${active ? 'hsl(38 92% 50% / 0.25)' : 'transparent'}`,
+                color:         active ? 'hsl(38,92%,58%)' : 'hsl(var(--muted-foreground))',
                 textDecoration: 'none',
-                fontWeight:   active ? 600 : 400,
-                fontSize:     13,
-                transition:   'all 0.2s',
-                whiteSpace:   'nowrap',
-                overflow:     'hidden',
+                fontWeight:    active ? 600 : 400,
+                fontSize:      13,
+                transition:    'all 0.15s',
+                whiteSpace:    'nowrap',
+                overflow:      'hidden',
               }}
             >
-              <Icon size={16} style={{ flexShrink: 0 }} />
+              <Icon size={15} style={{ flexShrink: 0 }} />
               {sidebarOpen && label}
             </Link>
           );
@@ -106,39 +124,39 @@ export function Sidebar() {
       {/* Footer */}
       <div
         style={{
-          padding:    '12px 8px',
-          borderTop:  '1px solid hsl(var(--border))',
-          display:    'flex',
+          padding:       '10px 8px',
+          borderTop:     '1px solid hsl(var(--border))',
+          display:       'flex',
           flexDirection: 'column',
-          gap:        4,
+          gap:           4,
         }}
       >
         {sidebarOpen && (
-          <div style={{ padding: '8px 10px', fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-            Apex v0.1.0 — Phase 1
+          <div style={{ padding: '6px 10px', fontSize: 10, color: 'hsl(var(--muted-foreground))', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            Phase 1 · v0.1
           </div>
         )}
-
-        {/* Collapse toggle */}
         <button
           onClick={toggleSidebar}
           style={{
-            display:      'flex',
-            alignItems:   'center',
+            display:        'flex',
+            alignItems:     'center',
             justifyContent: sidebarOpen ? 'flex-end' : 'center',
-            gap:          6,
-            padding:      '8px 10px',
-            background:   'transparent',
-            border:       'none',
-            borderRadius: '8px',
-            cursor:       'pointer',
-            color:        'hsl(var(--muted-foreground))',
-            fontSize:     12,
-            transition:   'all 0.2s',
-            width:        '100%',
+            gap:            6,
+            padding:        '7px 10px',
+            background:     'transparent',
+            border:         'none',
+            borderRadius:   '8px',
+            cursor:         'pointer',
+            color:          'hsl(var(--muted-foreground))',
+            fontSize:       12,
+            transition:     'color 0.15s',
+            width:          '100%',
           }}
         >
-          {sidebarOpen ? <><span>Collapse</span><ChevronLeft size={14} /></> : <ChevronRight size={14} />}
+          {sidebarOpen
+            ? <><span>Collapse</span><ChevronLeft size={13} /></>
+            : <ChevronRight size={13} />}
         </button>
       </div>
     </aside>

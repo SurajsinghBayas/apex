@@ -1,81 +1,105 @@
 @import "tailwindcss";
 
-/* ─── Apex Design Tokens ─────────────────────────────────────── */
+/* ─── Apex Design Tokens — frontend.md §2 & §11 ───────────────── */
 :root {
-  /* Base palette */
-  --background:         222 47% 7%;
-  --foreground:         210 40% 95%;
-  --card:               217 33% 10%;
-  --card-foreground:    210 40% 95%;
-  --popover:            217 33% 10%;
-  --popover-foreground: 210 40% 95%;
+  /* Backgrounds — warm dark, not cold blue-black */
+  --background:         240 5% 4%;      /* #0A0A0B — page background     */
+  --surface:            240 5% 6%;      /* #111113 — card / panel         */
+  --raised:             240 5% 10%;     /* #1A1A1F — modals, dropdowns    */
+  --hover:              240 5% 13%;     /* #222228 — hover states         */
 
-  /* Primary — Apex purple */
-  --primary:            261 80% 60%;
-  --primary-foreground: 0 0% 100%;
-  --primary-glow:       261 80% 60%;
+  /* shadcn-compat aliases */
+  --card:               240 5% 6%;      /* #111113 */
+  --card-foreground:    240 5% 95%;     /* #F0F0F2 */
+  --popover:            240 5% 10%;
+  --popover-foreground: 240 5% 95%;
+
+  /* Borders */
+  --border-subtle:      240 6% 12%;     /* #1E1E26 — very subtle dividers */
+  --border:             240 6% 18%;     /* #2A2A35 — standard borders     */
+  --border-strong:      240 6% 24%;     /* #3A3A48 — emphasized borders   */
+  --input:              240 6% 18%;
+
+  /* Text */
+  --foreground:         240 5% 95%;     /* #F0F0F2 — primary              */
+  --muted-foreground:   240 4% 54%;     /* #8B8B9A — labels, secondary    */
+  --muted:              240 5% 10%;
+
+  /* Accent — Amber, NOT blue or purple (frontend.md §2) */
+  --primary:            38 92% 50%;     /* #F59E0B */
+  --primary-hover:      32 95% 44%;     /* #D97706 */
+  --primary-subtle:     38 92% 50%;     /* used at 10% opacity */
+  --primary-foreground: 240 5% 4%;      /* dark text on amber bg */
 
   /* Secondary */
-  --secondary:          217 33% 15%;
-  --secondary-foreground: 210 40% 80%;
+  --secondary:          240 5% 10%;
+  --secondary-foreground: 240 5% 70%;
+  --accent:             240 5% 14%;
+  --accent-foreground:  240 5% 95%;
 
-  /* Muted */
-  --muted:              217 33% 13%;
-  --muted-foreground:   215 20% 50%;
+  /* Semantic status colors — §4.3 */
+  --status-idle:        220 14% 45%;    /* grey   */
+  --status-running:     217 91% 60%;    /* blue   — pulsing dot */
+  --status-done:        142 70% 45%;    /* green  */
+  --status-error:       0   84% 60%;    /* red    */
 
-  /* Accents */
-  --accent:             261 60% 20%;
-  --accent-foreground:  261 80% 80%;
+  /* Semantic */
+  --success:            142 70% 45%;    /* #10B981 */
+  --error:              0   84% 60%;    /* #EF4444 */
+  --warning:            38  92% 50%;    /* #F59E0B */
+  --info:               217 91% 60%;    /* #3B82F6 */
 
-  /* Borders & rings */
-  --border:             217 33% 18%;
-  --ring:               261 80% 60%;
-  --input:              217 33% 18%;
-
-  /* Status semantic tokens (Issue #16 §2.4) */
-  --status-idle:        220 14% 45%;
-  --status-running:     38 92% 55%;
-  --status-done:        142 70% 45%;
-  --status-error:       0 84% 60%;
-
-  /* Destructive */
   --destructive:        0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Radius */
-  --radius: 0.625rem;
+  --ring:               38 92% 50%;     /* amber focus ring */
+
+  /* Radius — §2 */
+  --radius:    0.5rem;   /* rounded-lg = 8px buttons */
+  --radius-xl: 0.75rem;  /* rounded-xl = 12px cards  */
+  --radius-md: 0.375rem; /* rounded-md = 6px inputs  */
 }
 
 /* ─── Tailwind v4 theme mapping ─────────────────────────────── */
 @theme inline {
-  --color-background:         hsl(var(--background));
-  --color-foreground:         hsl(var(--foreground));
-  --color-card:               hsl(var(--card));
-  --color-card-foreground:    hsl(var(--card-foreground));
-  --color-primary:            hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary:          hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted:              hsl(var(--muted));
-  --color-muted-foreground:   hsl(var(--muted-foreground));
-  --color-accent:             hsl(var(--accent));
-  --color-accent-foreground:  hsl(var(--accent-foreground));
-  --color-border:             hsl(var(--border));
-  --color-ring:               hsl(var(--ring));
-  --color-input:              hsl(var(--input));
-  --color-destructive:        hsl(var(--destructive));
+  --color-background:             hsl(var(--background));
+  --color-surface:                hsl(var(--surface));
+  --color-raised:                 hsl(var(--raised));
+  --color-hover:                  hsl(var(--hover));
+  --color-card:                   hsl(var(--card));
+  --color-card-foreground:        hsl(var(--card-foreground));
+  --color-foreground:             hsl(var(--foreground));
+  --color-muted:                  hsl(var(--muted));
+  --color-muted-foreground:       hsl(var(--muted-foreground));
+  --color-border:                 hsl(var(--border));
+  --color-border-subtle:          hsl(var(--border-subtle));
+  --color-border-strong:          hsl(var(--border-strong));
+  --color-primary:                hsl(var(--primary));
+  --color-primary-foreground:     hsl(var(--primary-foreground));
+  --color-secondary:              hsl(var(--secondary));
+  --color-secondary-foreground:   hsl(var(--secondary-foreground));
+  --color-accent:                 hsl(var(--accent));
+  --color-accent-foreground:      hsl(var(--accent-foreground));
+  --color-ring:                   hsl(var(--ring));
+  --color-input:                  hsl(var(--input));
+  --color-destructive:            hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-status-idle:        hsl(var(--status-idle));
-  --color-status-running:     hsl(var(--status-running));
-  --color-status-done:        hsl(var(--status-done));
-  --color-status-error:       hsl(var(--status-error));
+  --color-status-idle:            hsl(var(--status-idle));
+  --color-status-running:         hsl(var(--status-running));
+  --color-status-done:            hsl(var(--status-done));
+  --color-status-error:           hsl(var(--status-error));
+  --color-success:                hsl(var(--success));
+  --color-error:                  hsl(var(--error));
+  --color-warning:                hsl(var(--warning));
+  --color-info:                   hsl(var(--info));
 
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --radius:    var(--radius);
+  /* Typography — §2 */
+  --font-sans:    'Inter', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
 }
 
-/* ─── Base styles ───────────────────────────────────────────── */
+/* ─── Base styles ────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -97,21 +121,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Scrollbar styling ─────────────────────────────────────── */
+/* ─── Typography — §2 ────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* ─── Scrollbar styling ──────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track  { background: hsl(var(--muted)); }
 ::-webkit-scrollbar-thumb  {
   background: hsl(var(--border));
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.6); }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
 
-/* ─── Animations ────────────────────────────────────────────── */
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4); }
-  50%       { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
-}
-
+/* ─── Animations ─────────────────────────────────────────────── */
 @keyframes cursor-blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
@@ -138,48 +163,36 @@ body {
 }
 
 @keyframes stagger-in {
-  from { opacity: 0; transform: translateY(20px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes status-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.8; }
+  50%       { transform: scale(1.8); opacity: 0;   }
 }
 
 /* ─── Utility classes ────────────────────────────────────────── */
-.animate-cursor-blink    { animation: cursor-blink 1s step-end infinite; }
-.animate-slide-in-up     { animation: slide-in-up 0.4s ease forwards; }
-.animate-slide-in-right  { animation: slide-in-right 0.3s ease forwards; }
-.animate-fade-in         { animation: fade-in 0.3s ease forwards; }
-.animate-stagger-in      { animation: stagger-in 0.4s ease forwards; }
-.animate-pulse-glow      { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-cursor-blink   { animation: cursor-blink 1s step-end infinite; }
+.animate-slide-in-up    { animation: slide-in-up 0.35s ease forwards; }
+.animate-slide-in-right { animation: slide-in-right 0.3s ease forwards; }
+.animate-fade-in        { animation: fade-in 0.3s ease forwards; }
+.animate-stagger-in     { animation: stagger-in 0.35s ease forwards; }
+.animate-status-pulse   { animation: status-pulse 1.5s ease-in-out infinite; }
 
-.glass {
-  background: hsl(var(--card) / 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid hsl(var(--border));
-}
-
-.gradient-primary {
-  background: linear-gradient(135deg, hsl(261 80% 55%), hsl(280 70% 65%));
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, hsl(261 80% 75%), hsl(200 80% 70%));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
+/* Skeleton loading */
 .skeleton {
   background: linear-gradient(
     90deg,
     hsl(var(--muted)) 25%,
-    hsl(var(--secondary)) 50%,
+    hsl(var(--raised)) 50%,
     hsl(var(--muted)) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
-/* ─── React Flow overrides ─────────────────────────────────── */
+/* ─── React Flow overrides ───────────────────────────────────── */
 .react-flow__background { background: hsl(var(--background)); }
 .react-flow__edge-path  { stroke-width: 2; }
 .react-flow__controls   {
@@ -194,7 +207,7 @@ body {
   fill: hsl(var(--muted-foreground));
 }
 .react-flow__controls-button:hover {
-  background: hsl(var(--secondary));
+  background: hsl(var(--raised));
 }
 .react-flow__minimap {
   background: hsl(var(--card));

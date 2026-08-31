@@ -3,117 +3,152 @@
 import { useState } from 'react';
 import { useAnchorStore } from '@/store/anchorStore';
 import { useUiStore } from '@/store/uiStore';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Bot, ChevronDown, ChevronUp, Clock, Hash, MessageSquare, FlaskConical } from 'lucide-react';
+import { AnchorStatusDot } from './AnchorStatusDot';
+import { ChevronDown, ChevronUp, MessageSquare } from 'lucide-react';
 
 interface AnchorCardProps {
   anchorId: string;
   delay?:   number;
 }
 
+// AnchorCard — frontend.md §4.3
+// Status dot: grey(idle) → pulsing blue(running) → green(done) → red(error)
+// Output: font-mono text-sm, streaming cursor ▋ at end while running
+// "inject context" button only visible on hover while running
 export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded,  setExpanded]  = useState(false);
+  const [hovered,   setHovered]   = useState(false);
 
-  // Per-anchor Zustand selector — only THIS card re-renders on its token event (Issue #15 §2.4)
-  const anchor = useAnchorStore((s) => s.anchors[anchorId]);
+  const anchor    = useAnchorStore((s) => s.anchors[anchorId]);
   const openModal = useUiStore((s) => s.openModal);
 
   if (!anchor) return null;
 
-  const isRunning   = anchor.status === 'running';
-  const isDone      = anchor.status === 'done';
-  const isError     = anchor.status === 'error';
-  const accentColor = anchor.color ?? 'hsl(261,80%,60%)';
+  const isRunning = anchor.status === 'running';
+  const isDone    = anchor.status === 'done';
+  const isError   = anchor.status === 'error';
 
-  const elapsedSec = anchor.startedAt
-    ? ((Date.now() - anchor.startedAt) / 1000).toFixed(1)
-    : null;
+  // Border color follows status
+  const borderColor = isRunning
+    ? 'hsl(var(--status-running) / 0.4)'
+    : isDone
+      ? 'hsl(var(--status-done) / 0.3)'
+      : isError
+        ? 'hsl(var(--status-error) / 0.3)'
+        : 'hsl(var(--border))';
 
   return (
     <div
       className="animate-stagger-in"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       style={{
         animationDelay: `${delay}ms`,
-        border:         `1.5px solid ${isRunning ? accentColor + '60' : 'hsl(var(--border))'}`,
-        borderRadius:   '14px',
+        border:         `1px solid ${borderColor}`,
+        borderRadius:   '12px',       // rounded-xl per spec
         background:     'hsl(var(--card))',
         overflow:       'hidden',
-        transition:     'border-color 0.3s, box-shadow 0.3s',
-        boxShadow:      isRunning
-          ? `0 0 20px ${accentColor}25, 0 4px 20px rgba(0,0,0,0.3)`
-          : '0 2px 12px rgba(0,0,0,0.2)',
+        transition:     'border-color 0.25s',
         display:        'flex',
         flexDirection:  'column',
       }}
     >
-      {/* Top accent bar */}
-      <div style={{ height: 3, background: isRunning ? accentColor : isDone ? 'hsl(var(--status-done))' : isError ? 'hsl(var(--status-error))' : 'hsl(var(--border))' }} />
+      {/* ── Status accent bar ── */}
+      <div
+        style={{
+          height:     2,
+          background: isRunning
+            ? 'hsl(var(--status-running))'
+            : isDone
+              ? 'hsl(var(--status-done))'
+              : isError
+                ? 'hsl(var(--status-error))'
+                : 'hsl(var(--border))',
+          transition: 'background 0.25s',
+        }}
+      />
 
-      {/* Header */}
-      <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div
-          style={{
-            background:   `${accentColor}20`,
-            border:       `1px solid ${accentColor}40`,
-            borderRadius: '10px',
-            padding:      '8px',
-            display:      'flex',
-            flexShrink:   0,
-          }}
-        >
-          <Bot size={18} color={accentColor} />
-        </div>
+      {/* ── Header ── */}
+      <div style={{ padding: '12px 14px 8px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        {/* Status dot */}
+        <AnchorStatusDot status={anchor.status} size={8} />
 
+        {/* Name + model */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 700, fontSize: 15, color: 'white' }}>
-              {anchor.name}
-            </span>
-            <StatusBadge status={anchor.status} size="sm" />
+          <div style={{ fontWeight: 600, fontSize: 13, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
+            {anchor.name}
           </div>
-          <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)', marginTop: 1 }}>
             {anchor.model}
           </div>
         </div>
 
-        {/* Expand/collapse */}
+        {/* Inject context — only on hover while running (spec §4.3) */}
+        {isRunning && hovered && (
+          <button
+            onClick={() => openModal('anchor-detail', anchorId)}
+            style={{
+              display:      'flex',
+              alignItems:   'center',
+              gap:          4,
+              padding:      '4px 10px',
+              background:   'hsl(var(--surface))',
+              border:       '1px solid hsl(var(--border))',
+              borderRadius: '6px',
+              cursor:       'pointer',
+              fontSize:     11,
+              fontWeight:   500,
+              color:        'hsl(var(--muted-foreground))',
+              transition:   'all 0.15s',
+              whiteSpace:   'nowrap',
+            }}
+          >
+            <MessageSquare size={11} />
+            Send a message
+          </button>
+        )}
+
+        {/* Expand / collapse */}
         <button
           onClick={() => setExpanded((e) => !e)}
-          title="Expand output"
           style={{
-            background:   'hsl(var(--secondary))',
-            border:       '1px solid hsl(var(--border))',
-            borderRadius: '8px',
-            padding:      '5px',
+            background:   'transparent',
+            border:       'none',
+            borderRadius: '6px',
+            padding:      '4px',
             cursor:       'pointer',
             color:        'hsl(var(--muted-foreground))',
             display:      'flex',
             flexShrink:   0,
-            transition:   'background 0.2s',
           }}
         >
-          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
       </div>
 
-      {/* Output body */}
-      <div style={{ padding: '0 16px 12px', flex: 1 }}>
+      {/* ── Output body ── */}
+      <div
+        style={{
+          padding:    '0 14px 12px',
+          flex:       1,
+        }}
+      >
         <div
           style={{
-            background:   'hsl(var(--muted) / 0.5)',
-            border:       '1px solid hsl(var(--border))',
-            borderRadius: '10px',
-            padding:      '12px',
-            minHeight:    expanded ? '200px' : '80px',
-            maxHeight:    expanded ? '380px' : '80px',
-            overflowY:    'auto',
-            fontFamily:   'var(--font-sans)',
-            fontSize:     13,
-            lineHeight:   1.7,
-            color:        anchor.output ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
-            transition:   'max-height 0.3s ease',
-            whiteSpace:   'pre-wrap',
-            wordBreak:    'break-word',
+            background:  'hsl(var(--surface))',
+            border:      '1px solid hsl(var(--border-subtle))',
+            borderRadius: '8px',
+            padding:     '10px 12px',
+            minHeight:   expanded ? '180px' : '72px',
+            maxHeight:   expanded ? '360px' : '72px',
+            overflowY:   'auto',
+            fontFamily:  'var(--font-mono)',       // spec §4.3 — font-mono text-sm
+            fontSize:    12,
+            lineHeight:  1.7,
+            color:       anchor.output ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+            transition:  'max-height 0.25s ease, min-height 0.25s ease',
+            whiteSpace:  'pre-wrap',
+            wordBreak:   'break-word',
           }}
         >
           {anchor.output || (
@@ -121,8 +156,14 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
               {isRunning ? 'Receiving response…' : 'Waiting for task…'}
             </span>
           )}
+          {/* Streaming cursor — only while running, at end of text */}
           {isRunning && (
-            <span className="animate-cursor-blink" style={{ color: accentColor, fontWeight: 'bold' }}>▌</span>
+            <span
+              className="animate-cursor-blink"
+              style={{ color: 'hsl(var(--foreground))', fontWeight: 'normal' }}
+            >
+              ▋
+            </span>
           )}
         </div>
 
@@ -131,113 +172,36 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
           <div
             style={{
               marginTop:    8,
-              background:   'hsl(var(--destructive) / 0.1)',
-              border:       '1px solid hsl(var(--destructive) / 0.4)',
-              borderRadius: '8px',
+              background:   'hsl(var(--status-error) / 0.08)',
+              border:       '1px solid hsl(var(--status-error) / 0.3)',
+              borderRadius: '6px',
               padding:      '8px 12px',
               fontSize:     12,
-              color:        'hsl(var(--destructive))',
+              color:        'hsl(var(--status-error))',
             }}
           >
-            ⚠️ {anchor.error}
+            {anchor.error}
           </div>
         )}
 
-        {/* Stats */}
+        {/* Token count (shown when expanded or done) */}
         {(expanded || isDone) && anchor.tokenCount > 0 && (
-          <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-              <Hash size={11} />
-              <span>{anchor.tokenCount.toLocaleString()} tokens</span>
-            </div>
-            {elapsedSec && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-                <Clock size={11} />
-                <span>{elapsedSec}s</span>
-              </div>
+          <div
+            style={{
+              marginTop:   6,
+              fontSize:    10,
+              color:       'hsl(var(--muted-foreground))',
+              fontFamily:  'var(--font-mono)',
+              display:     'flex',
+              gap:         12,
+            }}
+          >
+            <span>{anchor.tokenCount.toLocaleString()} tokens</span>
+            {anchor.startedAt && (
+              <span>{((Date.now() - anchor.startedAt) / 1000).toFixed(1)}s</span>
             )}
           </div>
         )}
-      </div>
-
-      {/* ─── Action footer: Direct Message + Context Injection ─── */}
-      {/* Issue requirement: "Allow user to send a direct message to a specific anchor"  */}
-      {/* Issue requirement: "Allow live context injection into any anchor"              */}
-      <div
-        style={{
-          padding:        '8px 12px',
-          borderTop:      '1px solid hsl(var(--border))',
-          display:        'flex',
-          gap:            6,
-          background:     'hsl(var(--muted) / 0.2)',
-        }}
-      >
-        <button
-          onClick={() => openModal('anchor-detail', anchorId)}
-          title="Send a direct message to this anchor"
-          style={{
-            flex:         1,
-            display:      'flex',
-            alignItems:   'center',
-            justifyContent: 'center',
-            gap:          5,
-            padding:      '6px 8px',
-            background:   'hsl(var(--secondary))',
-            border:       '1px solid hsl(var(--border))',
-            borderRadius: '8px',
-            cursor:       'pointer',
-            fontSize:     11,
-            fontWeight:   500,
-            color:        'hsl(var(--muted-foreground))',
-            transition:   'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget;
-            el.style.borderColor = accentColor + '60';
-            el.style.color = accentColor;
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget;
-            el.style.borderColor = 'hsl(var(--border))';
-            el.style.color = 'hsl(var(--muted-foreground))';
-          }}
-        >
-          <MessageSquare size={11} />
-          Direct Message
-        </button>
-        <button
-          onClick={() => { openModal('anchor-detail', anchorId); }}
-          title="Inject context into this anchor's system prompt"
-          style={{
-            flex:         1,
-            display:      'flex',
-            alignItems:   'center',
-            justifyContent: 'center',
-            gap:          5,
-            padding:      '6px 8px',
-            background:   'hsl(var(--secondary))',
-            border:       '1px solid hsl(var(--border))',
-            borderRadius: '8px',
-            cursor:       'pointer',
-            fontSize:     11,
-            fontWeight:   500,
-            color:        'hsl(var(--muted-foreground))',
-            transition:   'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget;
-            el.style.borderColor = 'hsl(38,92%,55% / 0.6)';
-            el.style.color = 'hsl(38,92%,60%)';
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget;
-            el.style.borderColor = 'hsl(var(--border))';
-            el.style.color = 'hsl(var(--muted-foreground))';
-          }}
-        >
-          <FlaskConical size={11} />
-          Inject Context
-        </button>
       </div>
     </div>
   );

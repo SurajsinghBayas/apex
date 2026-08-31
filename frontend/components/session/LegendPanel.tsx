@@ -5,24 +5,33 @@ import { useSessionStore } from '@/store/sessionStore';
 import { useUiStore } from '@/store/uiStore';
 import { useSessionStream } from '@/hooks/useSessionStream';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Play, Square, Layers, GitBranch, LayoutGrid, Zap } from 'lucide-react';
+import { Play, Square, LayoutGrid, GitBranch } from 'lucide-react';
 
-// Issue #16 §4.2 — LegendPanel: prompt input + run/stop + view toggle
+// Status → plain language — frontend.md §8
+const STATUS_MESSAGES: Record<string, string> = {
+  planning:              'Planning your task...',
+  running:               'Agents are working...',
+  merging:               'Combining results...',
+  done:                  'Done!',
+  awaiting_clarification: 'One quick question before we start:',
+  failed:                'Something went wrong — see details below',
+  reconnecting:          'Reconnecting...',
+};
+
+// LegendPanel — frontend.md §4.3 (left 35% panel)
 export function LegendPanel() {
   const [inputPrompt, setInputPrompt] = useState('');
-  const [activePrompt, setActivePrompt] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const status    = useSessionStore((s) => s.status);
-  const reset     = useSessionStore((s) => s.reset);
-  const viewMode  = useUiStore((s) => s.viewMode);
+  const status      = useSessionStore((s) => s.status);
+  const reset       = useSessionStore((s) => s.reset);
+  const viewMode    = useUiStore((s) => s.viewMode);
   const setViewMode = useUiStore((s) => s.setViewMode);
 
-  // Connect SSE stream
   const { connect } = useSessionStream(null);
 
   const isRunning = ['planning', 'running', 'merging'].includes(status);
-  const isDone    = status === 'done';
+  const hasRun    = status !== 'idle';
 
   // Auto-resize textarea
   useEffect(() => {
@@ -35,12 +44,11 @@ export function LegendPanel() {
   function handleRun() {
     if (!inputPrompt.trim() || isRunning) return;
     reset();
-    setActivePrompt(inputPrompt.trim());
     connect(inputPrompt.trim());
   }
 
   function handleStop() {
-    window.location.reload(); // Simple stop for V1 — reset everything
+    window.location.reload();
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -59,173 +67,174 @@ export function LegendPanel() {
   return (
     <div
       style={{
-        background:   'hsl(var(--card))',
-        border:       '1px solid hsl(var(--border))',
-        borderRadius: '16px',
-        padding:      '20px',
-        display:      'flex',
+        display:       'flex',
         flexDirection: 'column',
-        gap:          16,
+        gap:           14,
+        height:        '100%',
+        overflow:      'hidden',
       }}
     >
-      {/* Header row */}
+      {/* ── Header ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
+        <div>
+          <h2
             style={{
-              background:   'hsl(261 80% 60% / 0.15)',
-              border:       '1px solid hsl(261 80% 60% / 0.3)',
-              borderRadius: '10px',
-              padding:      '8px',
-              display:      'flex',
+              fontSize:   14,
+              fontWeight: 700,
+              fontFamily: 'var(--font-display)',
+              color:      'hsl(var(--foreground))',
             }}
           >
-            <Zap size={18} color="hsl(261,80%,70%)" />
-          </div>
-          <div>
-            <h2 style={{ fontSize: 16, fontWeight: 700, color: 'white' }}>Legend Engine</h2>
-            <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>Orchestrates your AI agent fleet</p>
-          </div>
+            Orchestrator
+          </h2>
+          <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: 1 }}>
+            Legend Engine
+          </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* Status */}
-          {status !== 'idle' && (
-            <StatusBadge
-              status={
-                status === 'planning'     ? 'planning'
-                : status === 'running' || status === 'merging' ? 'running'
-                : status === 'done'    ? 'done'
-                : status === 'failed'  ? 'error'
-                : status === 'reconnecting' ? 'reconnecting'
-                : 'idle'
-              }
-            />
-          )}
-
-          {/* View toggle (Issue #15 §1.8) */}
-          <div
-            style={{
-              display:      'flex',
-              background:   'hsl(var(--secondary))',
-              border:       '1px solid hsl(var(--border))',
-              borderRadius: '10px',
-              padding:      '3px',
-              gap:          2,
-            }}
-          >
+        {/* View toggle */}
+        <div
+          style={{
+            display:      'flex',
+            background:   'hsl(var(--surface))',
+            border:       '1px solid hsl(var(--border))',
+            borderRadius: '8px',
+            padding:      '3px',
+            gap:          2,
+          }}
+        >
+          {[
+            { mode: 'cards' as const, icon: LayoutGrid, label: 'Cards' },
+            { mode: 'graph' as const, icon: GitBranch,  label: 'Graph' },
+          ].map(({ mode, icon: Icon, label }) => (
             <button
-              onClick={() => setViewMode('cards')}
-              title="Card View"
+              key={mode}
+              onClick={() => setViewMode(mode)}
               style={{
-                background:   viewMode === 'cards' ? 'hsl(261 80% 55%)' : 'transparent',
-                border:       'none',
-                borderRadius: '7px',
-                padding:      '5px 10px',
+                background:   viewMode === mode ? 'hsl(var(--raised))' : 'transparent',
+                border:       `1px solid ${viewMode === mode ? 'hsl(var(--border-strong))' : 'transparent'}`,
+                borderRadius: '6px',
+                padding:      '4px 10px',
                 cursor:       'pointer',
-                color:        viewMode === 'cards' ? 'white' : 'hsl(var(--muted-foreground))',
+                color:        viewMode === mode ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
                 display:      'flex',
                 alignItems:   'center',
                 gap:          4,
-                fontSize:     12,
+                fontSize:     11,
                 fontWeight:   500,
-                transition:   'all 0.2s',
+                transition:   'all 0.15s',
               }}
             >
-              <LayoutGrid size={13} /> Cards
+              <Icon size={12} /> {label}
             </button>
-            <button
-              onClick={() => setViewMode('graph')}
-              title="Graph View"
-              style={{
-                background:   viewMode === 'graph' ? 'hsl(261 80% 55%)' : 'transparent',
-                border:       'none',
-                borderRadius: '7px',
-                padding:      '5px 10px',
-                cursor:       'pointer',
-                color:        viewMode === 'graph' ? 'white' : 'hsl(var(--muted-foreground))',
-                display:      'flex',
-                alignItems:   'center',
-                gap:          4,
-                fontSize:     12,
-                fontWeight:   500,
-                transition:   'all 0.2s',
-              }}
-            >
-              <GitBranch size={13} /> Graph
-            </button>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Prompt input */}
+      {/* ── Status message ── */}
+      {status !== 'idle' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <StatusBadge
+            status={
+              status === 'planning'     ? 'planning'
+              : status === 'running' || status === 'merging' ? 'running'
+              : status === 'done'       ? 'done'
+              : status === 'failed'     ? 'error'
+              : status === 'reconnecting' ? 'reconnecting'
+              : 'idle'
+            }
+          />
+          <span style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
+            {STATUS_MESSAGES[status] ?? ''}
+          </span>
+        </div>
+      )}
+
+      {/* ── Textarea + Run button ── */}
       <div style={{ position: 'relative' }}>
         <textarea
           ref={textareaRef}
           value={inputPrompt}
           onChange={(e) => setInputPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Type your task for the Legend to decompose… (Ctrl+Enter to run)"
+          placeholder={
+            hasRun
+              ? 'Ask a follow-up or start a new task'
+              : 'Describe what you want done…'
+          }
           disabled={isRunning}
-          rows={2}
+          rows={3}
           style={{
             width:        '100%',
-            background:   'hsl(var(--background))',
-            border:       `1.5px solid ${inputPrompt && !isRunning ? 'hsl(261 80% 50%)' : 'hsl(var(--border))'}`,
-            borderRadius: '12px',
-            padding:      '14px 16px',
-            paddingRight: '120px',
-            color:        'white',
-            fontSize:     14,
+            background:   'hsl(var(--surface))',
+            border:       `1px solid ${inputPrompt && !isRunning ? 'hsl(38 92% 50% / 0.5)' : 'hsl(var(--border))'}`,
+            borderRadius: '8px',           // rounded-md per spec
+            padding:      '12px 14px',
+            paddingBottom: '44px',
+            color:        'hsl(var(--foreground))',
+            fontSize:     13,
             lineHeight:   1.6,
             resize:       'none',
             outline:      'none',
             fontFamily:   'var(--font-sans)',
-            transition:   'border-color 0.2s',
-            minHeight:    '52px',
-            opacity:      isRunning ? 0.7 : 1,
+            transition:   'border-color 0.15s',
+            minHeight:    '80px',
+            opacity:      isRunning ? 0.65 : 1,
           }}
         />
+
+        {/* Ctrl+Enter hint */}
+        <span
+          style={{
+            position:  'absolute',
+            left:      14,
+            bottom:    12,
+            fontSize:  10,
+            color:     'hsl(var(--muted-foreground))',
+            fontFamily: 'var(--font-mono)',
+            opacity:   inputPrompt ? 1 : 0,
+            transition: 'opacity 0.15s',
+          }}
+        >
+          Ctrl+Enter to run
+        </span>
 
         {/* Run / Stop button */}
         <button
           onClick={isRunning ? handleStop : handleRun}
           disabled={!isRunning && !inputPrompt.trim()}
           style={{
-            position:     'absolute',
-            right:        10,
-            bottom:       10,
-            background:   isRunning
-              ? 'hsl(var(--destructive))'
+            position:   'absolute',
+            right:      10,
+            bottom:     10,
+            background: isRunning
+              ? 'hsl(var(--error))'
               : inputPrompt.trim()
-                ? 'linear-gradient(135deg, hsl(261 80% 55%), hsl(280 70% 60%))'
-                : 'hsl(var(--secondary))',
+                ? 'hsl(var(--primary))'
+                : 'hsl(var(--raised))',
             border:       'none',
-            borderRadius: '9px',
-            padding:      '8px 16px',
+            borderRadius: '6px',           // rounded-md
+            padding:      '7px 14px',
             cursor:       (!isRunning && !inputPrompt.trim()) ? 'not-allowed' : 'pointer',
-            color:        'white',
+            color:        isRunning ? 'white' : inputPrompt.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
             fontWeight:   600,
-            fontSize:     13,
+            fontSize:     12,
             display:      'flex',
             alignItems:   'center',
-            gap:          6,
-            transition:   'all 0.2s',
-            boxShadow:    inputPrompt.trim() && !isRunning ? '0 4px 12px hsl(261 80% 55% / 0.4)' : 'none',
-            opacity:      (!isRunning && !inputPrompt.trim()) ? 0.5 : 1,
+            gap:          5,
+            transition:   'all 0.15s',
+            opacity:      (!isRunning && !inputPrompt.trim()) ? 0.4 : 1,
           }}
         >
-          {isRunning ? (
-            <><Square size={13} /> Stop</>
-          ) : (
-            <><Play size={13} fill="white" /> Run</>
-          )}
+          {isRunning
+            ? <><Square size={12} /> Stop</>
+            : <><Play   size={12} fill="currentColor" /> Run</>}
         </button>
       </div>
 
-      {/* Example prompts (shown when idle) */}
+      {/* ── Example prompts (idle only) ── */}
       {status === 'idle' && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', alignSelf: 'center' }}>
             Try:
           </span>
@@ -234,26 +243,26 @@ export function LegendPanel() {
               key={p}
               onClick={() => setInputPrompt(p)}
               style={{
-                background:   'hsl(var(--secondary))',
+                background:   'hsl(var(--surface))',
                 border:       '1px solid hsl(var(--border))',
-                borderRadius: '20px',
-                padding:      '4px 12px',
+                borderRadius: '100px',
+                padding:      '3px 10px',
                 fontSize:     11,
                 color:        'hsl(var(--muted-foreground))',
                 cursor:       'pointer',
-                transition:   'all 0.2s',
+                transition:   'all 0.15s',
                 whiteSpace:   'nowrap',
               }}
               onMouseEnter={(e) => {
-                (e.target as HTMLButtonElement).style.color = 'white';
-                (e.target as HTMLButtonElement).style.borderColor = 'hsl(261 80% 55%)';
+                (e.currentTarget).style.color = 'hsl(var(--foreground))';
+                (e.currentTarget).style.borderColor = 'hsl(38 92% 50% / 0.4)';
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLButtonElement).style.color = 'hsl(var(--muted-foreground))';
-                (e.target as HTMLButtonElement).style.borderColor = 'hsl(var(--border))';
+                (e.currentTarget).style.color = 'hsl(var(--muted-foreground))';
+                (e.currentTarget).style.borderColor = 'hsl(var(--border))';
               }}
             >
-              {p.length > 40 ? p.slice(0, 40) + '…' : p}
+              {p.length > 38 ? p.slice(0, 38) + '…' : p}
             </button>
           ))}
         </div>
