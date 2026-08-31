@@ -1,0 +1,116 @@
+import { Worker } from 'bullmq';
+import { bullmqRedis } from '../lib/redis.js';
+import { db } from '../lib/db.js';
+import { emitToSession } from '../lib/sse.js';
+import { modelRouter } from '../services/model-router/index.js';
+import { contextService } from '../services/context-service/index.js';
+import { taskAssignments } from '../schema/index.js';
+import { eq } from 'drizzle-orm';
+import type { AnchorContextPacket } from '../services/legend-engine/validate.js';
+
+const API_KEY_PATTERN = /\b(sk-[a-zA-Z0-9]{20,}|sk-ant-[a-zA-Z0-9-]{40,})\b/g;
+
+function scrubApiKeys(text: string): string {
+  return text.replace(API_KEY_PATTERN, '[REDACTED]');
+}
+
+export const anchorWorker = new Worker(
+  'anchor-tasks',
+  async (job) => {
+    const { sessionId, anchorId, taskAssignmentId, contextPacket }: {
+      sessionId:        string;
+      anchorId:         string;
+      taskAssignmentId: string;
+      contextPacket:    AnchorContextPacket;
+    } = job.data;
+
+    // Idempotency check — skip if already completed
+    const existing = await db.query.taskAssignments.findFirst({
+      where: eq(taskAssignments.id, taskAssignmentId),
+    });
+    if (existing?.output && existing.status === 'done') {
+      return { anchorId, output: existing.output };
+    }
+
+    await db.update(taskAssignments)
+      .set({ status: 'running', startedAt: new Date() })
+      .where(eq(taskAssignments.id, taskAssignmentId));
+
+    // Load context
+    const ctx = await contextService.getAnchorContext(sessionId, anchorId);
+
+    // Prepend system prompt if context is empty
+    if (ctx.messages.length === 0 && contextPacket.instruction) {
+      ctx.messages.push({ role: 'system', content: `You are a ${contextPacket.anchorRole} agent. ${contextPacket.projectContext ? `Project context: ${contextPacket.projectContext}` : ''}` });
+    }
+
+    // Append task instruction
+    ctx.messages.push({ role: 'user', content: contextPacket.instruction });
+
+    await job.updateProgress(10);
+
+    // Stream from model
+    const stream = modelRouter.stream(contextPacket.modelConfig as any, ctx.messages);
+
+    let fullOutput = '';
+    let tokenCount = 0;
+
+    for await (const token of stream) {
+      fullOutput += token;
+      tokenCount++;
+      emitToSession(sessionId, { type: 'token', anchorId, token });
+      if (tokenCount % 50 === 0) await job.updateProgress(Math.min(90, 10 + tokenCount / 10));
+    }
+
+    // Scrub API keys from output before storing
+    const safeOutput = scrubApiKeys(fullOutput);
+    const estimatedTokens = Math.ceil(safeOutput.length / 4);
+
+    // Persist result
+    await db.update(taskAssignments).set({
+      output:      safeOutput,
+      status:      'done',
+      tokensUsed:  estimatedTokens,
+      completedAt: new Date(),
+    }).where(eq(taskAssignments.id, taskAssignmentId));
+
+    // Update context in Redis — anchor remembers this exchange
+    ctx.messages.push({ role: 'assistant', content: safeOutput });
+    ctx.tokenCount = ctx.messages.reduce((s, m) => s + Math.ceil(m.content.length / 4), 0);
+    await contextService.setAnchorContext(sessionId, anchorId, ctx);
+
+    // Drain any pending context injections
+    await contextService.drainInjectionQueue(sessionId, anchorId);
+
+    emitToSession(sessionId, { type: 'done', anchorId, output: safeOutput });
+
+    await job.updateProgress(100);
+    return { anchorId, output: safeOutput };
+  },
+  {
+    connection:  bullmqRedis,
+    concurrency: 10,
+  }
+);
+
+anchorWorker.on('failed', async (job, err) => {
+  if (!job) return;
+  const { taskAssignmentId, anchorId, sessionId } = job.data;
+
+  await db.update(taskAssignments).set({
+    status:       'failed',
+    errorMessage: err.message,
+    completedAt:  new Date(),
+  }).where(eq(taskAssignments.id, taskAssignmentId));
+
+  emitToSession(sessionId, {
+    type:      'error',
+    anchorId,
+    message:   err.message,
+    retryable: (err as any).retryable ?? true,
+  });
+});
+
+export async function closeAnchorWorker() {
+  await anchorWorker.close();
+}
