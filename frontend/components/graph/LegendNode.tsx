@@ -2,7 +2,6 @@
 
 import { Handle, Position } from '@xyflow/react';
 import { Cpu } from 'lucide-react';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 
 // Issue #15 §1.4 — Custom LegendNode (ALWAYS define nodeTypes outside component)
 export function LegendNode({ data }: { data: { label: string; status: string; model?: string } }) {

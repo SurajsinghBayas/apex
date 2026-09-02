@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
-import { PageHeader } from '@/components/shared/PageHeader';
-import { Eye, EyeOff, Plus, Trash2, User, Key } from 'lucide-react';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Settings — Apex',
-  description: 'Model configurations and account settings',
-};
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Eye, Plus, Trash2, User, Key } from 'lucide-react';
 
 // Mock data — replace with API calls
 const MOCK_CONFIGS = [

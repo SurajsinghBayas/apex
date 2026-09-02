@@ -1,10 +1,6 @@
-import type { Metadata } from 'next';
-import { Bot, Plus, Settings2, Cpu } from 'lucide-react';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Agents — Apex',
-  description: 'Manage your AI anchor agents',
-};
+import { Bot, Plus, Settings2, Cpu } from 'lucide-react';
 
 const DEFAULT_ANCHORS = [
   { id: 'anchor-researcher',  name: 'Researcher',       model: 'gpt-4o',            persona: 'Thorough research and fact-finding specialist',  color: '#6d28d9' },

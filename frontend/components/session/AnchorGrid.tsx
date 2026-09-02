@@ -1,13 +1,10 @@
 'use client';
 
-import { useAnchorStore } from '@/store/anchorStore';
 import { useSessionStore } from '@/store/sessionStore';
 import { AnchorCard } from './AnchorCard';
-import { Bot } from 'lucide-react';
 
 // Issue #16 §4.3 — Stagger-in animation per card, pre-seeded anchors shown immediately
 export function AnchorGrid() {
-  const anchors    = useAnchorStore((s) => s.anchors);
   const legendPlan = useSessionStore((s) => s.legendPlan);
   const status     = useSessionStore((s) => s.status);
 

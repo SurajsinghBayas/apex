@@ -297,7 +297,7 @@ function Step2({
           Add your AI agents
         </h1>
         <p style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>
-          Each agent specialises in one thing. You'll need at least two.
+          Each agent specialises in one thing. You&apos;ll need at least two.
         </p>
       </div>
 
@@ -393,7 +393,7 @@ function Step3({
           Run a quick test
         </h1>
         <p style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>
-          Try a task to see your agents work together. We've pre-filled one based on your project.
+          Try a task to see your agents work together. We&apos;ve pre-filled one based on your project.
         </p>
       </div>
 

@@ -313,7 +313,7 @@ export function AnchorDirectMessageModal() {
               >
                 <FlaskConical size={13} color="hsl(38,92%,60%)" style={{ flexShrink: 0, marginTop: 1 }} />
                 <p style={{ fontSize: 12, color: 'hsl(38,70%,70%)', lineHeight: 1.5 }}>
-                  <strong style={{ color: 'white' }}>Live context injection</strong> modifies this anchor's system prompt
+                  <strong style={{ color: 'white' }}>Live context injection</strong> modifies this anchor&apos;s system prompt
                   mid-session without stopping the run. Use carefully — bad inputs can corrupt anchor output.
                 </p>
               </div>

@@ -197,9 +197,6 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
             }}
           >
             <span>{anchor.tokenCount.toLocaleString()} tokens</span>
-            {anchor.startedAt && (
-              <span>{((Date.now() - anchor.startedAt) / 1000).toFixed(1)}s</span>
-            )}
           </div>
         )}
       </div>

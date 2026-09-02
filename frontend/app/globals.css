@@ -58,6 +58,21 @@
   --radius:    0.5rem;   /* rounded-lg = 8px buttons */
   --radius-xl: 0.75rem;  /* rounded-xl = 12px cards  */
   --radius-md: 0.375rem; /* rounded-md = 6px inputs  */
+
+  /* ─── Control-room colors (session/[id] spec) ─────────────────
+     Indigo = Legend / orchestrator node ONLY
+     Teal   = model name badges (JetBrains Mono)
+     Green  = running/done status
+     Red    = failed status
+     Amber  = waiting/queued (reuses --primary)
+  ──────────────────────────────────────────────────────────────── */
+  --indigo:              248 100% 70%;   /* #6C63FF */
+  --indigo-dim:          248  57% 39%;   /* #3D3A8C */
+  --ice:                 228  67% 95%;   /* #E8EEFF */
+  --teal:                180 100% 40%;   /* #00C9C9 */
+  --green:               160 100% 45%;   /* #00E5A0 */
+  --amber:               32  100% 64%;   /* #FFB347 */
+  --red:                 0   100% 67%;   /* #FF5757 */
 }
 
 /* ─── Tailwind v4 theme mapping ─────────────────────────────── */
@@ -92,9 +107,17 @@
   --color-error:                  hsl(var(--error));
   --color-warning:                hsl(var(--warning));
   --color-info:                   hsl(var(--info));
+  /* Control-room tokens */
+  --color-indigo:                 hsl(var(--indigo));
+  --color-indigo-dim:             hsl(var(--indigo-dim));
+  --color-ice:                    hsl(var(--ice));
+  --color-teal:                   hsl(var(--teal));
+  --color-green:                  hsl(var(--green));
+  --color-amber:                  hsl(var(--amber));
+  --color-red:                    hsl(var(--red));
 
   /* Typography — §2 */
-  --font-sans:    'Inter', system-ui, sans-serif;
+  --font-sans:    'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
 }
@@ -172,6 +195,24 @@ h1, h2, h3 {
   50%       { transform: scale(1.8); opacity: 0;   }
 }
 
+/* Legend node indigo glow pulse — only for orchestrator */
+@keyframes indigo-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--indigo) / 0); }
+  50%       { box-shadow: 0 0 18px 5px hsl(var(--indigo) / 0.35); }
+}
+
+/* Running node green glow pulse */
+@keyframes green-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--green) / 0); }
+  50%       { box-shadow: 0 0 14px 4px hsl(var(--green) / 0.3); }
+}
+
+/* Pulsing status dot */
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%       { transform: scale(1.7); opacity: 0.4; }
+}
+
 /* ─── Utility classes ────────────────────────────────────────── */
 .animate-cursor-blink   { animation: cursor-blink 1s step-end infinite; }
 .animate-slide-in-up    { animation: slide-in-up 0.35s ease forwards; }
@@ -179,6 +220,9 @@ h1, h2, h3 {
 .animate-fade-in        { animation: fade-in 0.3s ease forwards; }
 .animate-stagger-in     { animation: stagger-in 0.35s ease forwards; }
 .animate-status-pulse   { animation: status-pulse 1.5s ease-in-out infinite; }
+.animate-indigo-glow    { animation: indigo-glow 2.5s ease-in-out infinite; }
+.animate-green-glow     { animation: green-glow 2s ease-in-out infinite; }
+.animate-dot-pulse      { animation: dot-pulse 1.5s ease-in-out infinite; }
 
 /* Skeleton loading */
 .skeleton {
@@ -213,4 +257,10 @@ h1, h2, h3 {
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius);
+}
+
+/* ─── Dot-grid graph background ─────────────────────────────── */
+.dot-grid-bg {
+  background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1px, transparent 1px);
+  background-size: 32px 32px;
 }

@@ -1,10 +1,6 @@
-import type { Metadata } from 'next';
-import { Settings, Key, Bell, Palette, ExternalLink } from 'lucide-react';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Settings — Apex',
-  description: 'Configure Apex settings and API keys',
-};
+import { Settings, Key, Bell, Palette, ExternalLink } from 'lucide-react';
 
 const PROVIDER_CONFIGS = [
   { name: 'OpenAI',      key: 'OPENAI_API_KEY',      placeholder: 'sk-...',     docs: 'https://platform.openai.com/api-keys',     color: '#10a37f' },

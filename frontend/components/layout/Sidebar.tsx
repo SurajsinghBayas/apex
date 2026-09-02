@@ -2,14 +2,25 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutGrid, Bot, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  LayoutGrid,
+  PlayCircle,
+  FolderOpen,
+  Cpu,
+  ScrollText,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { useUiStore } from '@/store/uiStore';
 
 const NAV_ITEMS = [
-  { href: '/dashboard',          icon: LayoutGrid, label: 'Session'  },
-  { href: '/dashboard/anchors',  icon: Bot,         label: 'Agents'   },
-  { href: '/dashboard/settings', icon: Settings,    label: 'Settings' },
+  { href: '/dashboard',        icon: LayoutGrid,  label: 'Dashboard'    },
+  { href: '/session/new',      icon: PlayCircle,  label: 'Sessions'     },
+  { href: '/dashboard/anchors',icon: FolderOpen,  label: 'Projects'     },
+  { href: '/settings/models',  icon: Cpu,         label: 'Model Config' },
+  { href: '/audit',            icon: ScrollText,  label: 'Audit Log'    },
 ];
+
 
 // Apex wordmark — geometric A, no icon
 function ApexMark({ size = 20 }: { size?: number }) {

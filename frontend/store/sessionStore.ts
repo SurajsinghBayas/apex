@@ -12,10 +12,11 @@ export type SessionStatus =
   | 'reconnecting';
 
 export interface TaskPlan {
-  anchorId: string;
-  persona:  string;
-  model:    string;
-  task:     string;
+  anchorId:  string;
+  persona:   string;
+  model:     string;
+  task:      string;
+  dependsOn?: string[];
 }
 
 export interface LegendMessage {
@@ -37,6 +38,9 @@ interface SessionState {
   mergedOutput:   string;
   warnings:       Warning[];
   prompt:         string;
+  totalTokens:    number;
+  totalCostUsd:   number;
+  mergeStrategy:  string;
 }
 
 interface SessionActions {
@@ -47,8 +51,12 @@ interface SessionActions {
   setMergedOutput:  (output: string) => void;
   addWarning:       (w: Omit<Warning, 'id'>) => void;
   setPrompt:        (prompt: string) => void;
+  setTotalTokens:   (n: number) => void;
+  setTotalCostUsd:  (n: number) => void;
+  setMergeStrategy: (s: string) => void;
   reset:            () => void;
 }
+
 
 const initialState: SessionState = {
   sessionId:      null,
@@ -58,6 +66,9 @@ const initialState: SessionState = {
   mergedOutput:   '',
   warnings:       [],
   prompt:         '',
+  totalTokens:    0,
+  totalCostUsd:   0,
+  mergeStrategy:  'sequential',
 };
 
 export const useSessionStore = create<SessionState & SessionActions>()(
@@ -85,6 +96,10 @@ export const useSessionStore = create<SessionState & SessionActions>()(
         })),
 
       setPrompt: (prompt) => set({ prompt }),
+
+      setTotalTokens:   (totalTokens)   => set({ totalTokens }),
+      setTotalCostUsd:  (totalCostUsd)  => set({ totalCostUsd }),
+      setMergeStrategy: (mergeStrategy) => set({ mergeStrategy }),
 
       reset: () => set(initialState),
     }),

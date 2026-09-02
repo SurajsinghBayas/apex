@@ -1,13 +1,9 @@
-import type { Metadata } from 'next';
+'use client';
+
 import Link from 'next/link';
 import { Clock, Bot, Play, MoreHorizontal, FolderOpen } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState  } from '@/components/shared/EmptyState';
-
-export const metadata: Metadata = {
-  title: 'Projects — Apex',
-  description: 'Manage your AI agent projects',
-};
 
 // Mocked project data — replace with API call when backend integration is ready
 const MOCK_PROJECTS = [
@@ -111,12 +107,10 @@ export default function ProjectsPage() {
 
 // ProjectCard — frontend.md §4.2
 function ProjectCard({
-  id,
   name,
   agents,
   lastRun,
 }: {
-  id: string;
   name: string;
   agents: number;
   lastRun: string;
