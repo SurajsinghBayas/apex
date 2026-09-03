@@ -26,7 +26,7 @@ export function MergedOutputPanel() {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
       style={{
-        border:       '1px solid hsl(38 92% 50% / 0.2)',
+        border:       '1px solid hsl(var(--primary) / 0.3)',
         borderRadius: '12px',
         background:   'hsl(var(--surface))',
         overflow:     'hidden',
@@ -37,15 +37,15 @@ export function MergedOutputPanel() {
       <div
         style={{
           padding:        '12px 16px',
-          background:     'hsl(38 92% 50% / 0.05)',
-          borderBottom:   '1px solid hsl(38 92% 50% / 0.15)',
+          background:     'hsl(var(--primary) / 0.06)',
+          borderBottom:   '1px solid hsl(var(--primary) / 0.2)',
           display:        'flex',
           alignItems:     'center',
           justifyContent: 'space-between',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sparkles size={15} color="hsl(38,92%,55%)" />
+          <Sparkles size={15} color="hsl(var(--primary))" />
           <div>
             <h3
               style={{

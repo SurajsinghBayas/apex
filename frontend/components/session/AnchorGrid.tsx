@@ -42,7 +42,7 @@ export function AnchorGrid() {
           <>
             <div style={{ fontSize: 40 }}>🤖</div>
             <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: 14, maxWidth: 320 }}>
-              Type your question below and click <strong style={{ color: 'white' }}>Run Legend</strong> to start your agent fleet
+              Type your question below and click <strong style={{ color: 'hsl(var(--foreground))' }}>Run Legend</strong> to start your agent fleet
             </p>
           </>
         )}

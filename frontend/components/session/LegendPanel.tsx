@@ -167,7 +167,7 @@ export function LegendPanel() {
           style={{
             width:        '100%',
             background:   'hsl(var(--surface))',
-            border:       `1px solid ${inputPrompt && !isRunning ? 'hsl(38 92% 50% / 0.5)' : 'hsl(var(--border))'}`,
+            border:       `1px solid ${inputPrompt && !isRunning ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))'}`,
             borderRadius: '8px',           // rounded-md per spec
             padding:      '12px 14px',
             paddingBottom: '44px',
@@ -255,7 +255,7 @@ export function LegendPanel() {
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--foreground))';
-                (e.currentTarget).style.borderColor = 'hsl(38 92% 50% / 0.4)';
+                (e.currentTarget).style.borderColor = 'hsl(var(--primary) / 0.5)';
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--muted-foreground))';

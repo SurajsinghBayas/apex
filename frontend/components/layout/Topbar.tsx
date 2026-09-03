@@ -1,15 +1,17 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Plus, User } from 'lucide-react';
+import { Plus, User, Sun, Moon } from 'lucide-react';
+import { useUiStore } from '@/store/uiStore';
 
 /** Apex wordmark — triangle with crossbar */
 function ApexMark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Apex">
-      <path d="M12 3L22 19H2L12 3Z" fill="none" stroke="hsl(38,92%,50%)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M7.5 14H16.5" stroke="hsl(38,92%,50%)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M12 3L22 19H2L12 3Z" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M7.5 14H16.5" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -27,7 +29,14 @@ function usePageTitle() {
 }
 
 export function Topbar() {
-  const title = usePageTitle();
+  const title       = usePageTitle();
+  const theme       = useUiStore((s) => s.theme);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header
@@ -93,7 +102,7 @@ export function Topbar() {
         )}
       </div>
 
-      {/* Right: new session + avatar */}
+      {/* Right: new session + theme toggle + avatar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Link
           href="/session/new"
@@ -119,6 +128,48 @@ export function Topbar() {
         >
           <Plus size={13} /> New Session
         </Link>
+
+        {/* Theme toggle */}
+        <button
+          id="topbar-theme-toggle"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
+          aria-label="Toggle theme"
+          style={{
+            width:          30,
+            height:         30,
+            borderRadius:   '7px',
+            background:     'hsl(var(--raised))',
+            border:         '1px solid hsl(var(--border))',
+            display:        'flex',
+            alignItems:     'center',
+            justifyContent: 'center',
+            cursor:         'pointer',
+            color:          'hsl(var(--foreground))',
+            transition:     'all 0.15s',
+            flexShrink:     0,
+          }}
+          onMouseEnter={(e) => {
+            const el = e.currentTarget;
+            el.style.borderColor = 'hsl(var(--border-strong))';
+            el.style.background = 'hsl(var(--hover))';
+          }}
+          onMouseLeave={(e) => {
+            const el = e.currentTarget;
+            el.style.borderColor = 'hsl(var(--border))';
+            el.style.background = 'hsl(var(--raised))';
+          }}
+        >
+          {mounted ? (
+            theme === 'dark' ? (
+              <Sun size={14} style={{ color: 'hsl(var(--amber))' }} />
+            ) : (
+              <Moon size={14} style={{ color: 'hsl(var(--indigo))' }} />
+            )
+          ) : (
+            <div style={{ width: 14, height: 14 }} />
+          )}
+        </button>
 
         {/* User avatar placeholder */}
         <div

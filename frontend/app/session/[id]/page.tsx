@@ -5,7 +5,7 @@ import { AgentStatusSidebar } from '@/components/session/AgentStatusSidebar';
 import { AnchorGrid          } from '@/components/session/AnchorGrid';
 import { SessionGraph       } from '@/components/session/SessionGraph';
 import { LiveOutputStream   } from '@/components/session/LiveOutputStream';
-import { BottomStatusBar    } from '@/components/session/BottomStatusBar';
+// BottomStatusBar is now rendered globally via AppShell > GlobalStatusBar
 import { LegendPanel        } from '@/components/session/LegendPanel';
 import { LegendPlanPanel    } from '@/components/session/LegendPlanPanel';
 import { MergedOutputPanel  } from '@/components/session/MergedOutputPanel';
@@ -77,11 +77,11 @@ export default function SessionPage({ params }: PageProps) {
               background:   'transparent',
               border:       'none',
               borderBottom: activeTab === id
-                ? '2px solid hsl(var(--primary))'
+                ? '2px solid hsl(var(--indigo))'
                 : '2px solid transparent',
               cursor:       'pointer',
               color:        activeTab === id
-                ? 'hsl(var(--foreground))'
+                ? 'hsl(var(--ice))'
                 : 'hsl(var(--muted-foreground))',
               fontWeight:   activeTab === id ? 600 : 400,
               fontSize:     12,
@@ -199,8 +199,7 @@ export default function SessionPage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* ── Bottom status bar (24px) ── */}
-      <BottomStatusBar />
+      {/* Bottom status bar rendered globally in AppShell */}
 
       {/* Direct message modal */}
       <AnchorDirectMessageModal />
@@ -247,15 +246,21 @@ function InterruptToast() {
     <div
       className="animate-slide-in-up"
       style={{
-        margin:       '0 12px 8px',
-        padding:      '8px 14px',
-        background:   'hsl(var(--amber) / 0.1)',
-        border:       '1px solid hsl(var(--amber) / 0.35)',
+        position:     'absolute',
+        bottom:       20,
+        left:         '50%',
+        transform:    'translateX(-50%)',
+        background:   'hsl(var(--warning) / 0.12)',
+        border:       '1px solid hsl(var(--warning) / 0.4)',
         borderRadius: '8px',
-        fontSize:     12,
-        color:        'hsl(var(--amber))',
+        padding:      '8px 16px',
+        fontSize:     11,
+        color:        'hsl(var(--warning))',
         fontFamily:   'var(--font-mono)',
-        flexShrink:   0,
+        zIndex:       50,
+        whiteSpace:   'nowrap',
+        boxShadow:    '0 4px 20px rgba(0, 0, 0, 0.25)',
+        pointerEvents: 'none',
       }}
     >
       ↯ {latest.message}

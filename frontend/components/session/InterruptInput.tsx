@@ -150,7 +150,7 @@ export function InterruptInput({ anchorId }: InterruptInputProps) {
             background:   !message.trim() || pending ? 'hsl(var(--raised))' : 'hsl(var(--indigo))',
             border:       'none',
             borderRadius: '7px',
-            color:        !message.trim() || pending ? 'hsl(var(--muted-foreground))' : 'hsl(var(--ice))',
+            color:        !message.trim() || pending ? 'hsl(var(--muted-foreground))' : '#FFFFFF',
             fontWeight:   600,
             fontSize:     12,
             cursor:       !message.trim() || pending ? 'not-allowed' : 'pointer',
@@ -160,7 +160,7 @@ export function InterruptInput({ anchorId }: InterruptInputProps) {
             fontFamily:   'var(--font-sans)',
           }}
         >
-          {pending ? '…' : 'Send'}
+          {pending ? '…' : 'Inject'}
         </button>
       </div>
     </div>

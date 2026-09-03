@@ -6,40 +6,40 @@ import { Clock, Bot, Play, MoreHorizontal, TrendingUp } from 'lucide-react';
 /* ─── Mock data — replace with API when backend is wired ─── */
 const MOCK_PROJECTS = [
   {
-    id:      'proj-1',
-    name:    'Content Research',
-    agents:  3,
-    lastRun: '2h ago',
+    id:       'proj-1',
+    name:     'Content Research',
+    agents:   3,
+    lastRun:  '2h ago',
     sessions: 12,
-    activity: [2, 5, 3, 8, 6, 9, 4],   // sparkline data
+    activity: [2, 8, 3, 14, 6, 18, 4, 22, 11, 16],   // 10 points, varied
   },
   {
-    id:      'proj-2',
-    name:    'API Design Review',
-    agents:  2,
-    lastRun: '1d ago',
+    id:       'proj-2',
+    name:     'API Design Review',
+    agents:   2,
+    lastRun:  '1d ago',
     sessions: 5,
-    activity: [1, 2, 1, 3, 2, 1, 2],
+    activity: [1, 6, 2, 10, 3, 14, 5, 9, 7, 12],
   },
   {
-    id:      'proj-3',
-    name:    'Market Analysis',
-    agents:  4,
-    lastRun: '3d ago',
+    id:       'proj-3',
+    name:     'Market Analysis',
+    agents:   4,
+    lastRun:  '3d ago',
     sessions: 22,
-    activity: [4, 7, 5, 9, 11, 8, 12],
+    activity: [4, 12, 7, 18, 11, 24, 8, 20, 16, 28],
   },
 ];
 
-/* ─── Mini sparkline ────────────────────────────────────── */
-function Sparkline({ data, color = 'hsl(38,92%,50%)' }: { data: number[]; color?: string }) {
+/* ─── Mini sparkline (60px tall, 10 data points) ─── */
+function Sparkline({ data, color = 'hsl(var(--primary))' }: { data: number[]; color?: string }) {
   const max  = Math.max(...data);
-  const w    = 64;
-  const h    = 24;
+  const w    = 90;
+  const h    = 60;
   const step = w / (data.length - 1);
 
   const points = data
-    .map((v, i) => `${i * step},${h - (v / max) * h}`)
+    .map((v, i) => `${i * step},${h - (v / max) * (h - 4)}`)
     .join(' ');
 
   return (
@@ -51,32 +51,42 @@ function Sparkline({ data, color = 'hsl(38,92%,50%)' }: { data: number[]; color?
         strokeLinejoin="round"
         strokeLinecap="round"
         points={points}
-        opacity={0.8}
+        opacity={0.9}
       />
     </svg>
   );
 }
 
-/* ─── Project card ────────────────────────────────────── */
+/* ─── Project card ─── */
 function ProjectCard({
   id, name, agents, lastRun, sessions, activity,
 }: typeof MOCK_PROJECTS[0]) {
   return (
     <div
       style={{
-        background:    'hsl(var(--card))',
-        border:        '1px solid hsl(var(--border))',
-        borderRadius:  '12px',
-        padding:       '18px',
-        display:       'flex',
+        background:   'hsl(var(--card))',
+        border:       '1px solid hsl(var(--border))',
+        borderRadius: '12px',
+        padding:      '18px',
+        display:      'flex',
         flexDirection: 'column',
-        gap:           12,
-        cursor:        'pointer',
-        transition:    'border-color 0.15s',
-        position:      'relative',
+        gap:          12,
+        cursor:       'pointer',
+        transition:   'border-color 0.15s, box-shadow 0.15s',
+        position:     'relative',
+        minHeight:    180,
+        borderLeft:   '3px solid hsl(var(--indigo))',
       }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'hsl(var(--border-strong))'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'hsl(var(--border))'; }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLDivElement;
+        el.style.borderColor = 'hsl(var(--indigo) / 0.6)';
+        el.style.boxShadow = '0 4px 20px hsl(var(--indigo) / 0.08)';
+      }}
+      onMouseLeave={(e) => {
+        const el = e.currentTarget as HTMLDivElement;
+        el.style.borderColor = 'hsl(var(--border))';
+        el.style.boxShadow = 'none';
+      }}
     >
       {/* Header row */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
@@ -119,13 +129,13 @@ function ProjectCard({
         </span>
       </div>
 
-      {/* Sparkline */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', opacity: 0.7 }}>
+      {/* Sparkline — right-aligned, 60px tall */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <Sparkline data={activity} />
       </div>
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
         <Link
           href={`/session/new?projectId=${id}`}
           style={{
@@ -179,53 +189,71 @@ function ProjectCard({
   );
 }
 
-/* ─── New Project CTA card ───────────────────────────── */
+/* ─── New Project CTA card — redesigned ─── */
 function NewProjectCard() {
   return (
     <Link
       href="/onboarding"
       style={{
         background:     'transparent',
-        border:         '1px dashed hsl(var(--border))',
+        border:         '1px dashed hsl(var(--border-strong))',
         borderRadius:   '12px',
         padding:        '18px',
         display:        'flex',
         flexDirection:  'column',
         alignItems:     'center',
         justifyContent: 'center',
-        gap:            10,
+        gap:            12,
         cursor:         'pointer',
         textDecoration: 'none',
-        minHeight:      140,
+        minHeight:      180,
         transition:     'border-color 0.15s',
       }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))'; }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.borderColor = 'hsl(var(--indigo))';
+        const circle = el.querySelector('.new-proj-circle') as HTMLDivElement;
+        if (circle) circle.style.boxShadow = '0 0 16px hsl(var(--indigo) / 0.3)';
+      }}
+      onMouseLeave={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.borderColor = 'hsl(var(--border-strong))';
+        const circle = el.querySelector('.new-proj-circle') as HTMLDivElement;
+        if (circle) circle.style.boxShadow = 'none';
+      }}
     >
       <div
+        className="new-proj-circle"
         style={{
-          width:          36,
-          height:         36,
-          borderRadius:   '8px',
-          background:     'hsl(var(--raised))',
-          border:         '1px solid hsl(var(--border))',
+          width:          40,
+          height:         40,
+          borderRadius:   '50%',
+          border:         '1px dashed hsl(var(--indigo))',
           display:        'flex',
           alignItems:     'center',
           justifyContent: 'center',
-          color:          'hsl(var(--muted-foreground))',
-          fontSize:       20,
+          color:          'hsl(var(--indigo))',
+          fontSize:       22,
+          fontWeight:     300,
+          transition:     'box-shadow 0.2s',
         }}
       >
         +
       </div>
-      <span style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
+      <span
+        style={{
+          fontSize:   13,
+          color:      'hsl(var(--muted-foreground))',
+          fontFamily: 'var(--font-display)',
+        }}
+      >
         New Project
       </span>
     </Link>
   );
 }
 
-/* ─── Page ─────────────────────────────────────────── */
+/* ─── Page ─── */
 export default function DashboardPage() {
   return (
     <div style={{ padding: '28px 24px', maxWidth: 1200 }}>
@@ -293,11 +321,11 @@ export default function DashboardPage() {
         <NewProjectCard />
       </div>
 
-      {/* Quick links */}
+      {/* Quick links — amber */}
       <div style={{ marginTop: 40, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <QuickLink href="/session/new" label="→ Start a new session" />
-        <QuickLink href="/settings/models" label="→ Configure models" />
-        <QuickLink href="/audit" label="→ View audit log" />
+        <QuickLink href="/session/new"     label="→ Start a new session" />
+        <QuickLink href="/settings/models" label="→ Configure models"    />
+        <QuickLink href="/audit"           label="→ View audit log"      />
       </div>
     </div>
   );
@@ -309,14 +337,22 @@ function QuickLink({ href, label }: { href: string; label: string }) {
       href={href}
       style={{
         fontSize:       11,
-        color:          'hsl(var(--muted-foreground))',
+        color:          'hsl(var(--primary))',
         textDecoration: 'none',
         fontFamily:     'var(--font-mono)',
-        transition:     'color 0.15s',
+        transition:     'all 0.15s',
         padding:        '4px 0',
       }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground))'; }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.textDecoration = 'underline';
+        el.style.color = 'hsl(var(--foreground))';
+      }}
+      onMouseLeave={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.textDecoration = 'none';
+        el.style.color = 'hsl(var(--primary))';
+      }}
     >
       {label}
     </Link>

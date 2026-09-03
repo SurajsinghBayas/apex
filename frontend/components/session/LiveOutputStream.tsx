@@ -43,6 +43,37 @@ export function LiveOutputStream() {
         overflow:      'hidden',
       }}
     >
+      {/* Top Header */}
+      <div
+        style={{
+          display:        'flex',
+          alignItems:     'center',
+          justifyContent: 'space-between',
+          padding:        '10px 14px',
+          borderBottom:   '1px solid hsl(var(--border))',
+          background:     'hsl(var(--card))',
+          flexShrink:     0,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <div
+            style={{
+              width:        7,
+              height:       7,
+              borderRadius: '50%',
+              background:   activeAnchor?.status === 'running' ? 'hsl(var(--green))' : 'hsl(var(--indigo))',
+            }}
+            className={activeAnchor?.status === 'running' ? 'animate-pulse' : ''}
+          />
+          <span style={{ fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))' }}>
+            Live Output
+          </span>
+        </div>
+        <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'hsl(var(--muted-foreground))' }}>
+          streaming · {activeAnchor?.name ?? 'idle'}
+        </span>
+      </div>
+
       {/* Anchor tabs */}
       <div
         style={{
@@ -52,6 +83,7 @@ export function LiveOutputStream() {
           flexShrink:   0,
           overflowX:    'auto',
           padding:      '0 4px',
+          background:   'hsl(var(--card))',
         }}
       >
         {anchors.map((anchor) => {
@@ -75,7 +107,7 @@ export function LiveOutputStream() {
                 border:        'none',
                 borderBottom:  isActive ? '2px solid hsl(var(--indigo))' : '2px solid transparent',
                 cursor:        'pointer',
-                color:         isActive ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+                color:         isActive ? 'hsl(var(--ice))' : 'hsl(var(--muted-foreground))',
                 fontSize:      12,
                 fontWeight:    isActive ? 600 : 400,
                 whiteSpace:    'nowrap',
@@ -91,7 +123,7 @@ export function LiveOutputStream() {
                   background:   dotColor,
                   flexShrink:   0,
                 }}
-                className={anchor.status === 'running' ? 'animate-dot-pulse' : ''}
+                className={anchor.status === 'running' ? 'animate-pulse' : ''}
               />
               {anchor.name}
             </button>
@@ -102,18 +134,19 @@ export function LiveOutputStream() {
       {/* Stream output area */}
       <div
         style={{
-          flex:      1,
-          overflowY: 'auto',
-          padding:   '14px',
-          minHeight: 0,
+          flex:       1,
+          overflowY:  'auto',
+          padding:    '14px',
+          minHeight:  0,
+          background: 'hsl(var(--surface))',
         }}
       >
         {activeAnchor ? (
           <pre
             style={{
               fontFamily:  'var(--font-mono)',
-              fontSize:    12,
-              lineHeight:  1.75,
+              fontSize:    11.5,
+              lineHeight:  1.7,
               color:       activeAnchor.output
                 ? 'hsl(var(--foreground))'
                 : 'hsl(var(--muted-foreground))',
@@ -127,11 +160,19 @@ export function LiveOutputStream() {
                 ? 'Receiving response…'
                 : 'Waiting for task…'
             )}
-            {/* Blinking cursor — only while running */}
+            {/* Blinking cursor: 2px wide, 13px tall, green, blink animation */}
             {activeAnchor.status === 'running' && (
-              <span className="animate-cursor-blink" style={{ color: 'hsl(var(--foreground))' }}>
-                ▋
-              </span>
+              <span
+                className="animate-blink"
+                style={{
+                  display:        'inline-block',
+                  width:          2,
+                  height:         13,
+                  background:     'hsl(var(--green))',
+                  verticalAlign:  'middle',
+                  marginLeft:     3,
+                }}
+              />
             )}
           </pre>
         ) : (

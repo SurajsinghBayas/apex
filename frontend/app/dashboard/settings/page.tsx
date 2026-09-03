@@ -1,6 +1,7 @@
 'use client';
 
-import { Settings, Key, Bell, Palette, ExternalLink } from 'lucide-react';
+import { Settings, Key, Bell, Palette, ExternalLink, Sun, Moon } from 'lucide-react';
+import { useUiStore } from '@/store/uiStore';
 
 const PROVIDER_CONFIGS = [
   { name: 'OpenAI',      key: 'OPENAI_API_KEY',      placeholder: 'sk-...',     docs: 'https://platform.openai.com/api-keys',     color: '#10a37f' },
@@ -11,25 +12,28 @@ const PROVIDER_CONFIGS = [
 ];
 
 export default function SettingsPage() {
+  const theme    = useUiStore((s) => s.theme);
+  const setTheme = useUiStore((s) => s.setTheme);
+
   return (
     <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 800 }}>
 
       {/* Header */}
       <div>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'white', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Settings size={22} color="hsl(261,80%,70%)" />
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'hsl(var(--foreground))', display: 'flex', alignItems: 'center', gap: 10, fontFamily: 'var(--font-display)' }}>
+          <Settings size={22} color="hsl(var(--indigo))" />
           Settings
         </h1>
         <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))', marginTop: 3 }}>
-          Manage API keys, preferences, and integrations
+          Manage API keys, preferences, and workspace appearance
         </p>
       </div>
 
       {/* API Keys section */}
       <section>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Key size={16} color="hsl(261,80%,65%)" />
-          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>Model Provider API Keys</h2>
+          <Key size={16} color="hsl(var(--indigo))" />
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>Model Provider API Keys</h2>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -48,55 +52,46 @@ export default function SettingsPage() {
             >
               <div
                 style={{
-                  width:        36,
-                  height:       36,
-                  borderRadius: '8px',
-                  background:   `${provider.color}20`,
-                  border:       `1px solid ${provider.color}40`,
-                  display:      'flex',
-                  alignItems:   'center',
-                  justifyContent: 'center',
-                  fontSize:     12,
-                  fontWeight:   700,
-                  color:        provider.color,
+                  width:        8,
+                  height:       8,
+                  borderRadius: '50%',
+                  background:   provider.color,
                   flexShrink:   0,
                 }}
-              >
-                {provider.name.slice(0, 2).toUpperCase()}
+              />
+              <div style={{ width: 100, fontWeight: 600, fontSize: 13, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
+                {provider.name}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'white', marginBottom: 6 }}>
-                  {provider.name}
-                </div>
                 <input
                   type="password"
                   placeholder={provider.placeholder}
                   readOnly
                   style={{
                     width:        '100%',
-                    background:   'hsl(var(--background))',
+                    background:   'hsl(var(--surface))',
                     border:       '1px solid hsl(var(--border))',
                     borderRadius: '8px',
-                    padding:      '8px 12px',
+                    padding:      '7px 12px',
                     fontSize:     12,
                     color:        'hsl(var(--muted-foreground))',
+                    fontFamily:   'var(--font-mono)',
                     outline:      'none',
-                    fontFamily:   'monospace',
                   }}
                 />
               </div>
               <a
                 href={provider.docs}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noreferrer"
                 style={{
-                  display:    'flex',
-                  alignItems: 'center',
-                  gap:        4,
-                  fontSize:   11,
-                  color:      'hsl(var(--muted-foreground))',
+                  color:          'hsl(var(--indigo))',
+                  fontSize:       12,
+                  display:        'flex',
+                  alignItems:     'center',
+                  gap:            4,
                   textDecoration: 'none',
-                  flexShrink: 0,
+                  whiteSpace:     'nowrap',
                 }}
               >
                 Docs <ExternalLink size={11} />
@@ -109,20 +104,74 @@ export default function SettingsPage() {
       {/* Appearance */}
       <section>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Palette size={16} color="hsl(261,80%,65%)" />
-          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>Appearance</h2>
+          <Palette size={16} color="hsl(var(--indigo))" />
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>Appearance</h2>
         </div>
         <div
           style={{
             background:   'hsl(var(--card))',
             border:       '1px solid hsl(var(--border))',
             borderRadius: '12px',
-            padding:      '16px',
+            padding:      '20px',
+            display:      'flex',
+            flexDirection:'column',
+            gap:          14,
           }}
         >
           <div style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-            Theme is set to <strong style={{ color: 'white' }}>Dark</strong> (Apex default).
-            Light mode toggle coming in Phase 2.
+            Choose how Apex looks to you. Select a theme or switch anytime from the top bar.
+          </div>
+
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button
+              onClick={() => setTheme('dark')}
+              style={{
+                flex:           1,
+                maxWidth:       220,
+                display:        'flex',
+                alignItems:     'center',
+                gap:            10,
+                padding:        '12px 16px',
+                background:     theme === 'dark' ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--surface))',
+                border:         `1.5px solid ${theme === 'dark' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
+                borderRadius:   '10px',
+                color:          theme === 'dark' ? 'hsl(var(--primary))' : 'hsl(var(--foreground))',
+                boxShadow:      theme === 'dark' ? '0 0 16px hsl(var(--primary) / 0.15)' : 'none',
+                cursor:         'pointer',
+                fontFamily:     'var(--font-display)',
+                fontWeight:     600,
+                fontSize:       13,
+                transition:     'all 0.15s ease',
+              }}
+            >
+              <Moon size={16} color={theme === 'dark' ? 'hsl(var(--primary))' : 'currentColor'} />
+              <span>Ice Frost Dark</span>
+            </button>
+
+            <button
+              onClick={() => setTheme('light')}
+              style={{
+                flex:           1,
+                maxWidth:       220,
+                display:        'flex',
+                alignItems:     'center',
+                gap:            10,
+                padding:        '12px 16px',
+                background:     theme === 'light' ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--surface))',
+                border:         `1.5px solid ${theme === 'light' ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
+                borderRadius:   '10px',
+                color:          theme === 'light' ? 'hsl(var(--primary))' : 'hsl(var(--foreground))',
+                boxShadow:      theme === 'light' ? '0 0 16px hsl(var(--primary) / 0.15)' : 'none',
+                cursor:         'pointer',
+                fontFamily:     'var(--font-display)',
+                fontWeight:     600,
+                fontSize:       13,
+                transition:     'all 0.15s ease',
+              }}
+            >
+              <Sun size={16} color={theme === 'light' ? 'hsl(var(--primary))' : 'currentColor'} />
+              <span>Ice Frost Light</span>
+            </button>
           </div>
         </div>
       </section>
@@ -130,8 +179,8 @@ export default function SettingsPage() {
       {/* Notifications */}
       <section>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Bell size={16} color="hsl(261,80%,65%)" />
-          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>Notifications</h2>
+          <Bell size={16} color="hsl(var(--indigo))" />
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>Notifications</h2>
         </div>
         <div
           style={{
@@ -150,16 +199,16 @@ export default function SettingsPage() {
       {/* Phase note */}
       <div
         style={{
-          background:   'hsl(261,80%,10%)',
-          border:       '1px solid hsl(261,80%,30% / 0.4)',
-          borderRadius: '12px',
-          padding:      '16px 20px',
+          borderLeft:   '3px solid hsl(var(--indigo))',
+          background:   'rgba(108, 99, 255, 0.06)',
+          borderRadius: '0 8px 8px 0',
+          padding:      '12px 16px',
           fontSize:     13,
-          color:        'hsl(261,60%,70%)',
+          color:        'hsl(var(--muted-foreground))',
           lineHeight:   1.6,
         }}
       >
-        <strong style={{ color: 'white' }}>Phase 1:</strong> Settings are read-only for now.
+        <strong style={{ color: 'hsl(var(--foreground))' }}>Phase 1:</strong> Settings are read-only for now.
         In Phase 2, API key management, user preferences, and team settings will be fully functional.
       </div>
     </div>

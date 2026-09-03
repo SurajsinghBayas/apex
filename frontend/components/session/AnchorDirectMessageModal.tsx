@@ -134,7 +134,7 @@ export function AnchorDirectMessageModal() {
               <Bot size={16} color={accentColor} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'white' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                 {anchor.name}
               </div>
               <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
@@ -213,8 +213,8 @@ export function AnchorDirectMessageModal() {
                 }}
               >
                 <Info size={13} color="hsl(200,80%,60%)" style={{ flexShrink: 0, marginTop: 1 }} />
-                <p style={{ fontSize: 12, color: 'hsl(200,60%,70%)', lineHeight: 1.5 }}>
-                  This message goes directly to <strong style={{ color: 'white' }}>{anchor.name}</strong>,
+                <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>
+                  This message goes directly to <strong style={{ color: 'hsl(var(--foreground))' }}>{anchor.name}</strong>,
                   bypassing the Legend orchestrator. Use this to give the anchor additional instructions mid-run.
                 </p>
               </div>
@@ -260,7 +260,7 @@ export function AnchorDirectMessageModal() {
                     border:       `1.5px solid ${message ? accentColor + '80' : 'hsl(var(--border))'}`,
                     borderRadius: '10px',
                     padding:      '12px',
-                    color:        'white',
+                    color:        'hsl(var(--foreground))',
                     fontSize:     13,
                     resize:       'vertical',
                     outline:      'none',
@@ -305,15 +305,15 @@ export function AnchorDirectMessageModal() {
                 style={{
                   display:      'flex',
                   gap:          8,
-                  background:   'hsl(38,80%,10%)',
-                  border:       '1px solid hsl(38,92%,55% / 0.3)',
+                  background:   'hsl(var(--warning) / 0.1)',
+                  border:       '1px solid hsl(var(--warning) / 0.3)',
                   borderRadius: '8px',
                   padding:      '10px 12px',
                 }}
               >
-                <FlaskConical size={13} color="hsl(38,92%,60%)" style={{ flexShrink: 0, marginTop: 1 }} />
-                <p style={{ fontSize: 12, color: 'hsl(38,70%,70%)', lineHeight: 1.5 }}>
-                  <strong style={{ color: 'white' }}>Live context injection</strong> modifies this anchor&apos;s system prompt
+                <FlaskConical size={13} color="hsl(var(--warning))" style={{ flexShrink: 0, marginTop: 1 }} />
+                <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>
+                  <strong style={{ color: 'hsl(var(--foreground))' }}>Live context injection</strong> modifies this anchor&apos;s system prompt
                   mid-session without stopping the run. Use carefully — bad inputs can corrupt anchor output.
                 </p>
               </div>
@@ -344,7 +344,7 @@ export function AnchorDirectMessageModal() {
 
               {/* Context patch */}
               <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(38,92%,60%)', display: 'block', marginBottom: 6 }}>
+                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--warning))', display: 'block', marginBottom: 6 }}>
                   CONTEXT TO INJECT (APPENDED TO SYSTEM PROMPT)
                 </label>
                 <textarea
@@ -355,10 +355,10 @@ export function AnchorDirectMessageModal() {
                   style={{
                     width:        '100%',
                     background:   'hsl(var(--background))',
-                    border:       `1.5px solid ${contextPatch ? 'hsl(38,92%,55% / 0.6)' : 'hsl(var(--border))'}`,
+                    border:       `1.5px solid ${contextPatch ? 'hsl(var(--warning) / 0.6)' : 'hsl(var(--border))'}`,
                     borderRadius: '10px',
                     padding:      '12px',
-                    color:        'white',
+                    color:        'hsl(var(--foreground))',
                     fontSize:     13,
                     resize:       'vertical',
                     outline:      'none',
@@ -374,12 +374,12 @@ export function AnchorDirectMessageModal() {
                 disabled={!contextPatch.trim() || sending}
                 style={{
                   background:   contextPatch.trim() && !sending
-                    ? 'linear-gradient(135deg, hsl(38,92%,45%), hsl(38,92%,55%))'
+                    ? 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-hover)))'
                     : 'hsl(var(--secondary))',
                   border:       'none',
                   borderRadius: '10px',
                   padding:      '12px',
-                  color:        contextPatch.trim() ? 'hsl(20,10%,10%)' : 'hsl(var(--muted-foreground))',
+                  color:        contextPatch.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
                   fontWeight:   700,
                   fontSize:     14,
                   cursor:       (!contextPatch.trim() || sending) ? 'not-allowed' : 'pointer',

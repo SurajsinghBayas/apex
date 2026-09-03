@@ -1,78 +1,148 @@
 @import "tailwindcss";
 
-/* ─── Apex Design Tokens — frontend.md §2 & §11 ───────────────── */
-:root {
-  /* Backgrounds — warm dark, not cold blue-black */
-  --background:         240 5% 4%;      /* #0A0A0B — page background     */
-  --surface:            240 5% 6%;      /* #111113 — card / panel         */
-  --raised:             240 5% 10%;     /* #1A1A1F — modals, dropdowns    */
-  --hover:              240 5% 13%;     /* #222228 — hover states         */
+/* ─── Apex Design Tokens — Ice Frost & Blue-White ─────────────── */
+:root,
+.dark,
+[data-theme="dark"] {
+  /* Backgrounds — Deep Arctic Midnight & Glacial Slate */
+  --background:         217 38% 8%;       /* #0C1322 — deep arctic midnight */
+  --surface:            218 32% 12%;      /* #141E30 — frosty glass slate   */
+  --raised:             217 28% 17%;      /* #1F2C42 — elevated panels      */
+  --hover:              217 28% 22%;      /* #283954 — luminous frost hover */
 
   /* shadcn-compat aliases */
-  --card:               240 5% 6%;      /* #111113 */
-  --card-foreground:    240 5% 95%;     /* #F0F0F2 */
-  --popover:            240 5% 10%;
-  --popover-foreground: 240 5% 95%;
+  --card:               218 32% 12%;      /* #141E30 */
+  --card-foreground:    204 100% 98%;     /* #F0F9FF — brilliant ice white  */
+  --popover:            217 28% 16%;
+  --popover-foreground: 204 100% 98%;
 
-  /* Borders */
-  --border-subtle:      240 6% 12%;     /* #1E1E26 — very subtle dividers */
-  --border:             240 6% 18%;     /* #2A2A35 — standard borders     */
-  --border-strong:      240 6% 24%;     /* #3A3A48 — emphasized borders   */
-  --input:              240 6% 18%;
+  /* Borders — Crystalline ice luminescence */
+  --border-subtle:      217 25% 18%;      /* #223046 */
+  --border:             216 28% 24%;      /* #2D3E59 — crisp frosty border */
+  --border-strong:      200 65% 45%;      /* #289FD1 — bright frost cyan/blue */
+  --input:              216 28% 24%;
 
-  /* Text */
-  --foreground:         240 5% 95%;     /* #F0F0F2 — primary              */
-  --muted-foreground:   240 4% 54%;     /* #8B8B9A — labels, secondary    */
-  --muted:              240 5% 10%;
+  /* Text — Bright, crystal-clear high contrast */
+  --foreground:         204 100% 98%;     /* #F0F9FF — brilliant arctic white */
+  --muted-foreground:   213 30% 74%;      /* #A5BED6 — silvery ice-blue text  */
+  --muted:              217 28% 16%;
 
-  /* Accent — Amber, NOT blue or purple (frontend.md §2) */
-  --primary:            38 92% 50%;     /* #F59E0B */
-  --primary-hover:      32 95% 44%;     /* #D97706 */
-  --primary-subtle:     38 92% 50%;     /* used at 10% opacity */
-  --primary-foreground: 240 5% 4%;      /* dark text on amber bg */
+  /* Accent — Electric Ice Blue / Frost Cyan */
+  --primary:            199 95% 55%;      /* #30BCF8 — bright electric ice blue */
+  --primary-hover:      195 98% 46%;      /* #0EA5E9 — vivid arctic cyan */
+  --primary-subtle:     199 95% 55%;      /* used at 10%-15% opacity */
+  --primary-foreground: 217 45% 8%;       /* deep arctic contrast */
 
   /* Secondary */
-  --secondary:          240 5% 10%;
-  --secondary-foreground: 240 5% 70%;
-  --accent:             240 5% 14%;
-  --accent-foreground:  240 5% 95%;
+  --secondary:          217 28% 18%;
+  --secondary-foreground: 204 100% 94%;
+  --accent:             215 30% 20%;
+  --accent-foreground:  204 100% 98%;
 
-  /* Semantic status colors — §4.3 */
-  --status-idle:        220 14% 45%;    /* grey   */
-  --status-running:     217 91% 60%;    /* blue   — pulsing dot */
-  --status-done:        142 70% 45%;    /* green  */
-  --status-error:       0   84% 60%;    /* red    */
+  /* Semantic status colors */
+  --status-idle:        215 20% 55%;      /* icy slate grey */
+  --status-running:     199 95% 56%;      /* electric frost cyan — pulsing dot */
+  --status-done:        160 90% 48%;      /* aurora mint green */
+  --status-error:       352 92% 64%;      /* glacial coral red */
 
   /* Semantic */
-  --success:            142 70% 45%;    /* #10B981 */
-  --error:              0   84% 60%;    /* #EF4444 */
-  --warning:            38  92% 50%;    /* #F59E0B */
-  --info:               217 91% 60%;    /* #3B82F6 */
+  --success:            160 90% 48%;      /* #0DF0A6 */
+  --error:              352 92% 64%;      /* #FF526A */
+  --warning:            40  96% 58%;      /* #FFBA38 — starlight gold */
+  --info:               199 95% 55%;      /* #30BCF8 */
 
-  --destructive:        0 84% 60%;
+  --destructive:        352 92% 64%;
   --destructive-foreground: 0 0% 100%;
 
-  --ring:               38 92% 50%;     /* amber focus ring */
+  --ring:               199 95% 55%;      /* bright electric ice ring */
 
-  /* Radius — §2 */
+  /* Radius */
   --radius:    0.5rem;   /* rounded-lg = 8px buttons */
   --radius-xl: 0.75rem;  /* rounded-xl = 12px cards  */
   --radius-md: 0.375rem; /* rounded-md = 6px inputs  */
 
-  /* ─── Control-room colors (session/[id] spec) ─────────────────
-     Indigo = Legend / orchestrator node ONLY
-     Teal   = model name badges (JetBrains Mono)
-     Green  = running/done status
-     Red    = failed status
-     Amber  = waiting/queued (reuses --primary)
-  ──────────────────────────────────────────────────────────────── */
-  --indigo:              248 100% 70%;   /* #6C63FF */
-  --indigo-dim:          248  57% 39%;   /* #3D3A8C */
-  --ice:                 228  67% 95%;   /* #E8EEFF */
-  --teal:                180 100% 40%;   /* #00C9C9 */
-  --green:               160 100% 45%;   /* #00E5A0 */
-  --amber:               32  100% 64%;   /* #FFB347 */
-  --red:                 0   100% 67%;   /* #FF5757 */
+  /* ─── Control-room colors (session/[id] spec) ───────────────── */
+  --indigo:              212 100% 67%;    /* #56A7FF — sapphire frost azure */
+  --indigo-dim:          215  45% 24%;    /* #21324E */
+  --ice:                 200 100% 95%;    /* #E5F6FF — pure brilliant frost */
+  --teal:                180 100% 46%;    /* #00EBEB — radiant neon glacial cyan */
+  --green:               160  92% 48%;    /* #0DF0A6 — aurora mint green */
+  --amber:               40   96% 58%;    /* #FFBA38 — bright starlight gold */
+  --red:                 352  92% 64%;    /* #FF526A — bright frost coral */
+
+  /* Statusbar tokens */
+  --statusbar-bg:        218  36% 11%;    /* #121C2C — deep glacier bar */
+  --statusbar-border:    200  75% 52% / 0.25;
+  --statusbar-text:      204 100% 92%;
+}
+
+/* ─── Light Theme Tokens — Arctic Snow & Crystal Ice ──────────── */
+.light,
+[data-theme="light"] {
+  /* Backgrounds — Radiant, breezy, frosty white workspace */
+  --background:         208 100% 98.2%;   /* #F2F8FE — sparkling frost snow */
+  --surface:            0 0% 100%;        /* #FFFFFF — pure crystalline white */
+  --raised:             206 80% 95%;      /* #E5F2FF — soft ice panel */
+  --hover:              206 85% 91%;      /* #D1E7FD — luminous icy hover */
+
+  /* shadcn-compat aliases */
+  --card:               0 0% 100%;        /* #FFFFFF */
+  --card-foreground:    216 52% 12%;      /* #0F1C2E — deep icy sapphire */
+  --popover:            0 0% 100%;
+  --popover-foreground: 216 52% 12%;
+
+  /* Borders — Crisp icy blue contours */
+  --border-subtle:      210 50% 92%;      /* #E1EEF9 */
+  --border:             210 44% 85%;      /* #C7DFF6 — crisp crystalline border */
+  --border-strong:      205 65% 70%;      /* #83BCED — clear ice edge */
+  --input:              210 44% 85%;
+
+  /* Text — High-contrast, razor-sharp frozen sapphire */
+  --foreground:         216 52% 11%;      /* #0E1A2B — deep arctic ink */
+  --muted-foreground:   215 26% 42%;      /* #4B6480 — cool glacial slate */
+  --muted:              208 60% 95%;      /* #E6F2FD */
+
+  /* Accent — Vibrant Glacier Blue / Arctic Sky */
+  --primary:            201 96% 43%;      /* #0284C7 — vibrant glacier blue */
+  --primary-hover:      202 100% 37%;     /* #0273B0 */
+  --primary-subtle:     201 96% 43%;
+  --primary-foreground: 0 0% 100%;        /* pure white on primary */
+
+  /* Secondary */
+  --secondary:          208 60% 95%;
+  --secondary-foreground: 216 52% 14%;
+  --accent:             206 80% 93%;
+  --accent-foreground:  216 52% 11%;
+
+  /* Semantic status colors */
+  --status-idle:        215 20% 55%;
+  --status-running:     201 96% 43%;
+  --status-done:        156 80% 34%;
+  --status-error:       352 85% 52%;
+
+  --success:            156 80% 34%;      /* #119C62 */
+  --error:              352 85% 52%;      /* #EA2E49 */
+  --warning:            36  95% 46%;      /* #E67E00 */
+  --info:               201 96% 43%;
+
+  --destructive:        352 85% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --ring:               201 96% 43%;
+
+  /* Control-room tokens for light theme */
+  --indigo:              214 90% 54%;     /* #1B76FF — radiant cerulean frost */
+  --indigo-dim:          212 75% 92%;     /* #DAEAFF */
+  --ice:                 216 52% 14%;     /* #112137 — deep readable slate */
+  --teal:                185 95% 33%;     /* #04939C — vibrant glacial cyan */
+  --green:               156 80% 34%;     /* #119C62 — crisp emerald */
+  --amber:               36  95% 46%;     /* #E67E00 — bright amber gold */
+  --red:                 352 85% 52%;     /* #EA2E49 — crisp ruby */
+
+  /* Statusbar tokens */
+  --statusbar-bg:        208 75% 96%;     /* #EAF4FD — crisp ice bar */
+  --statusbar-border:    210 45% 86%;     /* #CCE2F5 */
+  --statusbar-text:      216 42% 28%;     /* #293F5A */
 }
 
 /* ─── Tailwind v4 theme mapping ─────────────────────────────── */
@@ -213,8 +283,27 @@ h1, h2, h3 {
   50%       { transform: scale(1.7); opacity: 0.4; }
 }
 
+/* Box-shadow glow pulse — for running nav dots and logo indicator */
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 4px currentColor; }
+  50%       { box-shadow: 0 0 12px currentColor, 0 0 20px currentColor; }
+}
+
+/* Dash-flow animation for SSE streaming edges */
+@keyframes dash-flow {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Blinking cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
 /* ─── Utility classes ────────────────────────────────────────── */
 .animate-cursor-blink   { animation: cursor-blink 1s step-end infinite; }
+.animate-blink          { animation: blink 0.8s step-end infinite; }
 .animate-slide-in-up    { animation: slide-in-up 0.35s ease forwards; }
 .animate-slide-in-right { animation: slide-in-right 0.3s ease forwards; }
 .animate-fade-in        { animation: fade-in 0.3s ease forwards; }
@@ -223,6 +312,8 @@ h1, h2, h3 {
 .animate-indigo-glow    { animation: indigo-glow 2.5s ease-in-out infinite; }
 .animate-green-glow     { animation: green-glow 2s ease-in-out infinite; }
 .animate-dot-pulse      { animation: dot-pulse 1.5s ease-in-out infinite; }
+.animate-pulse          { animation: pulse 1.4s ease-in-out infinite; }
+.animate-dash-flow      { animation: dash-flow 0.6s linear infinite; }
 
 /* Skeleton loading */
 .skeleton {
@@ -261,6 +352,7 @@ h1, h2, h3 {
 
 /* ─── Dot-grid graph background ─────────────────────────────── */
 .dot-grid-bg {
-  background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1px, transparent 1px);
+  background-image: radial-gradient(circle, hsl(var(--primary) / 0.16) 1.2px, transparent 1.2px);
   background-size: 32px 32px;
 }
+

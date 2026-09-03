@@ -24,8 +24,8 @@ export function BottomStatusBar() {
         alignItems:     'center',
         gap:            0,
         height:         24,
-        background:     'hsl(var(--indigo-dim))',
-        borderTop:      '1px solid hsl(var(--indigo) / 0.2)',
+        background:     'hsl(var(--statusbar-bg))',
+        borderTop:      '1px solid hsl(var(--statusbar-border))',
         padding:        '0 12px',
         flexShrink:     0,
         overflow:       'hidden',
@@ -61,10 +61,10 @@ export function BottomStatusBar() {
             alignItems:    'center',
             gap:           6,
             padding:       '0 10px',
-            borderRight:   i < 5 ? '1px solid hsl(var(--indigo) / 0.2)' : 'none',
+            borderRight:   i < 5 ? '1px solid hsl(var(--statusbar-border))' : 'none',
             fontSize:      10,
             fontFamily:    'var(--font-mono)',
-            color:         'hsl(var(--ice) / 0.7)',
+            color:         'hsl(var(--statusbar-text))',
             whiteSpace:    'nowrap',
           }}
         >
@@ -82,7 +82,7 @@ export function BottomStatusBar() {
           padding:     '0 0 0 10px',
           fontSize:    10,
           fontFamily:  'var(--font-mono)',
-          color:       'hsl(var(--ice) / 0.7)',
+          color:       'hsl(var(--statusbar-text))',
         }}
       >
         <div

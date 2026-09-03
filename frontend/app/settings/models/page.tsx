@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2, Edit2, Eye, EyeOff, Wifi, WifiOff } from 'lucide-react';
+import { Plus, Trash2, Edit2, Eye, EyeOff, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 
 type Provider = 'anthropic' | 'openai' | 'openrouter' | 'ollama' | 'custom';
 
@@ -52,13 +52,54 @@ function ProviderBadge({ provider }: { provider: Provider }) {
   );
 }
 
-function StatusBadge({ status }: { status: ModelConfig['status'] }) {
+function StatusBadge({
+  status,
+  onPing,
+}: {
+  status: ModelConfig['status'];
+  onPing?: () => void;
+}) {
   const color = status === 'ok' ? 'hsl(var(--status-done))' : status === 'error' ? 'hsl(var(--red))' : 'hsl(var(--muted-foreground))';
   const Icon  = status === 'ok' ? Wifi : status === 'error' ? WifiOff : Wifi;
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color, fontSize: 11, fontFamily: 'var(--font-mono)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color, fontSize: 11, fontFamily: 'var(--font-mono)' }}>
       <Icon size={11} />
-      {status === 'ok' ? 'reachable' : status === 'error' ? 'unreachable' : 'not checked'}
+      <span>{status === 'ok' ? 'reachable' : status === 'error' ? 'unreachable' : 'not checked'}</span>
+      {status === 'unknown' && onPing && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onPing();
+          }}
+          title="Ping this model"
+          style={{
+            background:   'transparent',
+            border:       '1px solid hsl(var(--border))',
+            borderRadius: '50%',
+            width:        18,
+            height:       18,
+            display:      'inline-flex',
+            alignItems:   'center',
+            justifyContent: 'center',
+            cursor:       'pointer',
+            color:        'hsl(var(--muted-foreground))',
+            padding:      0,
+            transition:   'all 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            const el = e.currentTarget;
+            el.style.color = 'hsl(var(--foreground))';
+            el.style.borderColor = 'hsl(var(--border-strong))';
+          }}
+          onMouseLeave={(e) => {
+            const el = e.currentTarget;
+            el.style.color = 'hsl(var(--muted-foreground))';
+            el.style.borderColor = 'hsl(var(--border))';
+          }}
+        >
+          <RefreshCw size={9} />
+        </button>
+      )}
     </span>
   );
 }
@@ -148,16 +189,34 @@ function AddModelDrawer({
           </Field>
 
           <Field label="Provider">
-            <select
-              id="model-provider-select"
-              value={provider}
-              onChange={(e) => setProvider((e.target as HTMLSelectElement).value as Provider)}
-              style={inputStyle}
-            >
-              {(Object.keys(PROVIDER_COLORS) as Provider[]).map((p) => (
-                <option key={p} value={p}>{PROVIDER_COLORS[p].label}</option>
-              ))}
-            </select>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+              {(Object.keys(PROVIDER_COLORS) as Provider[]).map((p) => {
+                const c = PROVIDER_COLORS[p];
+                const isSelected = provider === p;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setProvider(p)}
+                    style={{
+                      padding:      '4px 10px',
+                      borderRadius: '6px',
+                      background:   isSelected ? c.bg : 'hsl(var(--surface))',
+                      color:        isSelected ? c.fg : 'hsl(var(--muted-foreground))',
+                      border:       `1.5px solid ${isSelected ? c.fg : 'hsl(var(--border))'}`,
+                      fontSize:     11,
+                      fontWeight:   700,
+                      fontFamily:   'var(--font-mono)',
+                      cursor:       'pointer',
+                      transition:   'all 0.15s',
+                      boxShadow:    isSelected ? `0 0 8px ${c.fg}30` : 'none',
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
           </Field>
 
           <Field label="Model string">
@@ -297,6 +356,14 @@ export default function ModelsPage() {
   const [configs,     setConfigs]     = useState<ModelConfig[]>(INITIAL_CONFIGS);
   const [drawerOpen,  setDrawerOpen]  = useState(false);
 
+  function pingAll() {
+    setConfigs((prev) => prev.map((c) => ({ ...c, status: 'ok' as const })));
+  }
+
+  function pingSingle(id: string) {
+    setConfigs((prev) => prev.map((c) => c.id === id ? { ...c, status: 'ok' as const } : c));
+  }
+
   function addConfig(cfg: Omit<ModelConfig, 'id' | 'status'>) {
     setConfigs((prev) => [
       ...prev,
@@ -320,25 +387,60 @@ export default function ModelsPage() {
             Manage AI model backends for your agents.
           </p>
         </div>
-        <button
-          id="add-model-btn"
-          onClick={() => setDrawerOpen(true)}
-          style={{
-            display:      'flex',
-            alignItems:   'center',
-            gap:          5,
-            padding:      '8px 16px',
-            background:   'hsl(var(--primary))',
-            border:       'none',
-            borderRadius: '8px',
-            color:        'hsl(var(--primary-foreground))',
-            fontWeight:   700,
-            fontSize:     12,
-            cursor:       'pointer',
-          }}
-        >
-          <Plus size={13} /> Add Model
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            id="ping-all-models-btn"
+            onClick={pingAll}
+            style={{
+              display:      'flex',
+              alignItems:   'center',
+              gap:          5,
+              padding:      '7px 14px',
+              background:   'transparent',
+              border:       '1px solid hsl(var(--border-strong))',
+              borderRadius: '8px',
+              color:        'hsl(var(--muted-foreground))',
+              fontWeight:   500,
+              fontSize:     12,
+              cursor:       'pointer',
+              transition:   'all 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              const el = e.currentTarget;
+              el.style.color = 'hsl(var(--foreground))';
+              el.style.borderColor = 'hsl(var(--foreground) / 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              const el = e.currentTarget;
+              el.style.color = 'hsl(var(--muted-foreground))';
+              el.style.borderColor = 'hsl(var(--border-strong))';
+            }}
+          >
+            <RefreshCw size={12} /> Ping All
+          </button>
+          <button
+            id="add-model-btn"
+            onClick={() => setDrawerOpen(true)}
+            style={{
+              display:      'flex',
+              alignItems:   'center',
+              gap:          5,
+              padding:      '8px 16px',
+              background:   'hsl(var(--primary))',
+              border:       'none',
+              borderRadius: '8px',
+              color:        'hsl(var(--primary-foreground))',
+              fontWeight:   700,
+              fontSize:     12,
+              cursor:       'pointer',
+              transition:   'opacity 0.15s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.88'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+          >
+            <Plus size={13} /> Add Model
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -354,7 +456,7 @@ export default function ModelsPage() {
         <div
           style={{
             display:      'grid',
-            gridTemplateColumns: '1fr 120px 200px 100px 100px 80px',
+            gridTemplateColumns: '1fr 120px 200px 100px 110px 80px',
             gap:          0,
             padding:      '10px 16px',
             borderBottom: '1px solid hsl(var(--border))',
@@ -380,12 +482,13 @@ export default function ModelsPage() {
             key={cfg.id}
             style={{
               display:      'grid',
-              gridTemplateColumns: '1fr 120px 200px 100px 100px 80px',
+              gridTemplateColumns: '1fr 120px 200px 100px 110px 80px',
               gap:          0,
               padding:      '12px 16px',
               borderBottom: i < configs.length - 1 ? '1px solid hsl(var(--border-subtle))' : 'none',
               alignItems:   'center',
               transition:   'background 0.12s',
+              borderLeft:   cfg.status === 'error' ? '2px solid hsl(var(--red))' : '2px solid transparent',
             }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'hsl(var(--raised))'; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
@@ -409,7 +512,7 @@ export default function ModelsPage() {
             <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'hsl(var(--muted-foreground))' }}>
               {cfg.temperature}
             </span>
-            <span><StatusBadge status={cfg.status} /></span>
+            <span><StatusBadge status={cfg.status} onPing={() => pingSingle(cfg.id)} /></span>
             <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
               <button
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))', padding: '4px', borderRadius: '4px', display: 'flex' }}
