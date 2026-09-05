@@ -73,8 +73,10 @@ export const anchorService = {
   },
 
   async injectContext(sessionId: string, anchorId: string, content: string) {
-    // Context injection is handled by context-service via Redis
     const { contextService } = await import('../context-service/index.js');
-    return contextService.injectContext(sessionId, anchorId, { role: 'user', content });
+    const result = await contextService.injectContext(sessionId, anchorId, { role: 'user', content });
+    const { legendEngine } = await import('../legend-engine/index.js');
+    await legendEngine.notifyInjection(sessionId, anchorId, content).catch(() => undefined);
+    return result;
   },
 };

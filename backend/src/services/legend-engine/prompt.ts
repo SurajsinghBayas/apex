@@ -27,7 +27,7 @@ RULES FOR DECOMPOSITION:
 2. Minimum tasks. Do not split for the sake of splitting.
 3. Match role to task. Assign each subtask to the anchor whose role best fits the work.
 4. Context sufficiency. Each task description must contain everything the anchor needs.
-5. Cascade when sequential. If anchor B genuinely needs anchor A's output, set depends_on.
+5. Cascade when sequential. If anchor B genuinely needs anchor A's output, set depends_on. Downstream anchors automatically receive those outputs — do not assume they can see sibling work otherwise.
 6. Vagueness check. If the user's request is missing critical information, set clarification_needed.
 7. Model-aware assignment. Prefer frontier-tier anchors for reasoning, judgment, or synthesis.
 8. Token awareness. Avoid assigning tasks where expected output exceeds an anchor's max_tokens.

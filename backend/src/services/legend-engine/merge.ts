@@ -9,6 +9,7 @@ export interface AssignmentResult {
   output:      string;
   priority:    number;
   status:      string;
+  dependsOn?:  string[];
 }
 
 function cosineSimilarity(a: string, b: string): number {
@@ -80,9 +81,12 @@ export async function mergeResults(
       return bestOutput;
     }
 
-    case 'cascade':
-      // Cascade is handled at task graph level — merge by returning the final task output
-      return successful[successful.length - 1].output;
+    case 'cascade': {
+      const sinks = successful.filter(
+        (a) => !successful.some((other) => (other.dependsOn ?? []).includes(a.taskId)),
+      );
+      return (sinks.at(-1) ?? successful.at(-1))!.output;
+    }
 
     case 'first_valid':
       return successful[0].output;

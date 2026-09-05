@@ -1,17 +1,22 @@
 import { db } from '../../lib/db.js';
 import { emitToSession } from '../../lib/sse.js';
-import { decryptKey } from '../../lib/crypto.js';
-import { decompose, DecompositionResult } from './decompose.js';
-import { validatePlan, buildContextPackets } from './validate.js';
+import { decompose, suggestTaskUpdates, DecompositionResult } from './decompose.js';
+import { validatePlan } from './validate.js';
 import { mergeResults, MergeStrategy, AssignmentResult } from './merge.js';
 import { AnchorRosterEntry } from './prompt.js';
-import { agents, sessions, tasks, taskAssignments, projects } from '../../schema/index.js';
+import { enqueueReadyTasks } from './scheduler.js';
+import {
+  agents,
+  sessions,
+  tasks,
+  taskAssignments,
+  projects,
+  messages,
+} from '../../schema/index.js';
 import { eq } from 'drizzle-orm';
-import { getQueues } from '../../queues/index.js';
 
 export class LegendEngine {
   async run(sessionId: string, userInput: string, projectId: string): Promise<DecompositionResult | { clarify: string }> {
-    // Load anchor roster with model configs via relational query
     const projectAgents = await db.query.agents.findMany({
       where: eq(agents.projectId, projectId),
       with:  { modelConfig: true },
@@ -44,84 +49,59 @@ export class LegendEngine {
       emitToSession(sessionId, { type: 'assumption', text: w.message });
     }
 
-    const anchorIds   = new Map(anchorRoster.map((a) => [a.role, a.id]));
-    const modelCfgMap = new Map(
-      projectAgents.filter((a) => !a.isLegend).map((a) => [
-        a.role,
-        {
-          provider:    a.modelConfig?.provider ?? 'openrouter',
-          model:       a.modelConfig?.model    ?? 'openrouter/free',
-          apiKey:      a.modelConfig?.apiKeyEnc
-            ? (() => { try { return decryptKey(a.modelConfig!.apiKeyEnc!); } catch { return undefined; } })()
-            : undefined,
-          baseUrl:     a.modelConfig?.baseUrl ?? undefined,
-          maxTokens:   a.modelConfig?.maxTokens ?? 4096,
-          temperature: Number(a.modelConfig?.temperature ?? 0.7),
-        },
-      ])
-    );
+    const anchorIds = new Map(anchorRoster.map((a) => [a.role, a.id]));
 
-    const contextPackets = buildContextPackets(
-      sessionId, validTasks, anchorRoster, new Map(), anchorIds,
-      project?.description ?? '', modelCfgMap,
-    );
-
-    // Wrap task + assignment inserts in a transaction — prevents partial state on failure
-    const { taskDbIds, assignmentIds } = await db.transaction(async (tx) => {
-      const taskDbIds     = new Map<string, string>();
-      const assignmentIds = new Map<string, string>();
+    const taskDbIds = await db.transaction(async (tx) => {
+      const ids = new Map<string, string>();
 
       for (const t of validTasks) {
         const [inserted] = await tx.insert(tasks).values({
           sessionId,
           title:       t.title,
           description: t.description,
-          dependsOn:   t.depends_on as any,
+          dependsOn:   [],
           priority:    t.priority ?? 3,
           status:      'pending',
         }).returning({ id: tasks.id });
-        taskDbIds.set(t.id, inserted.id);
+        ids.set(t.id, inserted.id);
       }
 
-      for (const cp of contextPackets) {
-        const taskId = taskDbIds.get(cp.taskId) ?? cp.taskId;
-        const [inserted] = await tx.insert(taskAssignments).values({
+      for (const t of validTasks) {
+        const dbId = ids.get(t.id)!;
+        const depUuids = (t.depends_on ?? [])
+          .map((slug) => ids.get(slug))
+          .filter((id): id is string => Boolean(id));
+        await tx.update(tasks).set({ dependsOn: depUuids }).where(eq(tasks.id, dbId));
+      }
+
+      for (const t of validTasks) {
+        const taskId = ids.get(t.id)!;
+        const agentId = anchorIds.get(t.anchor_role);
+        if (!agentId) {
+          throw new Error(`No anchor with role "${t.anchor_role}" in this project.`);
+        }
+        await tx.insert(taskAssignments).values({
           taskId,
-          agentId:     cp.anchorId,
+          agentId,
           sessionId,
-          instruction: cp.instruction,
+          instruction: t.description,
           status:      'pending',
-        }).returning({ id: taskAssignments.id });
-        assignmentIds.set(cp.anchorId, inserted.id);
+        });
       }
 
       await tx.update(sessions)
         .set({ status: 'planning', mergeStrategy: result.mergeStrategy })
         .where(eq(sessions.id, sessionId));
 
-      return { taskDbIds, assignmentIds };
+      return ids;
     });
 
     emitToSession(sessionId, {
       type:  'plan',
-      tasks: validTasks.map((t) => ({ ...t, dbId: taskDbIds.get(t.id) })),
-    });
-
-    const { flowProducer } = await getQueues();
-    await flowProducer.add({
-      name:      'legend-merge',
-      queueName: 'legend-merge',
-      data:      { sessionId, mergeStrategy: result.mergeStrategy, userInput },
-      children:  contextPackets.map((cp) => ({
-        name:      'anchor-task',
-        queueName: 'anchor-tasks',
-        data: {
-          sessionId,
-          anchorId:         cp.anchorId,
-          taskAssignmentId: assignmentIds.get(cp.anchorId) ?? '',
-          contextPacket:    cp,
-        },
-        opts: { attempts: 3, backoff: { type: 'exponential', delay: 2000 } },
+      tasks: validTasks.map((t) => ({
+        ...t,
+        dbId:     taskDbIds.get(t.id),
+        dependsOn: (t.depends_on ?? []).map((slug) => taskDbIds.get(slug) ?? slug),
       })),
     });
 
@@ -129,7 +109,78 @@ export class LegendEngine {
       .set({ status: 'running', startedAt: new Date() })
       .where(eq(sessions.id, sessionId));
 
+    await enqueueReadyTasks(sessionId);
+
     return result;
+  }
+
+  async notifyInjection(sessionId: string, anchorId: string, content: string): Promise<void> {
+    const session = await db.query.sessions.findFirst({ where: eq(sessions.id, sessionId) });
+    if (!session) return;
+
+    const agent = await db.query.agents.findFirst({ where: eq(agents.id, anchorId) });
+
+    await db.insert(messages).values({
+      sessionId,
+      agentId:            anchorId,
+      role:               'user',
+      content,
+      isContextInjection: true,
+    });
+
+    emitToSession(sessionId, {
+      type:     'injection',
+      anchorId,
+      message:  `User injected context into ${agent?.name ?? 'anchor'}: ${content.slice(0, 200)}`,
+    });
+
+    const sessionTasks = await db.query.tasks.findMany({ where: eq(tasks.sessionId, sessionId) });
+    const assignments  = await db.query.taskAssignments.findMany({
+      where: eq(taskAssignments.sessionId, sessionId),
+    });
+
+    const pending = sessionTasks.filter((t) => t.status === 'pending');
+    if (pending.length === 0) return;
+
+    const completed = assignments
+      .filter((a) => a.status === 'done' && a.output)
+      .map((a) => ({
+        title:  sessionTasks.find((t) => t.id === a.taskId)?.title ?? a.taskId,
+        output: a.output!,
+      }));
+
+    try {
+      const suggestion = await suggestTaskUpdates({
+        userInput: session.userInput,
+        injection: { anchorRole: agent?.role ?? 'unknown', content },
+        completed,
+        pending: pending.map((t) => ({
+          id:          t.id,
+          title:       t.title,
+          description: t.description,
+        })),
+      });
+
+      for (const update of suggestion.task_updates) {
+        if (!pending.some((t) => t.id === update.task_id) || !update.description) continue;
+        await db.update(tasks)
+          .set({ description: update.description })
+          .where(eq(tasks.id, update.task_id));
+        await db.update(taskAssignments)
+          .set({ instruction: update.description })
+          .where(eq(taskAssignments.taskId, update.task_id));
+      }
+
+      emitToSession(sessionId, {
+        type:    'replan',
+        message: suggestion.note,
+      });
+    } catch (err) {
+      emitToSession(sessionId, {
+        type:    'warning',
+        message: `Legend could not re-evaluate the plan after injection: ${(err as Error).message}`,
+      });
+    }
   }
 
   async merge(sessionId: string, mergeStrategy: MergeStrategy, userInput: string): Promise<string> {
@@ -148,12 +199,13 @@ export class LegendEngine {
     }
 
     const results: AssignmentResult[] = assignments.map((a) => ({
-      taskId:   a.taskId,
-      anchorId: a.agentId,
-      title:    (a as any).task?.title ?? 'Task',
-      output:   a.output ?? '',
-      priority: (a as any).task?.priority ?? 3,
-      status:   a.status,
+      taskId:    a.taskId,
+      anchorId:  a.agentId,
+      title:     a.task?.title ?? 'Task',
+      output:    a.output ?? '',
+      priority:  a.task?.priority ?? 3,
+      status:    a.status,
+      dependsOn: a.task?.dependsOn ?? [],
     }));
 
     const merged = await mergeResults(userInput, results, mergeStrategy);

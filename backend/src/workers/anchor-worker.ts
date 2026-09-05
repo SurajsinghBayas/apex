@@ -6,7 +6,8 @@ import { modelRouter } from '../services/model-router/index.js';
 import { contextService } from '../services/context-service/index.js';
 import { taskAssignments } from '../schema/index.js';
 import { eq } from 'drizzle-orm';
-import type { AnchorContextPacket } from '../services/legend-engine/validate.js';
+import { formatAnchorUserMessage, type AnchorContextPacket } from '../services/legend-engine/validate.js';
+import { onAssignmentSettled } from '../services/legend-engine/scheduler.js';
 
 const API_KEY_PATTERN = /\b(sk-[a-zA-Z0-9]{20,}|sk-ant-[a-zA-Z0-9-]{40,})\b/g;
 
@@ -17,9 +18,10 @@ function scrubApiKeys(text: string): string {
 export const anchorWorker = new Worker(
   'anchor-tasks',
   async (job) => {
-    const { sessionId, anchorId, taskAssignmentId, contextPacket }: {
+    const { sessionId, anchorId, taskId, taskAssignmentId, contextPacket }: {
       sessionId:        string;
       anchorId:         string;
+      taskId:           string;
       taskAssignmentId: string;
       contextPacket:    AnchorContextPacket;
     } = job.data;
@@ -29,6 +31,7 @@ export const anchorWorker = new Worker(
       where: eq(taskAssignments.id, taskAssignmentId),
     });
     if (existing?.output && existing.status === 'done') {
+      await onAssignmentSettled(sessionId, taskId ?? existing.taskId, 'done');
       return { anchorId, output: existing.output };
     }
 
@@ -45,7 +48,7 @@ export const anchorWorker = new Worker(
     }
 
     // Append task instruction
-    ctx.messages.push({ role: 'user', content: contextPacket.instruction });
+    ctx.messages.push({ role: 'user', content: formatAnchorUserMessage(contextPacket) });
 
     await job.updateProgress(10);
 
@@ -85,6 +88,7 @@ export const anchorWorker = new Worker(
     emitToSession(sessionId, { type: 'done', anchorId, output: safeOutput });
 
     await job.updateProgress(100);
+    await onAssignmentSettled(sessionId, taskId ?? existing?.taskId ?? contextPacket.taskId, 'done');
     return { anchorId, output: safeOutput };
   },
   {
@@ -95,7 +99,7 @@ export const anchorWorker = new Worker(
 
 anchorWorker.on('failed', async (job, err) => {
   if (!job) return;
-  const { taskAssignmentId, anchorId, sessionId } = job.data;
+  const { taskAssignmentId, anchorId, sessionId, taskId, contextPacket } = job.data;
 
   await db.update(taskAssignments).set({
     status:       'failed',
@@ -109,6 +113,12 @@ anchorWorker.on('failed', async (job, err) => {
     message:   err.message,
     retryable: (err as any).retryable ?? true,
   });
+
+  const settledTaskId = taskId ?? contextPacket?.taskId;
+  const attempts = job.opts.attempts ?? 1;
+  if (settledTaskId && job.attemptsMade >= attempts) {
+    await onAssignmentSettled(sessionId, settledTaskId, 'failed');
+  }
 });
 
 export async function closeAnchorWorker() {

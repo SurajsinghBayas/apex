@@ -5,20 +5,18 @@ import { useSessionStore } from '@/store/sessionStore';
 import { useUiStore } from '@/store/uiStore';
 import { useSessionStream } from '@/hooks/useSessionStream';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Play, Square, LayoutGrid, GitBranch } from 'lucide-react';
+import { Crown, Play, Square, LayoutGrid, GitBranch } from 'lucide-react';
 
-// Status → plain language — frontend.md §8
 const STATUS_MESSAGES: Record<string, string> = {
-  planning:              'Planning your task...',
-  running:               'Agents are working...',
-  merging:               'Combining results...',
-  done:                  'Done!',
-  awaiting_clarification: 'One quick question before we start:',
+  planning:              'Legend is planning the mission…',
+  running:               'Anchors are executing…',
+  merging:               'Legend is synthesizing results…',
+  done:                  'Mission complete',
+  awaiting_clarification: 'Legend needs one quick answer:',
   failed:                'Something went wrong — see details below',
-  reconnecting:          'Reconnecting...',
+  reconnecting:          'Reconnecting…',
 };
 
-// LegendPanel — frontend.md §4.3 (left 35% panel)
 export function LegendPanel() {
   const [inputPrompt, setInputPrompt] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -33,7 +31,6 @@ export function LegendPanel() {
   const isRunning = ['planning', 'running', 'merging'].includes(status);
   const hasRun    = status !== 'idle';
 
-  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -59,48 +56,68 @@ export function LegendPanel() {
   }
 
   const EXAMPLE_PROMPTS = [
-    'Analyze the future of AI agents in enterprise software',
-    'Write a comprehensive guide to building scalable APIs',
-    'Research the pros and cons of remote work culture',
+    'Research our top 3 competitors and write a positioning brief',
+    'Audit this codebase for security issues and propose fixes',
+    'Draft a launch plan for a new AI feature',
   ];
 
   return (
     <div
       style={{
-        display:       'flex',
+        display: 'flex',
         flexDirection: 'column',
-        gap:           14,
-        height:        '100%',
-        overflow:      'hidden',
+        gap: 14,
+        height: '100%',
+        overflow: 'hidden',
       }}
     >
-      {/* ── Header ── */}
+      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <div>
-          <h2
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            className="animate-captain-glow"
             style={{
-              fontSize:   14,
-              fontWeight: 700,
-              fontFamily: 'var(--font-display)',
-              color:      'hsl(var(--foreground))',
+              width: 34,
+              height: 34,
+              borderRadius: 9,
+              background: 'hsl(var(--captain) / 0.12)',
+              border: '1px solid hsl(var(--captain) / 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'hsl(var(--captain))',
+              flexShrink: 0,
             }}
           >
-            Orchestrator
-          </h2>
-          <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: 1 }}>
-            Legend Engine
-          </p>
+            <Crown size={16} />
+          </div>
+          <div>
+            <h2
+              style={{
+                fontSize: 14,
+                fontWeight: 700,
+                fontFamily: 'var(--font-display)',
+                color: 'hsl(var(--foreground))',
+                lineHeight: 1.1,
+              }}
+            >
+              Legend
+            </h2>
+            <p style={{ fontSize: 10, color: 'hsl(var(--captain))', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Team Captain
+            </p>
+          </div>
         </div>
 
         {/* View toggle */}
         <div
           style={{
-            display:      'flex',
-            background:   'hsl(var(--surface))',
-            border:       '1px solid hsl(var(--border))',
-            borderRadius: '8px',
-            padding:      '3px',
-            gap:          2,
+            display: 'flex',
+            background: 'hsl(var(--surface))',
+            border: '1px solid hsl(var(--border))',
+            borderRadius: 8,
+            padding: 3,
+            gap: 2,
           }}
         >
           {[
@@ -111,18 +128,18 @@ export function LegendPanel() {
               key={mode}
               onClick={() => setViewMode(mode)}
               style={{
-                background:   viewMode === mode ? 'hsl(var(--raised))' : 'transparent',
-                border:       `1px solid ${viewMode === mode ? 'hsl(var(--border-strong))' : 'transparent'}`,
-                borderRadius: '6px',
-                padding:      '4px 10px',
-                cursor:       'pointer',
-                color:        viewMode === mode ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
-                display:      'flex',
-                alignItems:   'center',
-                gap:          4,
-                fontSize:     11,
-                fontWeight:   500,
-                transition:   'all 0.15s',
+                background: viewMode === mode ? 'hsl(var(--raised))' : 'transparent',
+                border: `1px solid ${viewMode === mode ? 'hsl(var(--border-strong))' : 'transparent'}`,
+                borderRadius: 6,
+                padding: '4px 10px',
+                cursor: 'pointer',
+                color: viewMode === mode ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 11,
+                fontWeight: 500,
+                transition: 'all 0.15s',
               }}
             >
               <Icon size={12} /> {label}
@@ -131,7 +148,7 @@ export function LegendPanel() {
         </div>
       </div>
 
-      {/* ── Status message ── */}
+      {/* Status */}
       {status !== 'idle' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <StatusBadge
@@ -150,7 +167,7 @@ export function LegendPanel() {
         </div>
       )}
 
-      {/* ── Textarea + Run button ── */}
+      {/* Input */}
       <div style={{ position: 'relative' }}>
         <textarea
           ref={textareaRef}
@@ -159,80 +176,78 @@ export function LegendPanel() {
           onKeyDown={handleKeyDown}
           placeholder={
             hasRun
-              ? 'Ask a follow-up or start a new task'
-              : 'Describe what you want done…'
+              ? 'Give Legend a follow-up or a new mission…'
+              : 'Tell the captain what needs to get done…'
           }
           disabled={isRunning}
           rows={3}
           style={{
-            width:        '100%',
-            background:   'hsl(var(--surface))',
-            border:       `1px solid ${inputPrompt && !isRunning ? 'hsl(38 92% 50% / 0.5)' : 'hsl(var(--border))'}`,
-            borderRadius: '8px',           // rounded-md per spec
-            padding:      '12px 14px',
-            paddingBottom: '44px',
-            color:        'hsl(var(--foreground))',
-            fontSize:     13,
-            lineHeight:   1.6,
-            resize:       'none',
-            outline:      'none',
-            fontFamily:   'var(--font-sans)',
-            transition:   'border-color 0.15s',
-            minHeight:    '80px',
-            opacity:      isRunning ? 0.65 : 1,
+            width: '100%',
+            background: 'hsl(var(--surface))',
+            border: `1px solid ${inputPrompt && !isRunning ? 'hsl(var(--captain) / 0.5)' : 'hsl(var(--border))'}`,
+            borderRadius: 10,
+            padding: '12px 14px',
+            paddingBottom: 44,
+            color: 'hsl(var(--foreground))',
+            fontSize: 13,
+            lineHeight: 1.6,
+            resize: 'none',
+            outline: 'none',
+            fontFamily: 'var(--font-sans)',
+            transition: 'border-color 0.15s',
+            minHeight: 84,
+            opacity: isRunning ? 0.65 : 1,
           }}
         />
 
-        {/* Ctrl+Enter hint */}
         <span
           style={{
-            position:  'absolute',
-            left:      14,
-            bottom:    12,
-            fontSize:  10,
-            color:     'hsl(var(--muted-foreground))',
+            position: 'absolute',
+            left: 14,
+            bottom: 12,
+            fontSize: 10,
+            color: 'hsl(var(--muted-foreground))',
             fontFamily: 'var(--font-mono)',
-            opacity:   inputPrompt ? 1 : 0,
+            opacity: inputPrompt ? 1 : 0,
             transition: 'opacity 0.15s',
           }}
         >
           Ctrl+Enter to run
         </span>
 
-        {/* Run / Stop button */}
         <button
           onClick={isRunning ? handleStop : handleRun}
           disabled={!isRunning && !inputPrompt.trim()}
           style={{
-            position:   'absolute',
-            right:      10,
-            bottom:     10,
+            position: 'absolute',
+            right: 10,
+            bottom: 10,
             background: isRunning
               ? 'hsl(var(--error))'
               : inputPrompt.trim()
                 ? 'hsl(var(--primary))'
                 : 'hsl(var(--raised))',
-            border:       'none',
-            borderRadius: '6px',           // rounded-md
-            padding:      '7px 14px',
-            cursor:       (!isRunning && !inputPrompt.trim()) ? 'not-allowed' : 'pointer',
-            color:        isRunning ? 'white' : inputPrompt.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-            fontWeight:   600,
-            fontSize:     12,
-            display:      'flex',
-            alignItems:   'center',
-            gap:          5,
-            transition:   'all 0.15s',
-            opacity:      (!isRunning && !inputPrompt.trim()) ? 0.4 : 1,
+            border: 'none',
+            borderRadius: 7,
+            padding: '7px 14px',
+            cursor: (!isRunning && !inputPrompt.trim()) ? 'not-allowed' : 'pointer',
+            color: isRunning ? 'white' : inputPrompt.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+            fontWeight: 700,
+            fontSize: 12,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+            transition: 'all 0.15s',
+            opacity: (!isRunning && !inputPrompt.trim()) ? 0.4 : 1,
           }}
         >
           {isRunning
             ? <><Square size={12} /> Stop</>
-            : <><Play   size={12} fill="currentColor" /> Run</>}
+            : <><Play size={12} fill="currentColor" /> Run</>}
         </button>
       </div>
 
-      {/* ── Example prompts (idle only) ── */}
+      {/* Examples */}
       {status === 'idle' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', alignSelf: 'center' }}>
@@ -243,19 +258,19 @@ export function LegendPanel() {
               key={p}
               onClick={() => setInputPrompt(p)}
               style={{
-                background:   'hsl(var(--surface))',
-                border:       '1px solid hsl(var(--border))',
-                borderRadius: '100px',
-                padding:      '3px 10px',
-                fontSize:     11,
-                color:        'hsl(var(--muted-foreground))',
-                cursor:       'pointer',
-                transition:   'all 0.15s',
-                whiteSpace:   'nowrap',
+                background: 'hsl(var(--surface))',
+                border: '1px solid hsl(var(--border))',
+                borderRadius: 100,
+                padding: '3px 10px',
+                fontSize: 11,
+                color: 'hsl(var(--muted-foreground))',
+                cursor: 'pointer',
+                transition: 'all 0.15s',
+                whiteSpace: 'nowrap',
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--foreground))';
-                (e.currentTarget).style.borderColor = 'hsl(38 92% 50% / 0.4)';
+                (e.currentTarget).style.borderColor = 'hsl(var(--captain) / 0.4)';
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--muted-foreground))';

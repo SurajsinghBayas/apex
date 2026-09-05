@@ -56,8 +56,7 @@ describe('validatePlan', () => {
     expect(warnings.some((w) => w.type === 'fully_sequential')).toBe(false);
   });
 
-  it('warns when all tasks (including first) have depends_on', () => {
-    // Edge case: every task has a depends_on (even if circular / invalid ids are not checked for warn)
+  it('throws when depends_on forms a cycle', () => {
     const result: DecompositionResult = {
       mergeStrategy: 'concat',
       tasks: [
@@ -65,8 +64,7 @@ describe('validatePlan', () => {
         makeTask({ id: 'task-2', anchor_role: 'writer', depends_on: ['task-1'] }),
       ],
     };
-    const { warnings } = validatePlan(result, anchors);
-    expect(warnings.some((w) => w.type === 'fully_sequential')).toBe(true);
+    expect(() => validatePlan(result, anchors)).toThrow(/cycle/);
   });
 
   it('warns when a task description is under-specified (<20 words)', () => {
@@ -127,6 +125,39 @@ describe('buildContextPackets', () => {
     expect(p1.constraints.temperature).toBe(0.5);
     expect(p1.modelConfig.provider).toBe('openai');
     expect(p1.modelConfig.model).toBe('gpt-4o');
+    expect(p1.dependencyOutputs).toEqual([]);
+  });
+
+  it('attaches upstream outputs for depends_on tasks', () => {
+    const tasks: RawTask[] = [
+      makeTask({ id: 'task-1', anchor_role: 'researcher' }),
+      makeTask({ id: 'task-2', anchor_role: 'writer', depends_on: ['task-1'] }),
+    ];
+    const taskDbIds = new Map([['task-1', 'uuid-t1'], ['task-2', 'uuid-t2']]);
+    const anchorIds = new Map([['researcher', 'uuid-a1'], ['writer', 'uuid-a2']]);
+    const modelMap  = new Map([
+      ['researcher', { provider: 'openai', model: 'gpt-4o' }],
+      ['writer',     { provider: 'openai', model: 'gpt-4o' }],
+    ]);
+    const outputs = new Map([
+      ['uuid-t1', { taskId: 'uuid-t1', title: 'Research', anchorId: 'uuid-a1', output: 'Findings here' }],
+    ]);
+
+    const packets = buildContextPackets(
+      'session-abc',
+      tasks,
+      anchors,
+      taskDbIds,
+      anchorIds,
+      'A project about AI research.',
+      modelMap,
+      outputs,
+    );
+
+    expect(packets[0].dependencyOutputs).toEqual([]);
+    expect(packets[1].dependencyOutputs).toEqual([
+      { taskId: 'uuid-t1', title: 'Research', anchorId: 'uuid-a1', output: 'Findings here' },
+    ]);
   });
 
   it('falls back to defaults when modelConfig is missing for a role', () => {

@@ -8,7 +8,11 @@ export type SseEvent =
   | { type: 'done'; anchorId: string; output: string }
   | { type: 'merged'; output: string }
   | { type: 'error'; anchorId?: string; message: string; retryable: boolean }
-  | { type: 'warning'; message: string; failed: { anchorId: string; reason: string }[] }
+  | { type: 'warning'; message: string; failed?: { anchorId: string; reason: string }[] }
+  | { type: 'handoff'; taskId: string; anchorId: string; message: string }
+  | { type: 'skipped'; taskId: string; message: string }
+  | { type: 'injection'; anchorId: string; message: string }
+  | { type: 'replan'; message: string }
   | { type: 'heartbeat' };
 
 const sessionEmitters = new Map<string, EventEmitter>();

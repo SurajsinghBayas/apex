@@ -12,15 +12,15 @@ import { MergedOutputPanel  } from '@/components/session/MergedOutputPanel';
 import { AnchorDirectMessageModal } from '@/components/session/AnchorDirectMessageModal';
 import { useSessionStore    } from '@/store/sessionStore';
 import { useSessionStream   } from '@/hooks/useSessionStream';
-import { GitBranch, LayoutGrid, FileText, ScrollText } from 'lucide-react';
+import { GitBranch, LayoutGrid, FileText, ScrollText, Crown } from 'lucide-react';
 
 type Tab = 'graph' | 'cards' | 'outputs' | 'audit';
 
 const TABS: { id: Tab; icon: typeof GitBranch; label: string }[] = [
-  { id: 'graph',   icon: GitBranch,  label: 'Graph'    },
-  { id: 'cards',   icon: LayoutGrid, label: 'Anchors'  },
-  { id: 'outputs', icon: FileText,   label: 'Outputs'  },
-  { id: 'audit',   icon: ScrollText, label: 'Audit'    },
+  { id: 'graph',   icon: GitBranch,  label: 'Graph'   },
+  { id: 'cards',   icon: LayoutGrid, label: 'Team'    },
+  { id: 'outputs', icon: FileText,   label: 'Outputs' },
+  { id: 'audit',   icon: ScrollText, label: 'Audit'   },
 ];
 
 interface PageProps {
@@ -33,122 +33,143 @@ export default function SessionPage({ params }: PageProps) {
 
   const setSessionId = useSessionStore((s) => s.setSessionId);
 
-  // Wire session ID into store on mount
   useEffect(() => {
     setSessionId(sessionId);
   }, [sessionId, setSessionId]);
 
-  // Connect SSE for this session
   useSessionStream(sessionId);
 
   return (
     <div
       style={{
-        display:       'flex',
+        display: 'flex',
         flexDirection: 'column',
-        height:        '100%',
-        overflow:      'hidden',
+        height: '100%',
+        overflow: 'hidden',
       }}
     >
-      {/* ── Tab bar above the graph ── */}
+      {/* Mission header */}
       <div
         style={{
-          display:        'flex',
-          alignItems:     'center',
-          gap:            0,
-          borderBottom:   '1px solid hsl(var(--border))',
-          background:     'hsl(var(--card))',
-          padding:        '0 16px',
-          flexShrink:     0,
-          height:         40,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '10px 16px',
+          borderBottom: '1px solid hsl(var(--border))',
+          background: 'hsl(var(--card))',
+          flexShrink: 0,
+          gap: 12,
         }}
       >
-        {TABS.map(({ id, icon: Icon, label }) => (
-          <button
-            key={id}
-            id={`session-tab-${id}`}
-            onClick={() => setActiveTab(id)}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <div
+            className="animate-captain-glow"
             style={{
-              display:      'flex',
-              alignItems:   'center',
-              gap:          5,
-              padding:      '0 14px',
-              height:       '100%',
-              background:   'transparent',
-              border:       'none',
-              borderBottom: activeTab === id
-                ? '2px solid hsl(var(--primary))'
-                : '2px solid transparent',
-              cursor:       'pointer',
-              color:        activeTab === id
-                ? 'hsl(var(--foreground))'
-                : 'hsl(var(--muted-foreground))',
-              fontWeight:   activeTab === id ? 600 : 400,
-              fontSize:     12,
-              transition:   'all 0.15s',
-              fontFamily:   'var(--font-sans)',
-              whiteSpace:   'nowrap',
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              background: 'hsl(var(--captain) / 0.12)',
+              border: '1px solid hsl(var(--captain) / 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'hsl(var(--captain))',
+              flexShrink: 0,
             }}
           >
-            <Icon size={12} />
-            {label}
-          </button>
-        ))}
+            <Crown size={14} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))' }}>
+              Mission Control
+            </div>
+            <div style={{ fontSize: 10, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
+              sid: {sessionId.slice(0, 8)} · Legend is coordinating
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ display: 'flex', gap: 2, background: 'hsl(var(--surface))', border: '1px solid hsl(var(--border))', borderRadius: 8, padding: 3 }}>
+          {TABS.map(({ id, icon: Icon, label }) => (
+            <button
+              key={id}
+              id={`session-tab-${id}`}
+              onClick={() => setActiveTab(id)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 12px',
+                background: activeTab === id ? 'hsl(var(--raised))' : 'transparent',
+                border: `1px solid ${activeTab === id ? 'hsl(var(--border-strong))' : 'transparent'}`,
+                borderRadius: 6,
+                cursor: 'pointer',
+                color: activeTab === id ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+                fontWeight: activeTab === id ? 600 : 400,
+                fontSize: 12,
+                transition: 'all 0.15s',
+                fontFamily: 'var(--font-sans)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Icon size={12} />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* ── Main 3-panel area ── */}
+      {/* Main area */}
       <div
         style={{
-          display:  'flex',
-          flex:     1,
+          display: 'flex',
+          flex: 1,
           overflow: 'hidden',
           minHeight: 0,
         }}
       >
-        {/* LEFT — Agent status sidebar (220px) */}
+        {/* LEFT — team status */}
         <AgentStatusSidebar />
 
-        {/* CENTER — Main panel (flexible) */}
+        {/* CENTER */}
         <div
           style={{
-            flex:          1,
-            display:       'flex',
+            flex: 1,
+            display: 'flex',
             flexDirection: 'column',
-            overflow:      'hidden',
-            minWidth:      0,
-            borderRight:   '1px solid hsl(var(--border))',
+            overflow: 'hidden',
+            minWidth: 0,
+            borderRight: '1px solid hsl(var(--border))',
           }}
         >
-          {/* Tab content */}
           <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, position: 'relative' }}>
-            {/* Graph tab */}
             {activeTab === 'graph' && (
               <div style={{ width: '100%', height: '100%' }}>
                 <SessionGraph />
               </div>
             )}
 
-            {/* Anchors/Cards tab — original session workspace */}
             {activeTab === 'cards' && (
               <div
                 style={{
-                  display:       'flex',
-                  height:        '100%',
-                  overflow:      'hidden',
+                  display: 'flex',
+                  height: '100%',
+                  overflow: 'hidden',
                 }}
               >
-                {/* Left: legend panel */}
+                {/* Captain panel */}
                 <div
                   style={{
-                    width:         '35%',
-                    minWidth:      260,
-                    maxWidth:      420,
-                    borderRight:   '1px solid hsl(var(--border))',
-                    display:       'flex',
+                    width: '35%',
+                    minWidth: 260,
+                    maxWidth: 420,
+                    borderRight: '1px solid hsl(var(--border))',
+                    display: 'flex',
                     flexDirection: 'column',
-                    gap:           12,
-                    padding:       '16px',
-                    overflowY:     'auto',
+                    gap: 12,
+                    padding: '16px',
+                    overflowY: 'auto',
                   }}
                 >
                   <LegendPanel />
@@ -156,22 +177,19 @@ export default function SessionPage({ params }: PageProps) {
                   <MergedOutputPanel />
                 </div>
 
-                {/* Right: anchor grid */}
+                {/* Team grid */}
                 <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-                  {/* Import anchor grid inline to avoid circular deps */}
-                  <AnchorGridInline />
+                  <AnchorGrid />
                 </div>
               </div>
             )}
 
-            {/* Outputs tab — full-width output stream */}
             {activeTab === 'outputs' && (
               <div style={{ height: '100%', overflow: 'hidden' }}>
                 <LiveOutputStream />
               </div>
             )}
 
-            {/* Audit tab — simple log */}
             {activeTab === 'audit' && (
               <div style={{ height: '100%', overflowY: 'auto', padding: 16 }}>
                 <AuditTabInline sessionId={sessionId} />
@@ -179,65 +197,54 @@ export default function SessionPage({ params }: PageProps) {
             )}
           </div>
 
-          {/* Interrupt toast area — bottom of center panel */}
           <InterruptToast />
         </div>
 
-        {/* RIGHT — Live output stream panel (320px) */}
+        {/* RIGHT — live stream */}
         <div
           id="session-right-panel"
           style={{
-            width:         320,
-            minWidth:      280,
-            display:       'flex',
+            width: 320,
+            minWidth: 280,
+            display: 'flex',
             flexDirection: 'column',
-            overflow:      'hidden',
-            flexShrink:    0,
+            overflow: 'hidden',
+            flexShrink: 0,
           }}
         >
           <LiveOutputStream />
         </div>
       </div>
 
-      {/* ── Bottom status bar (24px) ── */}
       <BottomStatusBar />
-
-      {/* Direct message modal */}
       <AnchorDirectMessageModal />
     </div>
   );
 }
 
-/* ─── Inline anchor grid ─────────── */
-function AnchorGridInline() {
-  return <AnchorGrid />;
-}
-
-/* ─── Inline audit log for the session audit tab ──────────── */
 function AuditTabInline({ sessionId }: { sessionId: string }) {
   return (
     <div>
       <div
         style={{
-          fontSize:      11,
-          fontWeight:    700,
+          fontSize: 11,
+          fontWeight: 700,
           letterSpacing: '0.07em',
-          color:         'hsl(var(--muted-foreground))',
+          color: 'hsl(var(--muted-foreground))',
           textTransform: 'uppercase',
-          fontFamily:    'var(--font-mono)',
-          marginBottom:  12,
+          fontFamily: 'var(--font-mono)',
+          marginBottom: 12,
         }}
       >
-        Session audit — <span style={{ color: 'hsl(var(--foreground))' }}>{sessionId}</span>
+        Mission audit — <span style={{ color: 'hsl(var(--foreground))' }}>{sessionId}</span>
       </div>
       <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
-        No events yet. Events will appear here as the session runs.
+        No events yet. Events will appear here as the mission runs.
       </p>
     </div>
   );
 }
 
-/* ─── Interrupt toast — amber banner when user injects context */
 function InterruptToast() {
   const warnings = useSessionStore((s) => s.warnings);
   if (warnings.length === 0) return null;
@@ -247,15 +254,15 @@ function InterruptToast() {
     <div
       className="animate-slide-in-up"
       style={{
-        margin:       '0 12px 8px',
-        padding:      '8px 14px',
-        background:   'hsl(var(--amber) / 0.1)',
-        border:       '1px solid hsl(var(--amber) / 0.35)',
-        borderRadius: '8px',
-        fontSize:     12,
-        color:        'hsl(var(--amber))',
-        fontFamily:   'var(--font-mono)',
-        flexShrink:   0,
+        margin: '0 12px 8px',
+        padding: '8px 14px',
+        background: 'hsl(var(--amber) / 0.1)',
+        border: '1px solid hsl(var(--amber) / 0.35)',
+        borderRadius: 8,
+        fontSize: 12,
+        color: 'hsl(var(--amber))',
+        fontFamily: 'var(--font-mono)',
+        flexShrink: 0,
       }}
     >
       ↯ {latest.message}

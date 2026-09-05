@@ -97,3 +97,45 @@ export async function decompose(
     clarificationNeeded: input.clarification_needed ?? undefined,
   };
 }
+
+export async function suggestTaskUpdates(params: {
+  userInput:  string;
+  injection:  { anchorRole: string; content: string };
+  completed:  { title: string; output: string }[];
+  pending:    { id: string; title: string; description: string }[];
+}): Promise<{ note: string; task_updates: { task_id: string; description: string }[] }> {
+  if (params.pending.length === 0) {
+    return { note: 'No pending tasks to update.', task_updates: [] };
+  }
+
+  const { client, model } = getLegendClient();
+  const completedBlock = params.completed.length
+    ? params.completed.map((c) => `### ${c.title}\n${c.output}`).join('\n\n')
+    : '(none yet)';
+  const pendingBlock = params.pending
+    .map((p) => `- id: ${p.id}\n  title: ${p.title}\n  description: ${p.description}`)
+    .join('\n');
+
+  const response = await client.chat.completions.create({
+    model,
+    max_tokens:      1024,
+    response_format: { type: 'json_object' },
+    messages: [
+      {
+        role:    'system',
+        content: 'You are Legend. A user injected extra context mid-run. Update pending task descriptions if needed. Return ONLY JSON: {"note":"string","task_updates":[{"task_id":"uuid","description":"updated instruction"}]} . Use empty task_updates if no change. Only reference pending task ids.',
+      },
+      {
+        role: 'user',
+        content: `Original request:\n<user_request>${params.userInput}</user_request>\n\nInjection into ${params.injection.anchorRole}:\n${params.injection.content}\n\nCompleted outputs:\n${completedBlock}\n\nPending tasks:\n${pendingBlock}`,
+      },
+    ],
+  });
+
+  const raw = response.choices[0]?.message?.content ?? '{}';
+  const parsed = JSON.parse(cleanJson(raw));
+  return {
+    note:          typeof parsed.note === 'string' ? parsed.note : 'Legend reviewed the injection.',
+    task_updates:  Array.isArray(parsed.task_updates) ? parsed.task_updates : [],
+  };
+}

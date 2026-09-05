@@ -117,6 +117,17 @@ export function useSessionStream(prompt: string | null) {
             }
             break;
 
+          case 'handoff':
+          case 'injection':
+          case 'replan':
+            addThought({ type: 'reasoning', message: event.message ?? event.type });
+            break;
+
+          case 'skipped':
+            addWarning({ message: event.message ?? 'A task was skipped' });
+            addThought({ type: 'warning', message: event.message ?? 'A task was skipped' });
+            break;
+
           case 'warning':
             addWarning({ message: event.message });
             addThought({ type: 'warning', message: event.message });

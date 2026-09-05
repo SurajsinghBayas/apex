@@ -3,458 +3,550 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Check } from 'lucide-react';
+import {
+  Crown,
+  Users,
+  Terminal,
+  MessageSquare,
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  Sparkles,
+} from 'lucide-react';
 
-// Anchor template definitions — frontend.md §4.1 Step 2
-const ANCHOR_TEMPLATES = [
-  { id: 'researcher', emoji: '🔍', name: 'Researcher',  role: 'Finds and summarizes information from multiple sources' },
-  { id: 'writer',     emoji: '✍️', name: 'Writer',      role: 'Crafts clear, engaging written content' },
-  { id: 'coder',      emoji: '🔧', name: 'Coder',       role: 'Writes and reviews code solutions' },
-  { id: 'critic',     emoji: '🎯', name: 'Critic',      role: 'Reviews work and identifies improvements' },
-  { id: 'summarizer', emoji: '📋', name: 'Summarizer',  role: 'Condenses information into key takeaways' },
+type Mode = 'non-technical' | 'technical';
+
+interface AnchorPick {
+  id: string;
+  name: string;
+  role: string;
+  desc: string;
+  kind: 'technical' | 'non-technical' | 'both';
+}
+
+const ANCHOR_LIBRARY: AnchorPick[] = [
+  { id: 'researcher', name: 'Researcher',  role: 'researcher',  kind: 'both',          desc: 'Finds and summarizes information from multiple sources.' },
+  { id: 'writer',     name: 'Writer',      role: 'writer',      kind: 'non-technical', desc: 'Crafts clear, engaging written content.' },
+  { id: 'analyst',    name: 'Analyst',     role: 'analyst',     kind: 'non-technical', desc: 'Turns data and research into insights and reports.' },
+  { id: 'marketer',   name: 'Marketer',    role: 'marketer',    kind: 'non-technical', desc: 'Positioning, messaging, and go-to-market copy.' },
+  { id: 'coder',      name: 'Coder',       role: 'coder',       kind: 'technical',     desc: 'Writes, reviews, and debugs code.' },
+  { id: 'reviewer',   name: 'Reviewer',    role: 'critic',      kind: 'technical',     desc: 'Reviews architecture, security, and code quality.' },
+  { id: 'devops',     name: 'DevOps',      role: 'devops',      kind: 'technical',     desc: 'CI/CD, infra, and deployment guidance.' },
+  { id: 'critic',     name: 'Critic',      role: 'critic',      kind: 'both',          desc: 'Challenges assumptions and improves the final output.' },
 ];
 
-// OnboardingWizard — frontend.md §4.1
-// 3-step full-screen wizard, no sidebar, amber dots, framer-motion slide transitions
+const MODE_COPY: Record<Mode, { title: string; sub: string }> = {
+  'non-technical': {
+    title: 'Just tell the captain what you need',
+    sub:   'Legend handles planning, delegation, and synthesis. You only see the result.',
+  },
+  technical: {
+    title: 'Full control room access',
+    sub:   'Inspect the task graph, inject context mid-run, and tune every anchor.',
+  },
+};
+
 export function OnboardingWizard() {
-  const router     = useRouter();
-  const [step,      setStep]      = useState(0);           // 0, 1, 2
-  const [direction, setDirection] = useState(1);           // +1 = forward, -1 = back
-  const [projectName, setProjectName] = useState('');
-  const [description,  setDescription]  = useState('');
-  const [selectedAnchors, setSelectedAnchors] = useState<string[]>([]);
-  const [taskInput, setTaskInput] = useState('');
+  const router = useRouter();
+  const [step, setStep]         = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [mode, setMode]         = useState<Mode>('non-technical');
+  const [teamName, setTeamName] = useState('');
+  const [captainName, setCaptainName] = useState('Legend');
+  const [selected, setSelected] = useState<string[]>(['researcher', 'writer']);
+  const [firstTask, setFirstTask] = useState('');
 
-  function goNext() {
-    setDirection(1);
-    setStep((s) => Math.min(s + 1, 2));
-  }
+  const steps = ['Choose mode', 'Name your team', 'Pick anchors', 'First mission'];
+  const canNext =
+    step === 0 ? true
+    : step === 1 ? teamName.trim().length >= 2
+    : step === 2 ? selected.length >= 2
+    : firstTask.trim().length >= 10;
 
-  function goBack() {
-    setDirection(-1);
-    setStep((s) => Math.max(s - 1, 0));
-  }
+  function goNext() { setDirection(1); setStep((s) => Math.min(s + 1, 3)); }
+  function goBack() { setDirection(-1); setStep((s) => Math.max(s - 1, 0)); }
 
   function toggleAnchor(id: string) {
-    setSelectedAnchors((prev) =>
-      prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
   }
 
-  function handleFinish() {
-    // Fire the session and navigate to workspace
-    router.push('/dashboard');
+  function handleLaunch() {
+    router.push('/session/new');
   }
 
-  const canProceedStep0 = projectName.trim().length >= 3;
-  const canProceedStep1 = selectedAnchors.length >= 2;
-
-  const steps = [
-    { label: 'Name your project' },
-    { label: 'Add your agents' },
-    { label: 'Run a quick test' },
-  ];
+  const visibleAnchors = ANCHOR_LIBRARY.filter(
+    (a) => a.kind === 'both' || a.kind === mode,
+  );
 
   return (
     <div
       style={{
-        minHeight:      '100vh',
-        background:     'hsl(var(--background))',
-        display:        'flex',
-        flexDirection:  'column',
-        alignItems:     'center',
+        minHeight: '100vh',
+        background: 'hsl(var(--background))',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding:        '40px 24px',
+        padding: '48px 24px',
       }}
     >
-      {/* Step dots — frontend.md §4.1 */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 48 }}>
-        {steps.map((s, i) => (
+      {/* Brand */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 36 }}>
+        <Crown size={20} color="hsl(var(--captain))" />
+        <span style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+          Apex
+        </span>
+      </div>
+
+      {/* Step dots */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 40 }}>
+        {steps.map((_, i) => (
           <div
             key={i}
             style={{
-              width:        i <= step ? 24 : 8,
-              height:       8,
-              borderRadius: '100px',
-              background:   i <= step
-                ? 'hsl(var(--primary))'
-                : 'hsl(var(--border))',
-              transition:   'all 0.3s ease',
+              width: i <= step ? 26 : 8,
+              height: 8,
+              borderRadius: 100,
+              background: i <= step ? 'hsl(var(--primary))' : 'hsl(var(--border))',
+              transition: 'all 0.3s ease',
             }}
           />
         ))}
       </div>
 
-      {/* Step content — slides left/right */}
-      <div style={{ width: '100%', maxWidth: 560, position: 'relative', overflow: 'hidden' }}>
+      {/* Card */}
+      <div style={{ width: '100%', maxWidth: 620, position: 'relative', overflow: 'hidden' }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
             initial={{ opacity: 0, x: direction * 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction * -40 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
           >
-            {step === 0 && (
-              <Step1
-                projectName={projectName}
-                setProjectName={setProjectName}
-                description={description}
-                setDescription={setDescription}
-              />
-            )}
+            {step === 0 && <StepMode mode={mode} setMode={setMode} />}
             {step === 1 && (
-              <Step2
-                selectedAnchors={selectedAnchors}
-                onToggle={toggleAnchor}
+              <StepTeam
+                teamName={teamName}
+                setTeamName={setTeamName}
+                captainName={captainName}
+                setCaptainName={setCaptainName}
+                mode={mode}
               />
             )}
             {step === 2 && (
-              <Step3
-                projectName={projectName}
-                taskInput={taskInput}
-                setTaskInput={setTaskInput}
+              <StepAnchors
+                anchors={visibleAnchors}
+                selected={selected}
+                onToggle={toggleAnchor}
+                mode={mode}
+              />
+            )}
+            {step === 3 && (
+              <StepMission
+                teamName={teamName}
+                captainName={captainName}
+                count={selected.length}
+                task={firstTask}
+                setTask={setFirstTask}
+                mode={mode}
               />
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Navigation */}
-      <div
-        style={{
-          display:   'flex',
-          gap:       12,
-          marginTop: 40,
-          width:     '100%',
-          maxWidth:  560,
-        }}
-      >
+      {/* Nav */}
+      <div style={{ display: 'flex', gap: 12, marginTop: 36, width: '100%', maxWidth: 620 }}>
         {step > 0 && (
           <button
             onClick={goBack}
             style={{
-              padding:      '12px 24px',
-              background:   'transparent',
-              border:       '1px solid hsl(var(--border))',
-              borderRadius: '8px',
-              color:        'hsl(var(--muted-foreground))',
-              fontWeight:   500,
-              fontSize:     14,
-              cursor:       'pointer',
-              transition:   'all 0.15s',
+              padding: '12px 22px',
+              background: 'transparent',
+              border: '1px solid hsl(var(--border))',
+              borderRadius: 10,
+              color: 'hsl(var(--muted-foreground))',
+              fontWeight: 600,
+              fontSize: 13,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
             }}
           >
-            Back
+            <ChevronLeft size={15} /> Back
           </button>
         )}
-
-        {step < 2 ? (
-          <button
-            onClick={goNext}
-            disabled={step === 0 ? !canProceedStep0 : !canProceedStep1}
-            style={{
-              flex:         1,
-              padding:      '12px 24px',
-              background:   'hsl(var(--primary))',
-              border:       'none',
-              borderRadius: '8px',
-              color:        'hsl(var(--primary-foreground))',
-              fontWeight:   700,
-              fontSize:     14,
-              cursor:       (step === 0 ? !canProceedStep0 : !canProceedStep1) ? 'not-allowed' : 'pointer',
-              opacity:      (step === 0 ? !canProceedStep0 : !canProceedStep1) ? 0.4 : 1,
-              transition:   'all 0.15s',
-            }}
-          >
-            Continue
-          </button>
-        ) : (
-          <button
-            onClick={handleFinish}
-            style={{
-              flex:         1,
-              padding:      '12px 24px',
-              background:   'hsl(var(--primary))',
-              border:       'none',
-              borderRadius: '8px',
-              color:        'hsl(var(--primary-foreground))',
-              fontWeight:   700,
-              fontSize:     14,
-              cursor:       'pointer',
-              transition:   'all 0.15s',
-            }}
-          >
-            Run it →
-          </button>
-        )}
+        <button
+          onClick={step < 3 ? goNext : handleLaunch}
+          disabled={!canNext}
+          style={{
+            flex: 1,
+            padding: '13px 24px',
+            background: canNext ? 'hsl(var(--primary))' : 'hsl(var(--raised))',
+            border: 'none',
+            borderRadius: 10,
+            color: canNext ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+            fontWeight: 700,
+            fontSize: 14,
+            cursor: canNext ? 'pointer' : 'not-allowed',
+            opacity: canNext ? 1 : 0.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            transition: 'all 0.15s',
+          }}
+        >
+          {step < 3 ? (
+            <>Continue <ChevronRight size={15} /></>
+          ) : (
+            <><Sparkles size={15} /> Launch mission</>
+          )}
+        </button>
       </div>
 
-      {/* Step label */}
-      <p style={{ marginTop: 16, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
-        Step {step + 1} of 3 · {steps[step].label}
+      <p style={{ marginTop: 16, fontSize: 12, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
+        Step {step + 1} of 4 · {steps[step]}
       </p>
     </div>
   );
 }
 
-/* ── Step 1: Name your project ── */
-function Step1({
-  projectName,
-  setProjectName,
-  description,
-  setDescription,
-}: {
-  projectName:    string;
-  setProjectName: (v: string) => void;
-  description:    string;
-  setDescription: (v: string) => void;
-}) {
+/* ── Step 0: mode ─────────────────────────────────────────── */
+function StepMode({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1
-          style={{
-            fontSize:     32,
-            fontWeight:   700,
-            fontFamily:   'var(--font-display)',
-            color:        'hsl(var(--foreground))',
-            letterSpacing: '-0.02em',
-            marginBottom:  8,
-          }}
-        >
-          What are you building?
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ textAlign: 'center' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
+          How do you want to work?
         </h1>
-        <p style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>
-          Give your workspace a name — you can always change it
+        <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
+          Pick a mode. You can switch later.
         </p>
       </div>
 
-      <input
-        autoFocus
-        type="text"
-        value={projectName}
-        onChange={(e) => setProjectName(e.target.value)}
-        placeholder="e.g. Content Research, API Review…"
-        style={{
-          width:        '100%',
-          padding:      '14px 16px',
-          background:   'hsl(var(--surface))',
-          border:       `1px solid ${projectName.length >= 3 ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-          borderRadius: '8px',
-          color:        'hsl(var(--foreground))',
-          fontSize:     16,
-          fontWeight:   500,
-          outline:      'none',
-          fontFamily:   'var(--font-sans)',
-          transition:   'border-color 0.15s',
-        }}
-      />
-
-      <textarea
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Optionally describe what this project is for…"
-        rows={3}
-        style={{
-          width:        '100%',
-          padding:      '12px 16px',
-          background:   'hsl(var(--surface))',
-          border:       '1px solid hsl(var(--border))',
-          borderRadius: '8px',
-          color:        'hsl(var(--foreground))',
-          fontSize:     13,
-          outline:      'none',
-          resize:       'none',
-          fontFamily:   'var(--font-sans)',
-        }}
-      />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+        {(['non-technical', 'technical'] as Mode[]).map((m) => {
+          const active = mode === m;
+          const Icon = m === 'technical' ? Terminal : MessageSquare;
+          return (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              style={{
+                textAlign: 'left',
+                background: active ? 'hsl(var(--captain) / 0.07)' : 'hsl(var(--card))',
+                border: `1.5px solid ${active ? 'hsl(var(--captain) / 0.5)' : 'hsl(var(--border))'}`,
+                borderRadius: 14,
+                padding: '20px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+                transition: 'all 0.15s',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 10,
+                    background: active ? 'hsl(var(--captain) / 0.15)' : 'hsl(var(--raised))',
+                    border: `1px solid ${active ? 'hsl(var(--captain) / 0.4)' : 'hsl(var(--border))'}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: active ? 'hsl(var(--captain))' : 'hsl(var(--muted-foreground))',
+                  }}
+                >
+                  <Icon size={17} />
+                </div>
+                {active && (
+                  <div
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: 'hsl(var(--captain))',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Check size={11} color="hsl(var(--primary-foreground))" strokeWidth={3} />
+                  </div>
+                )}
+              </div>
+              <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)', textTransform: 'capitalize' }}>
+                {m.replace('-', ' ')}
+              </div>
+              <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.6 }}>
+                {MODE_COPY[m].sub}
+              </p>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-/* ── Step 2: Add your agents ── */
-function Step2({
-  selectedAnchors,
-  onToggle,
+/* ── Step 1: team + captain ───────────────────────────────── */
+function StepTeam({
+  teamName, setTeamName, captainName, setCaptainName, mode,
 }: {
-  selectedAnchors: string[];
-  onToggle:        (id: string) => void;
+  teamName: string;
+  setTeamName: (v: string) => void;
+  captainName: string;
+  setCaptainName: (v: string) => void;
+  mode: Mode;
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1
-          style={{
-            fontSize:     32,
-            fontWeight:   700,
-            fontFamily:   'var(--font-display)',
-            color:        'hsl(var(--foreground))',
-            letterSpacing: '-0.02em',
-            marginBottom:  8,
-          }}
-        >
-          Add your AI agents
+      <div style={{ textAlign: 'center' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
+          Name your team
         </h1>
-        <p style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>
-          Each agent specialises in one thing. You&apos;ll need at least two.
+        <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
+          {MODE_COPY[mode].title}
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {ANCHOR_TEMPLATES.map((tmpl) => {
-          const selected = selectedAnchors.includes(tmpl.id);
+      <label style={{ display: 'block' }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
+          TEAM NAME
+        </span>
+        <input
+          autoFocus
+          value={teamName}
+          onChange={(e) => setTeamName(e.target.value)}
+          placeholder="e.g. Content Lab, Launch Squad, Research Cell"
+          style={inputStyle}
+        />
+      </label>
+
+      <label style={{ display: 'block' }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
+          CAPTAIN NAME
+        </span>
+        <div style={{ position: 'relative' }}>
+          <Crown
+            size={15}
+            color="hsl(var(--captain))"
+            style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+          />
+          <input
+            value={captainName}
+            onChange={(e) => setCaptainName(e.target.value)}
+            placeholder="Legend"
+            style={{ ...inputStyle, paddingLeft: 38 }}
+          />
+        </div>
+        <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: 6 }}>
+          This is the orchestrator you talk to. It decides which anchors to call.
+        </p>
+      </label>
+    </div>
+  );
+}
+
+/* ── Step 2: anchors ──────────────────────────────────────── */
+function StepAnchors({
+  anchors, selected, onToggle, mode,
+}: {
+  anchors: AnchorPick[];
+  selected: string[];
+  onToggle: (id: string) => void;
+  mode: Mode;
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ textAlign: 'center' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
+          Pick your anchors
+        </h1>
+        <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
+          {mode === 'technical'
+            ? 'Technical specialists the captain can call on.'
+            : 'Friendly specialists — no config needed.'}{' '}
+          Choose at least two.
+        </p>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
+        {anchors.map((a) => {
+          const active = selected.includes(a.id);
           return (
             <button
-              key={tmpl.id}
-              onClick={() => onToggle(tmpl.id)}
+              key={a.id}
+              onClick={() => onToggle(a.id)}
               style={{
-                display:      'flex',
-                alignItems:   'center',
-                gap:          14,
-                padding:      '14px 16px',
-                background:   selected ? 'hsl(38 92% 50% / 0.08)' : 'hsl(var(--surface))',
-                border:       `1px solid ${selected ? 'hsl(38 92% 50% / 0.4)' : 'hsl(var(--border))'}`,
-                borderRadius: '10px',
-                cursor:       'pointer',
-                textAlign:    'left',
-                transition:   'all 0.15s',
-                width:        '100%',
+                textAlign: 'left',
+                background: active ? 'hsl(var(--member) / 0.08)' : 'hsl(var(--card))',
+                border: `1.5px solid ${active ? 'hsl(var(--member) / 0.5)' : 'hsl(var(--border))'}`,
+                borderRadius: 12,
+                padding: '14px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                transition: 'all 0.15s',
+                position: 'relative',
               }}
             >
-              <span style={{ fontSize: 22, flexShrink: 0 }}>{tmpl.emoji}</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: 2 }}>
-                  {tmpl.name}
+              {active && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 10,
+                    width: 18,
+                    height: 18,
+                    borderRadius: '50%',
+                    background: 'hsl(var(--member))',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Check size={10} color="hsl(var(--background))" strokeWidth={3} />
                 </div>
-                <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
-                  {tmpl.role}
-                </div>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Users size={14} color={active ? 'hsl(var(--member))' : 'hsl(var(--muted-foreground))'} />
+                <span style={{ fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)' }}>{a.name}</span>
               </div>
-              {/* Checkmark */}
-              <div
+              <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>{a.desc}</p>
+              <span
                 style={{
-                  width:        20,
-                  height:       20,
-                  borderRadius: '50%',
-                  background:   selected ? 'hsl(var(--primary))' : 'transparent',
-                  border:       `1.5px solid ${selected ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-                  display:      'flex',
-                  alignItems:   'center',
-                  justifyContent: 'center',
-                  flexShrink:   0,
-                  transition:   'all 0.15s',
+                  alignSelf: 'flex-start',
+                  fontSize: 9,
+                  fontFamily: 'var(--font-mono)',
+                  padding: '2px 7px',
+                  borderRadius: 100,
+                  background: a.kind === 'technical' ? 'hsl(var(--indigo) / 0.12)' : 'hsl(var(--teal) / 0.12)',
+                  color: a.kind === 'technical' ? 'hsl(var(--indigo))' : 'hsl(var(--teal))',
+                  border: `1px solid ${a.kind === 'technical' ? 'hsl(var(--indigo) / 0.3)' : 'hsl(var(--teal) / 0.3)'}`,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
                 }}
               >
-                {selected && <Check size={11} color="hsl(var(--primary-foreground))" strokeWidth={3} />}
-              </div>
+                {a.kind === 'both' ? 'general' : a.kind}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {selectedAnchors.length > 0 && (
-        <p style={{ fontSize: 12, color: 'hsl(var(--primary))' }}>
-          {selectedAnchors.length} agent{selectedAnchors.length > 1 ? 's' : ''} selected
-          {selectedAnchors.length < 2 && ' · select one more to continue'}
-        </p>
-      )}
+      <p style={{ fontSize: 12, color: 'hsl(var(--member))', textAlign: 'center' }}>
+        {selected.length} anchor{selected.length !== 1 ? 's' : ''} selected
+        {selected.length < 2 && ' · pick one more'}
+      </p>
     </div>
   );
 }
 
-/* ── Step 3: First run ── */
-function Step3({
-  projectName,
-  taskInput,
-  setTaskInput,
+/* ── Step 3: first mission ────────────────────────────────── */
+function StepMission({
+  teamName, captainName, count, task, setTask, mode,
 }: {
-  projectName:  string;
-  taskInput:    string;
-  setTaskInput: (v: string) => void;
+  teamName: string;
+  captainName: string;
+  count: number;
+  task: string;
+  setTask: (v: string) => void;
+  mode: Mode;
 }) {
-  const exampleTask = projectName
-    ? `Analyse recent trends in ${projectName.toLowerCase()} and write a summary report`
-    : 'Analyse recent trends in AI agents and write a summary report';
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1
-          style={{
-            fontSize:     32,
-            fontWeight:   700,
-            fontFamily:   'var(--font-display)',
-            color:        'hsl(var(--foreground))',
-            letterSpacing: '-0.02em',
-            marginBottom:  8,
-          }}
-        >
-          Run a quick test
+      <div style={{ textAlign: 'center' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
+          Give {captainName || 'Legend'} its first mission
         </h1>
-        <p style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>
-          Try a task to see your agents work together. We&apos;ve pre-filled one based on your project.
+        <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
+          {teamName || 'Your team'} · {count} anchors · {mode === 'technical' ? 'control room' : 'simple'} mode
         </p>
       </div>
 
       <textarea
-        value={taskInput || exampleTask}
-        onChange={(e) => setTaskInput(e.target.value)}
-        rows={3}
+        autoFocus
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        placeholder={
+          mode === 'technical'
+            ? 'e.g. Audit our auth flow for security issues and propose fixes…'
+            : 'e.g. Research our top 3 competitors and write a short positioning brief…'
+        }
+        rows={5}
         style={{
-          width:        '100%',
-          padding:      '14px 16px',
-          background:   'hsl(var(--surface))',
-          border:       '1px solid hsl(var(--border))',
-          borderRadius: '8px',
-          color:        'hsl(var(--foreground))',
-          fontSize:     14,
-          outline:      'none',
-          resize:       'none',
-          fontFamily:   'var(--font-sans)',
-          lineHeight:   1.6,
+          width: '100%',
+          background: 'hsl(var(--surface))',
+          border: `1px solid ${task.trim().length >= 10 ? 'hsl(var(--captain) / 0.5)' : 'hsl(var(--border))'}`,
+          borderRadius: 12,
+          padding: '16px 18px',
+          color: 'hsl(var(--foreground))',
+          fontSize: 14,
+          lineHeight: 1.7,
+          resize: 'none',
+          outline: 'none',
+          fontFamily: 'var(--font-sans)',
+          transition: 'border-color 0.15s',
         }}
       />
 
-      {/* Preview of what will happen */}
       <div
         style={{
-          background:   'hsl(var(--surface))',
-          border:       '1px solid hsl(var(--border-subtle))',
-          borderRadius: '10px',
-          padding:      '14px 16px',
-          display:      'flex',
+          background: 'hsl(var(--card))',
+          border: '1px solid hsl(var(--border-subtle))',
+          borderRadius: 12,
+          padding: '14px 16px',
+          display: 'flex',
           flexDirection: 'column',
-          gap:          8,
+          gap: 8,
         }}
       >
         {[
-          'Orchestrator will plan your task',
-          'Agents will work in parallel',
-          'Results are combined for you',
-        ].map((step, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
+          `${captainName || 'Legend'} will plan the work`,
+          'Anchors run in parallel and hand off results',
+          'You get one merged answer',
+        ].map((s, i) => (
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
             <div
               style={{
-                width:          18,
-                height:         18,
-                borderRadius:   '50%',
-                background:     'hsl(var(--primary))',
-                color:          'hsl(var(--primary-foreground))',
-                fontSize:       10,
-                fontWeight:     700,
-                display:        'flex',
-                alignItems:     'center',
+                width: 18,
+                height: 18,
+                borderRadius: '50%',
+                background: 'hsl(var(--captain))',
+                color: 'hsl(var(--primary-foreground))',
+                fontSize: 10,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
                 justifyContent: 'center',
-                flexShrink:     0,
+                flexShrink: 0,
               }}
             >
               {i + 1}
             </div>
-            {step}
+            {s}
           </div>
         ))}
       </div>
     </div>
   );
 }
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '13px 16px',
+  background: 'hsl(var(--surface))',
+  border: '1px solid hsl(var(--border))',
+  borderRadius: 10,
+  color: 'hsl(var(--foreground))',
+  fontSize: 14,
+  outline: 'none',
+  fontFamily: 'var(--font-sans)',
+};

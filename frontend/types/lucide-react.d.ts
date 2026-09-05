@@ -12,6 +12,7 @@ declare module 'lucide-react' {
 
   // All icons used in the project
   export const AlertTriangle: LucideIcon;
+  export const ArrowRight: LucideIcon;
   export const Bell: LucideIcon;
   export const Bot: LucideIcon;
   export const Check: LucideIcon;
@@ -23,6 +24,7 @@ declare module 'lucide-react' {
   export const Clock: LucideIcon;
   export const Copy: LucideIcon;
   export const Cpu: LucideIcon;
+  export const Crown: LucideIcon;
   export const Edit2: LucideIcon;
   export const ExternalLink: LucideIcon;
   export const Eye: LucideIcon;
@@ -50,12 +52,15 @@ declare module 'lucide-react' {
   export const Settings: LucideIcon;
   export const Settings2: LucideIcon;
   export const Shield: LucideIcon;
+  export const ShieldCheck: LucideIcon;
   export const Sidebar: LucideIcon;
   export const Sparkles: LucideIcon;
   export const Square: LucideIcon;
+  export const Terminal: LucideIcon;
   export const Trash2: LucideIcon;
   export const TrendingUp: LucideIcon;
   export const User: LucideIcon;
+  export const Users: LucideIcon;
   export const Wifi: LucideIcon;
   export const WifiOff: LucideIcon;
   export const X: LucideIcon;

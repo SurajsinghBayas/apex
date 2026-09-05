@@ -2,8 +2,8 @@
 
 import { useSessionStore } from '@/store/sessionStore';
 import { AnchorCard } from './AnchorCard';
+import { Crown } from 'lucide-react';
 
-// Issue #16 §4.3 — Stagger-in animation per card, pre-seeded anchors shown immediately
 export function AnchorGrid() {
   const legendPlan = useSessionStore((s) => s.legendPlan);
   const status     = useSessionStore((s) => s.status);
@@ -14,16 +14,15 @@ export function AnchorGrid() {
     return (
       <div
         style={{
-          display:        'flex',
-          flexDirection:  'column',
-          alignItems:     'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding:        '60px 24px',
-          gap:            12,
-          textAlign:      'center',
+          padding: '60px 24px',
+          gap: 14,
+          textAlign: 'center',
         }}
       >
-        {/* Skeleton cards — pre-loading state (Issue #16 §4.5) */}
         {status === 'planning' ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16, width: '100%' }}>
             {[0, 1, 2].map((i) => (
@@ -31,8 +30,8 @@ export function AnchorGrid() {
                 key={i}
                 className="skeleton"
                 style={{
-                  height:       160,
-                  borderRadius: '14px',
+                  height: 160,
+                  borderRadius: 14,
                   animationDelay: `${i * 150}ms`,
                 }}
               />
@@ -40,9 +39,24 @@ export function AnchorGrid() {
           </div>
         ) : (
           <>
-            <div style={{ fontSize: 40 }}>🤖</div>
-            <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: 14, maxWidth: 320 }}>
-              Type your question below and click <strong style={{ color: 'white' }}>Run Legend</strong> to start your agent fleet
+            <div
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 14,
+                background: 'hsl(var(--captain) / 0.1)',
+                border: '1px solid hsl(var(--captain) / 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'hsl(var(--captain))',
+              }}
+            >
+              <Crown size={22} />
+            </div>
+            <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: 14, maxWidth: 340, lineHeight: 1.6 }}>
+              Give <strong style={{ color: 'hsl(var(--captain))' }}>Legend</strong> a mission on the left.
+              The captain will pick the right anchors and they&apos;ll appear here.
             </p>
           </>
         )}
@@ -53,10 +67,10 @@ export function AnchorGrid() {
   return (
     <div
       style={{
-        display:               'grid',
-        gridTemplateColumns:   'repeat(auto-fill, minmax(300px, 1fr))',
-        gap:                   16,
-        padding:               '16px 0',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+        gap: 16,
+        padding: '16px 0',
       }}
     >
       {anchorIds.map((id, i) => (

@@ -1,81 +1,79 @@
 @import "tailwindcss";
 
-/* ─── Apex Design Tokens — frontend.md §2 & §11 ───────────────── */
+/* ─── Apex Design System — Team Captain revamp ─────────────────
+   Warm dark command-center. Amber = Legend (captain).
+   Teal = anchors (team members). Indigo = orchestration layer.
+──────────────────────────────────────────────────────────────── */
 :root {
-  /* Backgrounds — warm dark, not cold blue-black */
-  --background:         240 5% 4%;      /* #0A0A0B — page background     */
-  --surface:            240 5% 6%;      /* #111113 — card / panel         */
-  --raised:             240 5% 10%;     /* #1A1A1F — modals, dropdowns    */
-  --hover:              240 5% 13%;     /* #222228 — hover states         */
+  /* Backgrounds */
+  --background:         240 5% 4%;
+  --surface:            240 5% 6%;
+  --raised:             240 5% 10%;
+  --hover:              240 5% 13%;
 
-  /* shadcn-compat aliases */
-  --card:               240 5% 6%;      /* #111113 */
-  --card-foreground:    240 5% 95%;     /* #F0F0F2 */
+  /* shadcn-compat */
+  --card:               240 5% 6%;
+  --card-foreground:    240 5% 95%;
   --popover:            240 5% 10%;
   --popover-foreground: 240 5% 95%;
 
   /* Borders */
-  --border-subtle:      240 6% 12%;     /* #1E1E26 — very subtle dividers */
-  --border:             240 6% 18%;     /* #2A2A35 — standard borders     */
-  --border-strong:      240 6% 24%;     /* #3A3A48 — emphasized borders   */
+  --border-subtle:      240 6% 12%;
+  --border:             240 6% 18%;
+  --border-strong:      240 6% 24%;
   --input:              240 6% 18%;
 
   /* Text */
-  --foreground:         240 5% 95%;     /* #F0F0F2 — primary              */
-  --muted-foreground:   240 4% 54%;     /* #8B8B9A — labels, secondary    */
+  --foreground:         240 5% 95%;
+  --muted-foreground:   240 4% 54%;
   --muted:              240 5% 10%;
 
-  /* Accent — Amber, NOT blue or purple (frontend.md §2) */
-  --primary:            38 92% 50%;     /* #F59E0B */
-  --primary-hover:      32 95% 44%;     /* #D97706 */
-  --primary-subtle:     38 92% 50%;     /* used at 10% opacity */
-  --primary-foreground: 240 5% 4%;      /* dark text on amber bg */
+  /* Primary — amber = Legend / captain */
+  --primary:            38 92% 50%;
+  --primary-hover:      32 95% 44%;
+  --primary-foreground: 240 5% 4%;
 
-  /* Secondary */
   --secondary:          240 5% 10%;
   --secondary-foreground: 240 5% 70%;
   --accent:             240 5% 14%;
   --accent-foreground:  240 5% 95%;
 
-  /* Semantic status colors — §4.3 */
-  --status-idle:        220 14% 45%;    /* grey   */
-  --status-running:     217 91% 60%;    /* blue   — pulsing dot */
-  --status-done:        142 70% 45%;    /* green  */
-  --status-error:       0   84% 60%;    /* red    */
+  /* Status */
+  --status-idle:        220 14% 45%;
+  --status-running:     217 91% 60%;
+  --status-done:        142 70% 45%;
+  --status-error:       0   84% 60%;
 
-  /* Semantic */
-  --success:            142 70% 45%;    /* #10B981 */
-  --error:              0   84% 60%;    /* #EF4444 */
-  --warning:            38  92% 50%;    /* #F59E0B */
-  --info:               217 91% 60%;    /* #3B82F6 */
+  --success:            142 70% 45%;
+  --error:              0   84% 60%;
+  --warning:            38  92% 50%;
+  --info:               217 91% 60%;
 
   --destructive:        0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --ring:               38 92% 50%;     /* amber focus ring */
+  --ring:               38 92% 50%;
 
-  /* Radius — §2 */
-  --radius:    0.5rem;   /* rounded-lg = 8px buttons */
-  --radius-xl: 0.75rem;  /* rounded-xl = 12px cards  */
-  --radius-md: 0.375rem; /* rounded-md = 6px inputs  */
+  --radius:    0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-md: 0.375rem;
 
-  /* ─── Control-room colors (session/[id] spec) ─────────────────
-     Indigo = Legend / orchestrator node ONLY
-     Teal   = model name badges (JetBrains Mono)
-     Green  = running/done status
-     Red    = failed status
-     Amber  = waiting/queued (reuses --primary)
-  ──────────────────────────────────────────────────────────────── */
-  --indigo:              248 100% 70%;   /* #6C63FF */
-  --indigo-dim:          248  57% 39%;   /* #3D3A8C */
-  --ice:                 228  67% 95%;   /* #E8EEFF */
-  --teal:                180 100% 40%;   /* #00C9C9 */
-  --green:               160 100% 45%;   /* #00E5A0 */
-  --amber:               32  100% 64%;   /* #FFB347 */
-  --red:                 0   100% 67%;   /* #FF5757 */
+  /* Control-room / team colors */
+  --indigo:              248 100% 70%;   /* orchestration / Legend node */
+  --indigo-dim:          248  57% 39%;
+  --ice:                 228  67% 95%;
+  --teal:                180 100% 40%;   /* anchors / team members */
+  --green:               160 100% 45%;
+  --amber:               32  100% 64%;
+  --red:                 0   100% 67%;
+
+  /* Team-captain brand accents */
+  --captain:             38 92% 50%;     /* amber */
+  --captain-glow:        38 92% 50%;
+  --member:              180 100% 40%;   /* teal */
+  --member-glow:         180 100% 40%;
 }
 
-/* ─── Tailwind v4 theme mapping ─────────────────────────────── */
 @theme inline {
   --color-background:             hsl(var(--background));
   --color-surface:                hsl(var(--surface));
@@ -107,7 +105,6 @@
   --color-error:                  hsl(var(--error));
   --color-warning:                hsl(var(--warning));
   --color-info:                   hsl(var(--info));
-  /* Control-room tokens */
   --color-indigo:                 hsl(var(--indigo));
   --color-indigo-dim:             hsl(var(--indigo-dim));
   --color-ice:                    hsl(var(--ice));
@@ -115,14 +112,15 @@
   --color-green:                  hsl(var(--green));
   --color-amber:                  hsl(var(--amber));
   --color-red:                    hsl(var(--red));
+  --color-captain:                hsl(var(--captain));
+  --color-member:                 hsl(var(--member));
 
-  /* Typography — §2 */
   --font-sans:    'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
 }
 
-/* ─── Base styles ────────────────────────────────────────────── */
+/* ─── Base ─────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -144,13 +142,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Typography — §2 ────────────────────────────────────────── */
 h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 600;
 }
 
-/* ─── Scrollbar styling ──────────────────────────────────────── */
+/* ─── Scrollbar ────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track  { background: hsl(var(--muted)); }
 ::-webkit-scrollbar-thumb  {
@@ -159,7 +156,7 @@ h1, h2, h3 {
 }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
 
-/* ─── Animations ─────────────────────────────────────────────── */
+/* ─── Animations ───────────────────────────────────────────── */
 @keyframes cursor-blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
@@ -195,25 +192,36 @@ h1, h2, h3 {
   50%       { transform: scale(1.8); opacity: 0;   }
 }
 
-/* Legend node indigo glow pulse — only for orchestrator */
 @keyframes indigo-glow {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--indigo) / 0); }
   50%       { box-shadow: 0 0 18px 5px hsl(var(--indigo) / 0.35); }
 }
 
-/* Running node green glow pulse */
 @keyframes green-glow {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--green) / 0); }
   50%       { box-shadow: 0 0 14px 4px hsl(var(--green) / 0.3); }
 }
 
-/* Pulsing status dot */
 @keyframes dot-pulse {
   0%, 100% { transform: scale(1);   opacity: 1; }
   50%       { transform: scale(1.7); opacity: 0.4; }
 }
 
-/* ─── Utility classes ────────────────────────────────────────── */
+@keyframes captain-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--captain) / 0); }
+  50%       { box-shadow: 0 0 22px 6px hsl(var(--captain) / 0.3); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Utility classes ──────────────────────────────────────── */
 .animate-cursor-blink   { animation: cursor-blink 1s step-end infinite; }
 .animate-slide-in-up    { animation: slide-in-up 0.35s ease forwards; }
 .animate-slide-in-right { animation: slide-in-right 0.3s ease forwards; }
@@ -223,6 +231,9 @@ h1, h2, h3 {
 .animate-indigo-glow    { animation: indigo-glow 2.5s ease-in-out infinite; }
 .animate-green-glow     { animation: green-glow 2s ease-in-out infinite; }
 .animate-dot-pulse      { animation: dot-pulse 1.5s ease-in-out infinite; }
+.animate-captain-glow   { animation: captain-glow 2.5s ease-in-out infinite; }
+.animate-float-y        { animation: float-y 4s ease-in-out infinite; }
+.animate-spin-slow      { animation: spin-slow 12s linear infinite; }
 
 /* Skeleton loading */
 .skeleton {
@@ -236,7 +247,7 @@ h1, h2, h3 {
   animation: shimmer 1.5s infinite;
 }
 
-/* ─── React Flow overrides ───────────────────────────────────── */
+/* ─── React Flow overrides ─────────────────────────────────── */
 .react-flow__background { background: hsl(var(--background)); }
 .react-flow__edge-path  { stroke-width: 2; }
 .react-flow__controls   {
@@ -259,8 +270,38 @@ h1, h2, h3 {
   border-radius: var(--radius);
 }
 
-/* ─── Dot-grid graph background ─────────────────────────────── */
+/* ─── Dot-grid graph background ────────────────────────────── */
 .dot-grid-bg {
   background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/* ─── Landing page hero grid ───────────────────────────────── */
+.hero-grid {
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ─── Glass panel ──────────────────────────────────────────── */
+.glass {
+  background: hsl(var(--card) / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border));
+}
+
+/* ─── Captain badge ────────────────────────────────────────── */
+.captain-badge {
+  background: hsl(var(--captain) / 0.12);
+  border: 1px solid hsl(var(--captain) / 0.35);
+  color: hsl(var(--captain));
+}
+
+/* ─── Member badge ─────────────────────────────────────────── */
+.member-badge {
+  background: hsl(var(--member) / 0.12);
+  border: 1px solid hsl(var(--member) / 0.35);
+  color: hsl(var(--member));
 }
