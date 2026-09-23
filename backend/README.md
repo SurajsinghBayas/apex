@@ -11,8 +11,11 @@ Multi-agent AI harness. A **Legend** (orchestrator) decomposes a user request in
 ### 1. Install dependencies
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 ```
+
+> **Note**: `--legacy-peer-deps` is required to bypass the optional peer dependency constraint between `better-call` and `zod`.
+
 
 ### 2. Configure environment
 

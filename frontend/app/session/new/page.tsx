@@ -27,23 +27,55 @@ const AUTO_SEAT_POOL: AgentTemplate[] = [
 ];
 
 /* ─── Step indicator ──────────────────────────────────── */
-function StepDots({ current, total }: { current: number; total: number }) {
+const STEP_LABELS = ['Describe task', 'Add agents', 'Launch'];
+
+function StepDots({ current }: { current: number; total: number }) {
   return (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 36 }}>
-      {Array.from({ length: total }).map((_, i) => (
-        <div
-          key={i}
-          style={{
-            width:        i <= current ? 24 : 8,
-            height:       8,
-            borderRadius: '100px',
-            background:   i <= current
-              ? 'hsl(var(--primary))'
-              : 'hsl(var(--border-strong))',
-            transition:   'all 0.3s ease',
-          }}
-        />
-      ))}
+    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', marginBottom: 40, width: '100%', maxWidth: 460, margin: '0 auto 40px' }}>
+      {STEP_LABELS.map((label, i) => {
+        const isActive = i === current;
+        const isDone = i < current;
+        return (
+          <div key={i} style={{ display: 'flex', alignItems: 'center', flex: i < STEP_LABELS.length - 1 ? 1 : 'none' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div
+                style={{
+                  width:        14,
+                  height:       14,
+                  borderRadius: '50%',
+                  background:   isActive || isDone ? 'hsl(var(--primary))' : 'transparent',
+                  border:       `2px solid ${isActive || isDone ? 'hsl(var(--primary))' : 'hsl(var(--border-strong))'}`,
+                  boxShadow:    isActive ? '0 0 12px hsl(var(--primary) / 0.5)' : 'none',
+                  transition:   'all 0.25s ease',
+                }}
+              />
+              <span
+                style={{
+                  fontSize:    10,
+                  fontFamily:  'var(--font-mono)',
+                  color:       isActive ? 'hsl(var(--primary))' : isDone ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+                  fontWeight:  isActive ? 600 : 400,
+                  whiteSpace:  'nowrap',
+                }}
+              >
+                {label}
+              </span>
+            </div>
+
+            {i < STEP_LABELS.length - 1 && (
+              <div
+                style={{
+                  flex:         1,
+                  height:       1,
+                  background:   i < current ? 'hsl(var(--primary))' : 'hsl(var(--border-strong))',
+                  margin:       '0 8px 22px',
+                  transition:   'background 0.3s ease',
+                }}
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -56,6 +88,7 @@ function Step1({
   setTask: (v: string) => void;
   onNext: () => void;
 }) {
+  const maxChars = 2000;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'center' }}>
       <div style={{ textAlign: 'center' }}>
@@ -76,31 +109,49 @@ function Step1({
         </p>
       </div>
 
-      <textarea
-        id="new-session-task-input"
-        value={task}
-        onChange={(e) => setTask((e.target as HTMLTextAreaElement).value)}
-        placeholder="e.g. Research the latest trends in AI coding tools and write a summary blog post…"
-        rows={6}
-        style={{
-          width:        '100%',
-          maxWidth:     520,
-          background:   'hsl(var(--surface))',
-          border:       `1px solid ${task.trim().length >= 10 ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--border))'}`,
-          borderRadius: '12px',
-          padding:      '16px 18px',
-          color:        'hsl(var(--foreground))',
-          fontSize:     14,
-          lineHeight:   1.7,
-          resize:       'none',
-          outline:      'none',
-          fontFamily:   'var(--font-sans)',
-          transition:   'border-color 0.15s',
-        }}
-      />
+      {/* Textarea with container for character counter */}
+      <div style={{ position: 'relative', width: '100%', maxWidth: 540 }}>
+        <textarea
+          id="new-session-task-input"
+          value={task}
+          maxLength={maxChars}
+          onChange={(e) => setTask((e.target as HTMLTextAreaElement).value)}
+          placeholder="e.g. Research the latest trends in AI coding tools and write a summary blog post…"
+          rows={6}
+          style={{
+            width:        '100%',
+            minHeight:    160,
+            background:   'hsl(var(--surface))',
+            border:       `1px solid ${task.trim().length >= 10 ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))'}`,
+            borderRadius: '12px',
+            padding:      '16px 18px 32px',
+            color:        'hsl(var(--foreground))',
+            fontSize:     14,
+            lineHeight:   1.7,
+            resize:       'none',
+            outline:      'none',
+            fontFamily:   'var(--font-sans)',
+            transition:   'border-color 0.15s, box-shadow 0.15s',
+            boxShadow:    task.trim().length >= 10 ? '0 0 16px hsl(var(--primary) / 0.15)' : 'none',
+          }}
+        />
+        <div
+          style={{
+            position:    'absolute',
+            bottom:      12,
+            right:       16,
+            fontSize:    10.5,
+            fontFamily:  'var(--font-mono)',
+            color:       'hsl(var(--muted-foreground))',
+            pointerEvents: 'none',
+          }}
+        >
+          {task.length} / {maxChars}
+        </div>
+      </div>
 
       {/* Example prompts */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 520 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 540 }}>
         {[
           'Write a market analysis for electric vehicles',
           'Review this codebase for security issues',
@@ -110,20 +161,30 @@ function Step1({
             key={p}
             onClick={() => setTask(p)}
             style={{
-              background:   'hsl(var(--raised))',
-              border:       '1px solid hsl(var(--border))',
-              borderRadius: '100px',
-              padding:      '4px 12px',
-              fontSize:     11,
-              color:        'hsl(var(--muted-foreground))',
+              background:   'hsl(var(--surface))',
+              border:       '1px solid hsl(var(--border-strong))',
+              borderRadius: '8px',
+              padding:      '6px 14px',
+              fontSize:     12,
+              color:        'hsl(var(--foreground))',
               cursor:       'pointer',
-              transition:   'all 0.15s',
+              transition:   'all 0.15s ease',
               fontFamily:   'var(--font-sans)',
             }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--foreground))'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'hsl(var(--primary) / 0.3)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--muted-foreground))'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'hsl(var(--border))'; }}
+            onMouseEnter={(e) => {
+              const el = e.currentTarget as HTMLButtonElement;
+              el.style.color = 'hsl(var(--primary))';
+              el.style.borderColor = 'hsl(var(--primary))';
+              el.style.background = 'hsl(var(--raised))';
+            }}
+            onMouseLeave={(e) => {
+              const el = e.currentTarget as HTMLButtonElement;
+              el.style.color = 'hsl(var(--foreground))';
+              el.style.borderColor = 'hsl(var(--border-strong))';
+              el.style.background = 'hsl(var(--surface))';
+            }}
           >
-            {p.length > 40 ? p.slice(0, 40) + '…' : p}
+            {p}
           </button>
         ))}
       </div>
@@ -133,19 +194,20 @@ function Step1({
         onClick={onNext}
         disabled={task.trim().length < 10}
         style={{
-          display:      'flex',
-          alignItems:   'center',
-          gap:          6,
-          padding:      '12px 28px',
-          background:   task.trim().length >= 10 ? 'hsl(var(--primary))' : 'hsl(var(--raised))',
-          border:       'none',
-          borderRadius: '10px',
-          color:        task.trim().length >= 10 ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-          fontWeight:   700,
-          fontSize:     14,
-          cursor:       task.trim().length >= 10 ? 'pointer' : 'not-allowed',
-          opacity:      task.trim().length >= 10 ? 1 : 0.5,
-          transition:   'all 0.15s',
+          display:        'flex',
+          alignItems:     'center',
+          gap:            6,
+          padding:        '10px 24px',
+          background:     task.trim().length >= 10 ? 'hsl(var(--primary))' : 'hsl(var(--raised))',
+          border:         'none',
+          borderRadius:   '6px',
+          color:          task.trim().length >= 10 ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+          fontWeight:     600,
+          fontSize:       14,
+          cursor:         task.trim().length >= 10 ? 'pointer' : 'not-allowed',
+          opacity:        task.trim().length >= 10 ? 1 : 0.5,
+          transition:     'all 0.15s',
+          boxShadow:      task.trim().length >= 10 ? '0 2px 14px hsl(var(--primary) / 0.35)' : 'none',
         }}
       >
         Preview class <ChevronRight size={16} />

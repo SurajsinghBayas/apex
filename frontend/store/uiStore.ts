@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
+export type Theme       = 'dark' | 'light';
 export type ViewMode    = 'cards' | 'graph';
 export type ModalType   = 'add-anchor' | 'edit-anchor' | 'confirm-delete' | 'anchor-detail' | null;
 
@@ -12,14 +13,17 @@ export interface Notification {
 }
 
 interface UiState {
-  sidebarOpen:   boolean;
-  viewMode:      ViewMode;
-  activeModal:   ModalType;
+  theme:           Theme;
+  sidebarOpen:     boolean;
+  viewMode:        ViewMode;
+  activeModal:     ModalType;
   editingAnchorId: string | null;
-  notifications: Notification[];
+  notifications:   Notification[];
 }
 
 interface UiActions {
+  setTheme:           (theme: Theme) => void;
+  toggleTheme:        () => void;
   toggleSidebar:      () => void;
   setSidebarOpen:     (open: boolean) => void;
   setViewMode:        (mode: ViewMode) => void;
@@ -30,15 +34,43 @@ interface UiActions {
   clearNotifications: () => void;
 }
 
+function applyThemeToDom(theme: Theme) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (theme === 'light') {
+    root.classList.remove('dark');
+    root.classList.add('light');
+    root.setAttribute('data-theme', 'light');
+    try { localStorage.setItem('apex-theme', 'light'); } catch {}
+  } else {
+    root.classList.remove('light');
+    root.classList.add('dark');
+    root.setAttribute('data-theme', 'dark');
+    try { localStorage.setItem('apex-theme', 'dark'); } catch {}
+  }
+}
+
 export const useUiStore = create<UiState & UiActions>()(
   devtools(
     persist(
       (set) => ({
+        theme:           'dark',
         sidebarOpen:     true,
         viewMode:        'cards',
         activeModal:     null,
         editingAnchorId: null,
         notifications:   [],
+
+        setTheme: (theme) => {
+          applyThemeToDom(theme);
+          set({ theme });
+        },
+        toggleTheme: () =>
+          set((s) => {
+            const nextTheme: Theme = s.theme === 'dark' ? 'light' : 'dark';
+            applyThemeToDom(nextTheme);
+            return { theme: nextTheme };
+          }),
 
         toggleSidebar:  () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
         setSidebarOpen: (open) => set({ sidebarOpen: open }),
@@ -66,8 +98,12 @@ export const useUiStore = create<UiState & UiActions>()(
       }),
       {
         name:       'apex-ui',
-        // Only persist viewMode — modals and notifications reset on page load (Issue #15 §3.5)
-        partialize: (s) => ({ viewMode: s.viewMode }),
+        partialize: (s) => ({ viewMode: s.viewMode, theme: s.theme }),
+        onRehydrateStorage: () => (state) => {
+          if (state?.theme) {
+            applyThemeToDom(state.theme);
+          }
+        },
       }
     ),
     { name: 'uiStore' }

@@ -132,8 +132,9 @@ export default function SettingsPage() {
                   color: provider.color,
                   flexShrink: 0,
                 }}
-              >
-                {provider.name.slice(0, 2).toUpperCase()}
+              />
+              <div style={{ width: 100, fontWeight: 600, fontSize: 13, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
+                {provider.name}
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'hsl(var(--foreground))', marginBottom: 6 }}>
@@ -159,7 +160,7 @@ export default function SettingsPage() {
               <a
                 href={provider.docs}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noreferrer"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -167,7 +168,7 @@ export default function SettingsPage() {
                   fontSize: 11,
                   color: 'hsl(var(--muted-foreground))',
                   textDecoration: 'none',
-                  flexShrink: 0,
+                  whiteSpace:     'nowrap',
                 }}
               >
                 Docs <ExternalLink size={11} />

@@ -5,7 +5,7 @@ import { AgentStatusSidebar } from '@/components/session/AgentStatusSidebar';
 import { AnchorGrid          } from '@/components/session/AnchorGrid';
 import { SessionGraph       } from '@/components/session/SessionGraph';
 import { LiveOutputStream   } from '@/components/session/LiveOutputStream';
-import { BottomStatusBar    } from '@/components/session/BottomStatusBar';
+// BottomStatusBar is now rendered globally via AppShell > GlobalStatusBar
 import { LegendPanel        } from '@/components/session/LegendPanel';
 import { LegendPlanPanel    } from '@/components/session/LegendPlanPanel';
 import { MergedOutputPanel  } from '@/components/session/MergedOutputPanel';

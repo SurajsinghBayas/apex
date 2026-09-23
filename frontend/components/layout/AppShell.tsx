@@ -1,5 +1,6 @@
-import { Sidebar } from '@/components/layout/Sidebar';
-import { Topbar  } from '@/components/layout/Topbar';
+import { Sidebar        } from '@/components/layout/Sidebar';
+import { Topbar         } from '@/components/layout/Topbar';
+import { GlobalStatusBar } from '@/components/session/GlobalStatusBar';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -33,6 +34,8 @@ export function AppShell({ children, fillHeight = false }: AppShellProps) {
           {children}
         </main>
       </div>
+      {/* Global bottom status bar — visible on ALL pages */}
+      <GlobalStatusBar />
     </div>
   );
 }

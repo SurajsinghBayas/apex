@@ -91,23 +91,25 @@ const MOCK_ENTRIES: AuditEntry[] = [
 ];
 
 /* ─── Action badge ───────────────────────────────────── */
-const ACTION_COLORS: Record<string, { bg: string; fg: string }> = {
-  'session.start':       { bg: 'hsl(var(--indigo) / 0.12)',      fg: 'hsl(var(--indigo))' },
-  'session.merged':      { bg: 'hsl(var(--status-done) / 0.12)', fg: 'hsl(var(--status-done))' },
-  'anchor.task_assigned':{ bg: 'hsl(var(--primary) / 0.12)',     fg: 'hsl(var(--primary))' },
-  'anchor.done':         { bg: 'hsl(var(--status-done) / 0.12)', fg: 'hsl(var(--status-done))' },
-  'anchor.error':        { bg: 'hsl(var(--red) / 0.12)',         fg: 'hsl(var(--red))' },
-  'user.context_inject': { bg: 'hsl(var(--amber) / 0.12)',       fg: 'hsl(var(--amber))' },
+const ACTION_COLORS: Record<string, { bg: string; border: string; fg: string }> = {
+  'session.start':        { bg: 'hsl(var(--indigo) / 0.12)',  border: '1px solid hsl(var(--indigo) / 0.3)',  fg: 'hsl(var(--indigo))' },
+  'session.merged':       { bg: 'hsl(var(--green) / 0.12)',   border: '1px solid hsl(var(--green) / 0.3)',   fg: 'hsl(var(--green))' },
+  'anchor.task_assigned': { bg: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', fg: 'hsl(var(--primary))' },
+  'anchor.done':          { bg: 'hsl(var(--green) / 0.12)',   border: '1px solid hsl(var(--green) / 0.3)',   fg: 'hsl(var(--green))' },
+  'anchor.error':         { bg: 'hsl(var(--red) / 0.12)',     border: '1px solid hsl(var(--red) / 0.3)',     fg: 'hsl(var(--red))' },
+  'user.context_inject':  { bg: 'hsl(var(--amber) / 0.12)',   border: '1px solid hsl(var(--amber) / 0.3)',   fg: 'hsl(var(--amber))' },
 };
 
 function ActionBadge({ action }: { action: string }) {
-  const c = ACTION_COLORS[action] ?? { bg: 'hsl(var(--raised))', fg: 'hsl(var(--muted-foreground))' };
+  const c = ACTION_COLORS[action] ?? { bg: 'hsl(var(--raised))', border: '1px solid hsl(var(--border))', fg: 'hsl(var(--muted-foreground))' };
   return (
     <span
       style={{
+        display:      'inline-block',
         padding:      '2px 8px',
         borderRadius: '4px',
         background:   c.bg,
+        border:       c.border,
         color:        c.fg,
         fontSize:     10,
         fontWeight:   700,
@@ -131,18 +133,19 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
   return (
     <>
       <div
+        title="Click to expand payload"
         style={{
-          display:      'grid',
+          display:             'grid',
           gridTemplateColumns: '160px 110px 1fr 100px 140px 24px',
-          gap:          0,
-          padding:      '11px 16px',
-          alignItems:   'center',
-          cursor:       'pointer',
-          transition:   'background 0.1s',
-          borderBottom: '1px solid hsl(var(--border-subtle))',
+          gap:                 0,
+          padding:             '11px 16px',
+          alignItems:          'center',
+          cursor:              'pointer',
+          transition:          'background 0.15s ease',
+          borderBottom:        '1px solid hsl(var(--border-subtle))',
         }}
         onClick={() => setExpanded((v) => !v)}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'hsl(var(--raised))'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'hsl(var(--hover))'; }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
       >
         {/* Timestamp */}
@@ -150,8 +153,8 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
           {dateStr} <span style={{ opacity: 0.7 }}>{timeStr}</span>
         </span>
 
-        {/* Session ID */}
-        <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'hsl(var(--indigo))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {/* Session ID — JetBrains Mono, teal */}
+        <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'hsl(var(--teal))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {entry.sessionId}
         </span>
 
@@ -169,8 +172,17 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
         </span>
 
         {/* Expand */}
-        <span style={{ color: 'hsl(var(--muted-foreground))', display: 'flex', justifyContent: 'flex-end' }}>
-          {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+        <span
+          title="Click to expand payload"
+          style={{
+            color:          expanded ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+            display:        'flex',
+            justifyContent: 'flex-end',
+            alignItems:     'center',
+            transition:     'color 0.15s',
+          }}
+        >
+          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </span>
       </div>
 

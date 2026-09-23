@@ -9,8 +9,8 @@ import { getToken, getUser, clearSession, type ApexUser } from '@/lib/auth';
 function ApexMark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Apex">
-      <path d="M12 3L22 19H2L12 3Z" fill="none" stroke="hsl(38,92%,50%)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M7.5 14H16.5" stroke="hsl(38,92%,50%)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M12 3L22 19H2L12 3Z" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M7.5 14H16.5" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

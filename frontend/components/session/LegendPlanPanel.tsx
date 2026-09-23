@@ -91,15 +91,15 @@ export function LegendPlanPanel() {
                     alignItems:   'flex-start',
                     gap:          8,
                     background:   t.type === 'warning'
-                      ? 'hsl(38 92% 50% / 0.06)'
+                      ? 'hsl(var(--warning) / 0.1)'
                       : 'hsl(var(--raised))',
-                    border:       `1px solid ${t.type === 'warning' ? 'hsl(38 92% 50% / 0.25)' : 'hsl(var(--border-subtle))'}`,
+                    border:       `1px solid ${t.type === 'warning' ? 'hsl(var(--warning) / 0.3)' : 'hsl(var(--border-subtle))'}`,
                     borderRadius: '8px',
                     padding:      '8px 10px',
                   }}
                 >
                   {t.type === 'warning'
-                    ? <AlertTriangle size={12} color="hsl(38,92%,55%)" style={{ flexShrink: 0, marginTop: 1 }} />
+                    ? <AlertTriangle size={12} color="hsl(var(--warning))" style={{ flexShrink: 0, marginTop: 1 }} />
                     : <Lightbulb     size={12} color="hsl(var(--muted-foreground))" style={{ flexShrink: 0, marginTop: 1 }} />
                   }
                   <span style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>

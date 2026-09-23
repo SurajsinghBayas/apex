@@ -12,7 +12,8 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { useUiStore } from '@/store/uiStore';
+import { useUiStore     } from '@/store/uiStore';
+import { useSessionStore } from '@/store/sessionStore';
 
 const NAV_ITEMS = [
   { href: '/dashboard',         icon: LayoutGrid, label: 'Homeroom'      },
@@ -35,6 +36,15 @@ export function Sidebar() {
   const pathname      = usePathname();
   const sidebarOpen   = useUiStore((s) => s.sidebarOpen);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const sessionStatus = useSessionStore((s) => s.status);
+  const totalTokens   = useSessionStore((s) => s.totalTokens  ?? 0);
+  const totalCostUsd  = useSessionStore((s) => s.totalCostUsd ?? 0);
+
+  const isRunning = ['running', 'planning', 'merging'].includes(sessionStatus);
+
+  // Budget bar: cap at $0.50
+  const budget     = 0.50;
+  const usedPct    = Math.min((totalCostUsd / budget) * 100, 100);
 
   return (
     <aside
@@ -162,10 +172,78 @@ export function Sidebar() {
             >
               <Icon size={15} style={{ flexShrink: 0 }} />
               {sidebarOpen && label}
+
+              {/* Running status dot — only shown when session is active */}
+              {isRunning && sidebarOpen && active && (
+                <span
+                  className="animate-pulse"
+                  style={{
+                    marginLeft:   'auto',
+                    width:        7,
+                    height:       7,
+                    borderRadius: '50%',
+                    background:   'hsl(var(--green))',
+                    color:        'hsl(var(--green))',
+                    flexShrink:   0,
+                  }}
+                />
+              )}
             </Link>
           );
         })}
       </nav>
+
+      {/* Token budget */}
+      {sidebarOpen && (
+        <div
+          style={{
+            padding:       '10px 14px',
+            borderTop:     '1px solid hsl(var(--border))',
+          }}
+        >
+          <div
+            style={{
+              fontSize:      9,
+              fontFamily:    'var(--font-mono)',
+              color:         'hsl(var(--muted-foreground))',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              marginBottom:  6,
+            }}
+          >
+            token budget
+          </div>
+          {/* Progress bar */}
+          <div
+            style={{
+              height:       3,
+              background:   'hsl(var(--border))',
+              borderRadius: 2,
+              overflow:     'hidden',
+              marginBottom: 5,
+            }}
+          >
+            <div
+              style={{
+                height:     '100%',
+                width:      `${usedPct}%`,
+                background: 'linear-gradient(90deg, hsl(var(--indigo)), hsl(var(--teal)))',
+                borderRadius: 2,
+                transition: 'width 0.4s ease',
+              }}
+            />
+          </div>
+          <div
+            style={{
+              fontSize:   9,
+              fontFamily: 'var(--font-mono)',
+              color:      'hsl(var(--muted-foreground))',
+            }}
+          >
+            ${totalCostUsd.toFixed(2)} / ${budget.toFixed(2)}
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <div

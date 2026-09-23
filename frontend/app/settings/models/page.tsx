@@ -32,9 +32,44 @@ function StatusBadge({ status }: { status: ModelConfigEntry['status'] }) {
   const color = status === 'ok' ? 'hsl(var(--status-done))' : status === 'error' ? 'hsl(var(--red))' : 'hsl(var(--muted-foreground))';
   const Icon = status === 'ok' ? Wifi : status === 'error' ? WifiOff : Wifi;
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color, fontSize: 11, fontFamily: 'var(--font-mono)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color, fontSize: 11, fontFamily: 'var(--font-mono)' }}>
       <Icon size={11} />
-      {status === 'ok' ? 'reachable' : status === 'error' ? 'unreachable' : 'not checked'}
+      <span>{status === 'ok' ? 'reachable' : status === 'error' ? 'unreachable' : 'not checked'}</span>
+      {status === 'unknown' && onPing && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onPing();
+          }}
+          title="Ping this model"
+          style={{
+            background:   'transparent',
+            border:       '1px solid hsl(var(--border))',
+            borderRadius: '50%',
+            width:        18,
+            height:       18,
+            display:      'inline-flex',
+            alignItems:   'center',
+            justifyContent: 'center',
+            cursor:       'pointer',
+            color:        'hsl(var(--muted-foreground))',
+            padding:      0,
+            transition:   'all 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            const el = e.currentTarget;
+            el.style.color = 'hsl(var(--foreground))';
+            el.style.borderColor = 'hsl(var(--border-strong))';
+          }}
+          onMouseLeave={(e) => {
+            const el = e.currentTarget;
+            el.style.color = 'hsl(var(--muted-foreground))';
+            el.style.borderColor = 'hsl(var(--border))';
+          }}
+        >
+          <RefreshCw size={9} />
+        </button>
+      )}
     </span>
   );
 }
@@ -427,7 +462,7 @@ export default function ModelsPage() {
             <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'hsl(var(--muted-foreground))' }}>
               {cfg.temperature}
             </span>
-            <span><StatusBadge status={cfg.status} /></span>
+            <span><StatusBadge status={cfg.status} onPing={() => pingSingle(cfg.id)} /></span>
             <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
               <button
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'hsl(var(--muted-foreground))', padding: '4px', borderRadius: '4px', display: 'flex' }}

@@ -59,6 +59,37 @@ export function LiveOutputStream() {
         overflow: 'hidden',
       }}
     >
+      {/* Top Header */}
+      <div
+        style={{
+          display:        'flex',
+          alignItems:     'center',
+          justifyContent: 'space-between',
+          padding:        '10px 14px',
+          borderBottom:   '1px solid hsl(var(--border))',
+          background:     'hsl(var(--card))',
+          flexShrink:     0,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <div
+            style={{
+              width:        7,
+              height:       7,
+              borderRadius: '50%',
+              background:   activeAnchor?.status === 'running' ? 'hsl(var(--green))' : 'hsl(var(--indigo))',
+            }}
+            className={activeAnchor?.status === 'running' ? 'animate-pulse' : ''}
+          />
+          <span style={{ fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))' }}>
+            Live Output
+          </span>
+        </div>
+        <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'hsl(var(--muted-foreground))' }}>
+          streaming · {activeAnchor?.name ?? 'idle'}
+        </span>
+      </div>
+
       {/* Anchor tabs */}
       <div
         style={{
@@ -107,7 +138,7 @@ export function LiveOutputStream() {
                   background: dotColor,
                   flexShrink: 0,
                 }}
-                className={anchor.status === 'running' ? 'animate-dot-pulse' : ''}
+                className={anchor.status === 'running' ? 'animate-pulse' : ''}
               />
               {anchor.name}
             </button>
@@ -144,9 +175,17 @@ export function LiveOutputStream() {
                 : 'Waiting for the bell…'
             )}
             {activeAnchor.status === 'running' && (
-              <span className="animate-cursor-blink" style={{ color: 'hsl(var(--foreground))' }}>
-                ▋
-              </span>
+              <span
+                className="animate-blink"
+                style={{
+                  display:        'inline-block',
+                  width:          2,
+                  height:         13,
+                  background:     'hsl(var(--green))',
+                  verticalAlign:  'middle',
+                  marginLeft:     3,
+                }}
+              />
             )}
           </pre>
         ) : (

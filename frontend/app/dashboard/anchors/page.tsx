@@ -102,6 +102,8 @@ export default function AnchorsPage() {
             Seating is automatic: the Teacher enrolls a class the moment one is needed. This roster is only for Pro tinkerers.
           </p>
         </div>
+
+        {/* + Add Anchor — indigo, not purple gradient */}
         <button
           onClick={() => setDrawerOpen(true)}
           style={{
@@ -117,6 +119,8 @@ export default function AnchorsPage() {
             fontSize: 12,
             cursor: 'pointer',
           }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85'; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
         >
           <Plus size={14} /> Enroll Student
         </button>
@@ -134,7 +138,10 @@ export default function AnchorsPage() {
               display: 'flex',
               flexDirection: 'column',
             }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = `${anchor.color}60`; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'hsl(var(--border))'; }}
           >
+            {/* Color top accent */}
             <div style={{ height: 3, background: anchor.color }} />
             <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
@@ -193,6 +200,8 @@ export default function AnchorsPage() {
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--foreground))'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--muted-foreground))'; }}
                 >
                   Edit
                 </button>

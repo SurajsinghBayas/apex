@@ -45,16 +45,16 @@ function statusBorderOpacity(status: string): string {
 /*  LEGEND NODE — indigo border + glow, orchestrator label    */
 /* ─────────────────────────────────────────────────────────── */
 function LegendNode({ data }: NodeProps) {
+  const model = String(data.model ?? 'groq · llama-3.3-70b');
   return (
     <div
-      className="animate-indigo-glow"
       style={{
-        background:   'hsl(var(--card))',
-        border:       '2px solid hsl(var(--indigo))',
+        width:        170,
+        background:   'rgba(108, 99, 255, 0.06)',
+        border:       '1px solid hsl(var(--indigo))',
         borderRadius: '12px',
-        padding:      '14px 20px',
-        minWidth:     180,
-        textAlign:    'center',
+        padding:      '12px 14px',
+        boxShadow:    '0 0 20px rgba(108, 99, 255, 0.2)',
         position:     'relative',
       }}
     >
@@ -73,7 +73,6 @@ function LegendNode({ data }: NodeProps) {
         Teacher&apos;s desk
       </div>
 
-      {/* Name */}
       <div
         className="font-hand"
         style={{
@@ -86,19 +85,20 @@ function LegendNode({ data }: NodeProps) {
         {String(data.label ?? 'Teacher')}
       </div>
 
-      {/* Indigo pulsing dot */}
       <div
-        className="animate-dot-pulse"
         style={{
-          position:     'absolute',
-          top:          8,
-          right:        8,
-          width:        7,
-          height:       7,
-          borderRadius: '50%',
-          background:   'hsl(var(--indigo))',
+          display:      'inline-block',
+          background:   'hsl(var(--card))',
+          border:       '1px solid hsl(var(--indigo) / 0.3)',
+          borderRadius: '4px',
+          padding:      '2px 6px',
+          fontSize:     9.5,
+          fontFamily:   'var(--font-mono)',
+          color:        'hsl(var(--indigo))',
         }}
-      />
+      >
+        {model}
+      </div>
 
       <Handle type="source" position={Position.Bottom} style={{ background: 'hsl(var(--indigo))' }} />
     </div>
@@ -122,7 +122,7 @@ function AnchorNode({ data }: NodeProps) {
     if (status === 'done')    return `hsl(var(--status-done) / 0.4)`;
     if (status === 'error')   return `hsl(var(--red) / 0.6)`;
     if (status === 'idle')    return 'hsl(var(--border))';
-    return `hsl(var(--amber) / 0.5)`;   // waiting/queued
+    return `hsl(var(--warning) / 0.5)`;   // waiting/queued
   })();
 
   return (

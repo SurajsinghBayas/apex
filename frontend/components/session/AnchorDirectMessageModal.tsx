@@ -344,7 +344,7 @@ export function AnchorDirectMessageModal() {
 
               {/* Context patch */}
               <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(38,92%,60%)', display: 'block', marginBottom: 6 }}>
+                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--warning))', display: 'block', marginBottom: 6 }}>
                   CONTEXT TO INJECT (APPENDED TO SYSTEM PROMPT)
                 </label>
                 <textarea
@@ -355,7 +355,7 @@ export function AnchorDirectMessageModal() {
                   style={{
                     width:        '100%',
                     background:   'hsl(var(--background))',
-                    border:       `1.5px solid ${contextPatch ? 'hsl(38,92%,55% / 0.6)' : 'hsl(var(--border))'}`,
+                    border:       `1.5px solid ${contextPatch ? 'hsl(var(--warning) / 0.6)' : 'hsl(var(--border))'}`,
                     borderRadius: '10px',
                     padding:      '12px',
                     color:        'hsl(var(--foreground))',
@@ -374,12 +374,12 @@ export function AnchorDirectMessageModal() {
                 disabled={!contextPatch.trim() || sending}
                 style={{
                   background:   contextPatch.trim() && !sending
-                    ? 'linear-gradient(135deg, hsl(38,92%,45%), hsl(38,92%,55%))'
+                    ? 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-hover)))'
                     : 'hsl(var(--secondary))',
                   border:       'none',
                   borderRadius: '10px',
                   padding:      '12px',
-                  color:        contextPatch.trim() ? 'hsl(20,10%,10%)' : 'hsl(var(--muted-foreground))',
+                  color:        contextPatch.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
                   fontWeight:   700,
                   fontSize:     14,
                   cursor:       (!contextPatch.trim() || sending) ? 'not-allowed' : 'pointer',

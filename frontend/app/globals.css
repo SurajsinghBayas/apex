@@ -244,6 +244,7 @@ h1, h2, h3 {
 
 /* ─── Utility classes ──────────────────────────────────────── */
 .animate-cursor-blink   { animation: cursor-blink 1s step-end infinite; }
+.animate-blink          { animation: blink 0.8s step-end infinite; }
 .animate-slide-in-up    { animation: slide-in-up 0.35s ease forwards; }
 .animate-slide-in-right { animation: slide-in-right 0.3s ease forwards; }
 .animate-fade-in        { animation: fade-in 0.3s ease forwards; }
