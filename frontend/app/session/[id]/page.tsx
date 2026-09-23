@@ -328,7 +328,6 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
         </div>
       </div>
 
-      <BottomStatusBar />
       <AnchorDirectMessageModal />
     </div>
   );

@@ -37,7 +37,6 @@ export function Sidebar() {
   const sidebarOpen   = useUiStore((s) => s.sidebarOpen);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const sessionStatus = useSessionStore((s) => s.status);
-  const totalTokens   = useSessionStore((s) => s.totalTokens  ?? 0);
   const totalCostUsd  = useSessionStore((s) => s.totalCostUsd ?? 0);
 
   const isRunning = ['running', 'planning', 'merging'].includes(sessionStatus);

@@ -2,7 +2,6 @@
 
 import { useAnchorStore  } from '@/store/anchorStore';
 import { useSessionStore } from '@/store/sessionStore';
-import { usePathname     } from 'next/navigation';
 
 /**
  * Global bottom status bar — shown on ALL pages.
@@ -10,7 +9,6 @@ import { usePathname     } from 'next/navigation';
  * On other pages: shows static "session: none" fallback.
  */
 export function GlobalStatusBar() {
-  const pathname      = usePathname();
   const anchorMap     = useAnchorStore((s) => s.anchors);
   const sessionId     = useSessionStore((s) => s.sessionId);
   const totalTokens   = useSessionStore((s) => s.totalTokens  ?? 0);
@@ -20,15 +18,12 @@ export function GlobalStatusBar() {
 
   const anchors = Object.values(anchorMap);
   const running = anchors.filter((a) => a.status === 'running').length;
-  const waiting = anchors.filter((a) => a.status === 'pending').length;
+  const waiting = anchors.filter((a) => a.status === 'idle').length;
   const done    = anchors.filter((a) => a.status === 'done').length;
   const failed  = anchors.filter((a) => a.status === 'error').length;
 
-  const isSessionPage = pathname?.startsWith('/session/') && !pathname?.startsWith('/session/new');
   const isActiveSession = sessionId && status !== 'idle';
 
-  // Don't double-render on the session/[id] page which has its own BottomStatusBar
-  // instead keep one global bar everywhere
   const segments: string[] = isActiveSession
     ? [
         `anchors: ${running} running · ${waiting} waiting · ${done} done${failed > 0 ? ` · ${failed} failed` : ''}`,

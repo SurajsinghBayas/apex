@@ -47,6 +47,7 @@ declare module 'lucide-react' {
   export const PlayCircle: LucideIcon;
   export const Plus: LucideIcon;
   export const PlusCircle: LucideIcon;
+  export const RefreshCw: LucideIcon;
   export const ScrollText: LucideIcon;
   export const Send: LucideIcon;
   export const Settings: LucideIcon;

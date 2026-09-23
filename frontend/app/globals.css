@@ -82,6 +82,11 @@
 
   /* Star gold */
   --star:                42 100% 45%;
+
+  /* Bottom status bar — pencil-line strip on paper */
+  --statusbar-bg:        43 40% 89%;
+  --statusbar-border:    36 22% 75%;
+  --statusbar-text:      28 12% 42%;
 }
 
 @theme inline {

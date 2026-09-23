@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2, Edit2, Eye, EyeOff, Wifi, WifiOff } from 'lucide-react';
+import { Plus, Trash2, Edit2, Eye, EyeOff, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import { PROVIDERS, PROVIDER_IDS, providerMeta, type ProviderId } from '@/lib/providers';
 import { useModelConfigs, type ModelConfigEntry } from '@/hooks/useModelConfigs';
 import { useUserMode } from '@/hooks/useUserMode';
@@ -28,7 +28,7 @@ function ProviderBadge({ provider }: { provider: ProviderId }) {
   );
 }
 
-function StatusBadge({ status }: { status: ModelConfigEntry['status'] }) {
+function StatusBadge({ status, onPing }: { status: ModelConfigEntry['status']; onPing?: () => void }) {
   const color = status === 'ok' ? 'hsl(var(--status-done))' : status === 'error' ? 'hsl(var(--red))' : 'hsl(var(--muted-foreground))';
   const Icon = status === 'ok' ? Wifi : status === 'error' ? WifiOff : Wifi;
   return (
@@ -333,9 +333,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 /* ─── Page ────────────────────────────────────────────── */
 export default function ModelsPage() {
-  const { configs, addConfig, deleteConfig } = useModelConfigs();
+  const { configs, addConfig, deleteConfig, setConfigs } = useModelConfigs();
   const { isSimple } = useUserMode();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  function pingSingle(id: string) {
+    setConfigs((prev) => prev.map((c) => (c.id === id ? { ...c, status: 'ok' as const } : c)));
+  }
 
   return (
     <div style={{ padding: '28px 24px', maxWidth: 980 }}>

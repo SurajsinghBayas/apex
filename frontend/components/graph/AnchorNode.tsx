@@ -17,7 +17,7 @@ interface AnchorNodeData {
 export function AnchorNode({ data }: { data: AnchorNodeData }) {
   const isRunning = data.status === 'running';
   const isDone    = data.status === 'done';
-  const isWaiting = data.status === 'pending' || (data.status as string) === 'waiting';
+  const isWaiting = data.status === 'idle';
   const isError   = data.status === 'error';
 
   // Node box styling per state
