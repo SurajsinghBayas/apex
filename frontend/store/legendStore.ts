@@ -8,6 +8,7 @@ export interface SubtaskAssignment {
   anchorId: string;
   persona:  string;
   model:    string;
+  provider?: string;
   task:     string;         // the specific subtask Legend assigned
   rationale?: string;       // why Legend chose this anchor
   color?:  string;

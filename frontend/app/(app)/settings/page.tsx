@@ -34,7 +34,7 @@ export default function SettingsPage() {
       >
         <Crown size={14} color="hsl(var(--captain))" style={{ flexShrink: 0 }} />
         <span>
-          <strong style={{ color: 'hsl(var(--foreground))' }}>Legend</strong> routes work to anchors using these model configs.
+          <strong style={{ color: 'hsl(var(--foreground))' }}>Legend</strong> seats students using these model configs.
         </span>
       </div>
 

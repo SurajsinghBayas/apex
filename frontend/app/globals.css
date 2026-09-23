@@ -1,77 +1,87 @@
 @import "tailwindcss";
 
-/* ─── Apex Design System — Team Captain revamp ─────────────────
-   Warm dark command-center. Amber = Legend (captain).
-   Teal = anchors (team members). Indigo = orchestration layer.
-──────────────────────────────────────────────────────────────── */
+/* ─── Apex Paper Co. — Classroom theme ─────────────────────
+   Paper cream background, ink text, red-pen primary.
+   Amber = Teacher's gold star. Teal = students.
+   Chalkboard green reserved for the Teacher's board.
+──────────────────────────────────────────────────────────── */
 :root {
-  /* Backgrounds */
-  --background:         240 5% 4%;
-  --surface:            240 5% 6%;
-  --raised:             240 5% 10%;
-  --hover:              240 5% 13%;
+  /* Backgrounds — paper */
+  --background:         42 45% 93%;
+  --surface:            44 55% 96%;
+  --raised:             43 40% 89%;
+  --hover:              42 38% 86%;
 
   /* shadcn-compat */
-  --card:               240 5% 6%;
-  --card-foreground:    240 5% 95%;
-  --popover:            240 5% 10%;
-  --popover-foreground: 240 5% 95%;
+  --card:               48 100% 99%;
+  --card-foreground:    24 35% 16%;
+  --popover:            48 100% 99%;
+  --popover-foreground: 24 35% 16%;
 
-  /* Borders */
-  --border-subtle:      240 6% 12%;
-  --border:             240 6% 18%;
-  --border-strong:      240 6% 24%;
-  --input:              240 6% 18%;
+  /* Borders — pencil lines */
+  --border-subtle:      38 25% 86%;
+  --border:             36 22% 75%;
+  --border-strong:      34 20% 60%;
+  --input:              36 22% 75%;
 
-  /* Text */
-  --foreground:         240 5% 95%;
-  --muted-foreground:   240 4% 54%;
-  --muted:              240 5% 10%;
+  /* Text — ink */
+  --foreground:         24 35% 16%;
+  --muted-foreground:   28 12% 42%;
+  --muted:              43 35% 90%;
 
-  /* Primary — amber = Legend / captain */
-  --primary:            38 92% 50%;
-  --primary-hover:      32 95% 44%;
-  --primary-foreground: 240 5% 4%;
+  /* Primary — teacher's red pen */
+  --primary:            4 68% 50%;
+  --primary-hover:      4 72% 43%;
+  --primary-foreground: 45 100% 98%;
 
-  --secondary:          240 5% 10%;
-  --secondary-foreground: 240 5% 70%;
-  --accent:             240 5% 14%;
-  --accent-foreground:  240 5% 95%;
+  --secondary:          43 40% 89%;
+  --secondary-foreground: 24 35% 25%;
+  --accent:             43 45% 86%;
+  --accent-foreground:  24 35% 16%;
 
   /* Status */
-  --status-idle:        220 14% 45%;
-  --status-running:     217 91% 60%;
-  --status-done:        142 70% 45%;
-  --status-error:       0   84% 60%;
+  --status-idle:        220 12% 55%;
+  --status-running:     217 80% 45%;
+  --status-done:        142 60% 32%;
+  --status-error:       0 72% 48%;
 
-  --success:            142 70% 45%;
-  --error:              0   84% 60%;
-  --warning:            38  92% 50%;
-  --info:               217 91% 60%;
+  --success:            142 60% 32%;
+  --error:              0 72% 48%;
+  --warning:            32 95% 42%;
+  --info:               217 80% 45%;
 
-  --destructive:        0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive:        0 72% 48%;
+  --destructive-foreground: 45 100% 98%;
 
-  --ring:               38 92% 50%;
+  --ring:               4 68% 50%;
 
   --radius:    0.5rem;
   --radius-xl: 0.75rem;
   --radius-md: 0.375rem;
 
-  /* Control-room / team colors */
-  --indigo:              248 100% 70%;   /* orchestration / Legend node */
-  --indigo-dim:          248  57% 39%;
-  --ice:                 228  67% 95%;
-  --teal:                180 100% 40%;   /* anchors / team members */
-  --green:               160 100% 45%;
-  --amber:               32  100% 64%;
-  --red:                 0   100% 67%;
+  /* Control-room / team colors (deepened for paper) */
+  --indigo:              245 60% 52%;
+  --indigo-dim:          245 45% 40%;
+  --ice:                 228 60% 40%;
+  --teal:                176 75% 30%;
+  --green:               142 60% 32%;
+  --amber:               32 100% 42%;
+  --red:                 0 72% 48%;
 
-  /* Team-captain brand accents */
-  --captain:             38 92% 50%;     /* amber */
-  --captain-glow:        38 92% 50%;
-  --member:              180 100% 40%;   /* teal */
-  --member-glow:         180 100% 40%;
+  /* Teacher (gold star) + students (teal) */
+  --captain:             32 100% 40%;
+  --captain-glow:        32 100% 45%;
+  --member:              176 75% 30%;
+  --member-glow:         176 75% 32%;
+
+  /* Chalkboard — fixed, theme-independent */
+  --chalkboard:          158 28% 20%;
+  --chalkboard-edge:     28 30% 32%;
+  --chalk:               48 50% 95%;
+  --chalk-dim:           48 25% 78%;
+
+  /* Star gold */
+  --star:                42 100% 45%;
 }
 
 @theme inline {
@@ -118,6 +128,7 @@
   --font-sans:    'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+  --font-hand:    'Caveat', 'Segoe Script', cursive;
 }
 
 /* ─── Base ─────────────────────────────────────────────────── */
@@ -147,12 +158,16 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
+.font-hand {
+  font-family: var(--font-hand);
+}
+
 /* ─── Scrollbar ────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track  { background: hsl(var(--muted)); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track  { background: transparent; }
 ::-webkit-scrollbar-thumb  {
-  background: hsl(var(--border));
-  border-radius: 3px;
+  background: hsl(var(--border-strong) / 0.6);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
 
@@ -194,12 +209,12 @@ h1, h2, h3 {
 
 @keyframes indigo-glow {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--indigo) / 0); }
-  50%       { box-shadow: 0 0 18px 5px hsl(var(--indigo) / 0.35); }
+  50%       { box-shadow: 0 0 18px 5px hsl(var(--indigo) / 0.25); }
 }
 
 @keyframes green-glow {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--green) / 0); }
-  50%       { box-shadow: 0 0 14px 4px hsl(var(--green) / 0.3); }
+  50%       { box-shadow: 0 0 14px 4px hsl(var(--green) / 0.22); }
 }
 
 @keyframes dot-pulse {
@@ -209,7 +224,7 @@ h1, h2, h3 {
 
 @keyframes captain-glow {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--captain) / 0); }
-  50%       { box-shadow: 0 0 22px 6px hsl(var(--captain) / 0.3); }
+  50%       { box-shadow: 0 0 22px 6px hsl(var(--captain) / 0.25); }
 }
 
 @keyframes float-y {
@@ -219,6 +234,12 @@ h1, h2, h3 {
 
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
+}
+
+@keyframes star-pop {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+  60%  { transform: scale(1.25) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
 /* ─── Utility classes ──────────────────────────────────────── */
@@ -234,6 +255,7 @@ h1, h2, h3 {
 .animate-captain-glow   { animation: captain-glow 2.5s ease-in-out infinite; }
 .animate-float-y        { animation: float-y 4s ease-in-out infinite; }
 .animate-spin-slow      { animation: spin-slow 12s linear infinite; }
+.animate-star-pop       { animation: star-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
 /* Skeleton loading */
 .skeleton {
@@ -247,8 +269,83 @@ h1, h2, h3 {
   animation: shimmer 1.5s infinite;
 }
 
+/* ─── Classroom surfaces ───────────────────────────────────── */
+/* Ruled notebook paper */
+.ruled-paper {
+  background-color: hsl(var(--card));
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    hsl(var(--border-subtle)) 27px,
+    hsl(var(--border-subtle)) 28px
+  );
+}
+
+/* Chalkboard */
+.chalkboard {
+  background: hsl(var(--chalkboard));
+  background-image:
+    radial-gradient(ellipse at 20% 10%, hsl(0 0% 100% / 0.04), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, hsl(0 0% 0% / 0.12), transparent 50%);
+  border: 6px solid hsl(var(--chalkboard-edge));
+  border-radius: 10px;
+  box-shadow: 0 10px 24px hsl(24 30% 20% / 0.18), inset 0 0 40px hsl(0 0% 0% / 0.15);
+  color: hsl(var(--chalk));
+}
+
+/* Index card */
+.index-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px hsl(24 30% 20% / 0.08), 0 6px 16px hsl(24 30% 20% / 0.08);
+}
+
+/* Tape strip (use on an empty span inside a card) */
+.tape-strip {
+  display: block;
+  width: 84px;
+  height: 22px;
+  background: hsl(42 90% 72% / 0.75);
+  border-left: 1px dashed hsl(24 30% 40% / 0.25);
+  border-right: 1px dashed hsl(24 30% 40% / 0.25);
+  box-shadow: 0 1px 2px hsl(24 30% 20% / 0.12);
+  opacity: 0.9;
+}
+
+/* Corkboard panel */
+.corkboard {
+  background-color: hsl(32 45% 72%);
+  background-image:
+    radial-gradient(circle, hsl(28 35% 55% / 0.5) 1px, transparent 1.5px),
+    radial-gradient(circle, hsl(35 50% 78% / 0.6) 1px, transparent 1.5px);
+  background-size: 14px 14px, 22px 22px;
+  background-position: 0 0, 7px 9px;
+  border: 8px solid hsl(28 32% 38%);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px hsl(24 30% 20% / 0.22), inset 0 0 30px hsl(28 35% 40% / 0.35);
+}
+
+/* ─── Badges ───────────────────────────────────────────────── */
+.captain-badge {
+  background: hsl(var(--captain) / 0.1);
+  border: 1px solid hsl(var(--captain) / 0.4);
+  color: hsl(var(--captain));
+}
+
+.member-badge {
+  background: hsl(var(--member) / 0.1);
+  border: 1px solid hsl(var(--member) / 0.35);
+  color: hsl(var(--member));
+}
+
+.star-badge {
+  background: hsl(var(--star) / 0.14);
+  border: 1px solid hsl(var(--star) / 0.45);
+  color: hsl(32 100% 32%);
+}
+
 /* ─── React Flow overrides ─────────────────────────────────── */
-.react-flow__background { background: hsl(var(--background)); }
+.react-flow__background { background: transparent; }
 .react-flow__edge-path  { stroke-width: 2; }
 .react-flow__controls   {
   background: hsl(var(--card));
@@ -272,36 +369,22 @@ h1, h2, h3 {
 
 /* ─── Dot-grid graph background ────────────────────────────── */
 .dot-grid-bg {
-  background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1px, transparent 1px);
+  background-image: radial-gradient(circle, hsl(var(--border-strong) / 0.55) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 /* ─── Landing page hero grid ───────────────────────────────── */
 .hero-grid {
   background-image:
-    linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
+    linear-gradient(hsl(var(--border) / 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.5) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
 /* ─── Glass panel ──────────────────────────────────────────── */
 .glass {
-  background: hsl(var(--card) / 0.72);
+  background: hsl(var(--card) / 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid hsl(var(--border));
-}
-
-/* ─── Captain badge ────────────────────────────────────────── */
-.captain-badge {
-  background: hsl(var(--captain) / 0.12);
-  border: 1px solid hsl(var(--captain) / 0.35);
-  color: hsl(var(--captain));
-}
-
-/* ─── Member badge ─────────────────────────────────────────── */
-.member-badge {
-  background: hsl(var(--member) / 0.12);
-  border: 1px solid hsl(var(--member) / 0.35);
-  color: hsl(var(--member));
 }

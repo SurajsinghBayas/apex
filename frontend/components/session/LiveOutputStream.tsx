@@ -45,7 +45,7 @@ export function LiveOutputStream() {
         >
           <Crown size={17} />
         </div>
-        <span>Waiting for Legend to assign anchors…</span>
+        <span>Waiting for the Teacher to seat students…</span>
       </div>
     );
   }
@@ -140,8 +140,8 @@ export function LiveOutputStream() {
           >
             {activeAnchor.output || (
               activeAnchor.status === 'running'
-                ? 'Receiving response…'
-                : 'Waiting for task…'
+                ? 'Scribbling away…'
+                : 'Waiting for the bell…'
             )}
             {activeAnchor.status === 'running' && (
               <span className="animate-cursor-blink" style={{ color: 'hsl(var(--foreground))' }}>

@@ -8,6 +8,7 @@ export interface AnchorConfig {
   name:         string;
   persona:      string;
   model:        string;
+  provider?:    string;
   systemPrompt: string;
   color?:       string; // persona color for node/card
 }

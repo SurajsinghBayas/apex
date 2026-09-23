@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Caveat } from 'next/font/google';
 import './globals.css';
+import { Toaster } from '@/components/Toaster';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -20,10 +21,16 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const caveat = Caveat({
+  subsets: ['latin'],
+  variable: '--font-hand',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'Apex — Multi-Agent AI Platform',
+  title: 'Apex Paper Co. — Class is in session',
   description:
-    'Run multiple AI agents in parallel. Apex is a multi-agent orchestration harness where anyone can spin up a fleet of AI agents backed by any model.',
+    'Take attendance, seat your AI students, and let the Teacher run the class. Apex is a playful multi-agent harness where a Legend teaches and Anchors do the homework — in parallel.',
   keywords: ['AI agents', 'multi-agent', 'orchestration', 'LLM', 'parallel AI'],
 };
 
@@ -33,9 +40,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${caveat.variable}`}>
       <body className="antialiased min-h-screen bg-background text-foreground">
         {children}
+        <Toaster />
       </body>
     </html>
   );

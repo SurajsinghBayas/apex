@@ -73,6 +73,7 @@ export const sessions = pgTable('sessions', {
   userId:        uuid('user_id').notNull().references(() => users.id),
   status:        text('status').notNull().default('pending'),
   userInput:     text('user_input').notNull(),
+  clarification: text('clarification'),
   mergeStrategy: text('merge_strategy'),
   mergedOutput:  text('merged_output'),
   totalTokens:   integer('total_tokens').default(0),

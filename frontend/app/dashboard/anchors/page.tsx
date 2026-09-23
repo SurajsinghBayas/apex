@@ -1,72 +1,85 @@
 'use client';
 
 import { useState } from 'react';
-import { Users, Plus, Cpu, MessageSquare, X } from 'lucide-react';
-
-type AnchorKind = 'technical' | 'non-technical';
+import { Users, Plus, MessageSquare, X } from 'lucide-react';
+import { PROVIDERS, PROVIDER_IDS, providerMeta, type ProviderId } from '@/lib/providers';
+import { useModelConfigs } from '@/hooks/useModelConfigs';
+import { useUserMode } from '@/hooks/useUserMode';
 
 interface AnchorDef {
   id: string;
   name: string;
   role: string;
-  kind: AnchorKind;
   desc: string;
+  provider: ProviderId;
   model: string;
+  modelConfigId?: string;
   color: string;
 }
 
 const INITIAL_ANCHORS: AnchorDef[] = [
-  { id: 'a-1', name: 'Researcher', role: 'researcher', kind: 'non-technical', desc: 'Finds and summarizes information from multiple sources.', model: 'gpt-4o', color: 'hsl(var(--teal))' },
-  { id: 'a-2', name: 'Writer',     role: 'writer',     kind: 'non-technical', desc: 'Crafts clear, engaging written content.', model: 'claude-3.5-sonnet', color: 'hsl(var(--teal))' },
-  { id: 'a-3', name: 'Coder',      role: 'coder',      kind: 'technical',     desc: 'Writes, reviews, and debugs code.', model: 'gpt-4o', color: 'hsl(var(--indigo))' },
-  { id: 'a-4', name: 'Reviewer',   role: 'critic',     kind: 'technical',     desc: 'Reviews architecture, security, and code quality.', model: 'claude-3.5-sonnet', color: 'hsl(var(--indigo))' },
+  { id: 'a-1', name: 'Researcher', role: 'researcher', desc: 'Finds and summarizes information from multiple sources.', provider: 'bedrock', model: PROVIDERS.bedrock.defaultModel, color: PROVIDERS.bedrock.color },
+  { id: 'a-2', name: 'Writer', role: 'writer', desc: 'Crafts clear, engaging written content.', provider: 'anthropic', model: PROVIDERS.anthropic.defaultModel, color: PROVIDERS.anthropic.color },
+  { id: 'a-3', name: 'Coder', role: 'coder', desc: 'Writes, reviews, and debugs code.', provider: 'openai', model: PROVIDERS.openai.defaultModel, color: PROVIDERS.openai.color },
+  { id: 'a-4', name: 'Reviewer', role: 'critic', desc: 'Reviews architecture, security, and code quality.', provider: 'bedrock', model: PROVIDERS.bedrock.defaultModel, color: PROVIDERS.bedrock.color },
 ];
 
-function KindBadge({ kind }: { kind: AnchorKind }) {
-  const isTech = kind === 'technical';
+function ProviderBadge({ provider }: { provider: ProviderId }) {
+  const m = providerMeta(provider);
   return (
     <span
       style={{
         padding: '2px 8px',
-        borderRadius: 100,
+        borderRadius: 4,
         fontSize: 9,
         fontWeight: 700,
         fontFamily: 'var(--font-mono)',
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
-        background: isTech ? 'hsl(var(--indigo) / 0.12)' : 'hsl(var(--teal) / 0.12)',
-        color: isTech ? 'hsl(var(--indigo))' : 'hsl(var(--teal))',
-        border: `1px solid ${isTech ? 'hsl(var(--indigo) / 0.3)' : 'hsl(var(--teal) / 0.3)'}`,
+        background: m.bg,
+        color: m.color,
+        border: `1px solid ${m.color}30`,
+        whiteSpace: 'nowrap',
       }}
     >
-      {isTech ? 'Technical' : 'Non-technical'}
+      {m.label}
     </span>
   );
 }
 
 export default function AnchorsPage() {
+  const { configs: modelConfigs } = useModelConfigs();
+  const { isPro } = useUserMode();
   const [anchors, setAnchors] = useState<AnchorDef[]>(INITIAL_ANCHORS);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [name, setName]     = useState('');
-  const [role, setRole]     = useState('');
-  const [kind, setKind]     = useState<AnchorKind>('non-technical');
-  const [desc, setDesc]     = useState('');
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [desc, setDesc] = useState('');
+  const [provider, setProvider] = useState<ProviderId>('bedrock');
+  const [model, setModel] = useState(PROVIDERS.bedrock.defaultModel);
+  const [modelConfigId, setModelConfigId] = useState('');
+
+  function pickProvider(p: ProviderId) {
+    setProvider(p);
+    setModel(providerMeta(p).defaultModel || model);
+    setModelConfigId('');
+  }
 
   function addAnchor() {
-    if (!name.trim() || !role.trim()) return;
+    if (!name.trim() || !role.trim() || !model.trim()) return;
     setAnchors((prev) => [
       ...prev,
       {
         id: `a-${Date.now()}`,
         name: name.trim(),
         role: role.trim().toLowerCase().replace(/\s+/g, '-'),
-        kind,
-        desc: desc.trim() || 'Custom anchor',
-        model: 'gpt-4o',
-        color: kind === 'technical' ? 'hsl(var(--indigo))' : 'hsl(var(--teal))',
+        desc: desc.trim() || 'New student',
+        provider: isPro ? provider : 'bedrock',
+        model: isPro ? model.trim() : PROVIDERS.bedrock.defaultModel,
+        modelConfigId: isPro ? modelConfigId || undefined : undefined,
+        color: providerMeta(isPro ? provider : 'bedrock').color,
       },
     ]);
-    setName(''); setRole(''); setDesc(''); setKind('non-technical');
+    setName(''); setRole(''); setDesc('');
+    setProvider('bedrock'); setModel(PROVIDERS.bedrock.defaultModel); setModelConfigId('');
     setDrawerOpen(false);
   }
 
@@ -74,17 +87,19 @@ export default function AnchorsPage() {
     setAnchors((prev) => prev.filter((a) => a.id !== id));
   }
 
+  const providerModels = modelConfigs.filter((c) => c.provider === provider);
+
   return (
     <div style={{ padding: '28px 24px', maxWidth: 1100 }}>
-      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Users size={20} color="hsl(var(--member))" />
-            Team
+            Class Roster
           </h1>
           <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 4 }}>
-            Anchors are the specialists Legend calls on. Add technical or non-technical members.
+            Every student brings their own brain — Bedrock, Anthropic, OpenAI, Groq, OpenRouter, Ollama.
+            Seating is automatic: the Teacher enrolls a class the moment one is needed. This roster is only for Pro tinkerers.
           </p>
         </div>
         <button
@@ -103,12 +118,11 @@ export default function AnchorsPage() {
             cursor: 'pointer',
           }}
         >
-          <Plus size={14} /> Add Anchor
+          <Plus size={14} /> Enroll Student
         </button>
       </div>
 
-      {/* Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
         {anchors.map((anchor) => (
           <div
             key={anchor.id}
@@ -139,18 +153,27 @@ export default function AnchorsPage() {
                       flexShrink: 0,
                     }}
                   >
-                    {anchor.kind === 'technical' ? <Cpu size={15} /> : <MessageSquare size={15} />}
+                    {<MessageSquare size={15} />}
                   </div>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
                       {anchor.name}
                     </div>
-                    <div style={{ fontSize: 10, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
+                    <div style={{ fontSize: 10, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }} title={anchor.model}>
                       {anchor.model}
                     </div>
                   </div>
                 </div>
-                <KindBadge kind={anchor.kind} />
+
+              </div>
+
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <ProviderBadge provider={anchor.provider} />
+                {anchor.modelConfigId && (
+                  <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'hsl(var(--muted-foreground))' }}>
+                    → {modelConfigs.find((c) => c.id === anchor.modelConfigId)?.name ?? 'saved config'}
+                  </span>
+                )}
               </div>
 
               <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.6, flex: 1 }}>
@@ -193,7 +216,6 @@ export default function AnchorsPage() {
         ))}
       </div>
 
-      {/* Drawer */}
       {drawerOpen && (
         <div
           style={{
@@ -210,7 +232,7 @@ export default function AnchorsPage() {
           <div
             className="animate-slide-in-right"
             style={{
-              width: 380,
+              width: 400,
               height: '100%',
               background: 'hsl(var(--card))',
               borderLeft: '1px solid hsl(var(--border))',
@@ -230,7 +252,7 @@ export default function AnchorsPage() {
               }}
             >
               <h2 style={{ fontSize: 14, fontWeight: 700, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))' }}>
-                Add Anchor
+                Enroll Student
               </h2>
               <button
                 onClick={() => setDrawerOpen(false)}
@@ -242,68 +264,74 @@ export default function AnchorsPage() {
 
             <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-                  NAME
-                </label>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Security Auditor"
-                  style={inputStyle}
-                />
+                <label style={labelStyle}>NAME</label>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Security Auditor" style={inputStyle} />
               </div>
 
               <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-                  ROLE
-                </label>
-                <input
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  placeholder="e.g. security-auditor"
-                  style={{ ...inputStyle, fontFamily: 'var(--font-mono)' }}
-                />
+                <label style={labelStyle}>ROLE</label>
+                <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="e.g. security-auditor" style={{ ...inputStyle, fontFamily: 'var(--font-mono)' }} />
               </div>
 
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-                  TYPE
-                </label>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {(['non-technical', 'technical'] as AnchorKind[]).map((k) => (
-                    <button
-                      key={k}
-                      onClick={() => setKind(k)}
-                      style={{
-                        flex: 1,
-                        padding: '10px',
-                        background: kind === k ? (k === 'technical' ? 'hsl(var(--indigo) / 0.12)' : 'hsl(var(--teal) / 0.12)') : 'hsl(var(--surface))',
-                        border: `1px solid ${kind === k ? (k === 'technical' ? 'hsl(var(--indigo) / 0.5)' : 'hsl(var(--teal) / 0.5)') : 'hsl(var(--border))'}`,
-                        borderRadius: 8,
-                        color: kind === k ? (k === 'technical' ? 'hsl(var(--indigo))' : 'hsl(var(--teal))') : 'hsl(var(--muted-foreground))',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        textTransform: 'capitalize',
-                      }}
-                    >
-                      {k.replace('-', ' ')}
-                    </button>
-                  ))}
+              {!isPro ? (
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    background: 'hsl(var(--teal) / 0.07)',
+                    border: '1px solid hsl(var(--teal) / 0.3)',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    color: 'hsl(var(--muted-foreground))',
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <strong style={{ color: 'hsl(var(--foreground))' }}>Brain: Auto.</strong>{' '}
+                  The Teacher picks the best model for this student.{' '}
+                  <a href="/dashboard/settings" style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
+                    Switch to Pro
+                  </a>{' '}
+                  for manual control.
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div>
+                    <label style={labelStyle}>MODEL PROVIDER</label>
+                    <select value={provider} onChange={(e) => pickProvider(e.target.value as ProviderId)} style={inputStyle}>
+                      {PROVIDER_IDS.map((p) => (
+                        <option key={p} value={p}>{PROVIDERS[p].label}</option>
+                      ))}
+                    </select>
+                    <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: 6, lineHeight: 1.5 }}>
+                      {providerMeta(provider).help}
+                    </p>
+                  </div>
+
+                  {providerModels.length > 0 && (
+                    <div>
+                      <label style={labelStyle}>SAVED CONFIG (OPTIONAL)</label>
+                      <select value={modelConfigId} onChange={(e) => {
+                        setModelConfigId(e.target.value);
+                        const found = modelConfigs.find((c) => c.id === e.target.value);
+                        if (found) setModel(found.modelString);
+                      }} style={inputStyle}>
+                        <option value="">Manual model string…</option>
+                        {providerModels.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name} — {c.modelString}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div>
+                    <label style={labelStyle}>MODEL</label>
+                    <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={providerMeta(provider).modelPlaceholder} style={{ ...inputStyle, fontFamily: 'var(--font-mono)' }} />
+                  </div>
+                </>
+              )}
 
               <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-                  DESCRIPTION
-                </label>
-                <textarea
-                  value={desc}
-                  onChange={(e) => setDesc(e.target.value)}
-                  placeholder="What does this anchor specialize in?"
-                  rows={4}
-                  style={{ ...inputStyle, resize: 'none', lineHeight: 1.6 }}
-                />
+                <label style={labelStyle}>DESCRIPTION</label>
+                <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What does this anchor specialize in?" rows={4} style={{ ...inputStyle, resize: 'none', lineHeight: 1.6 }} />
               </div>
             </div>
 
@@ -326,21 +354,21 @@ export default function AnchorsPage() {
               </button>
               <button
                 onClick={addAnchor}
-                disabled={!name.trim() || !role.trim()}
+                disabled={!name.trim() || !role.trim() || !model.trim()}
                 style={{
                   flex: 2,
                   padding: '10px',
-                  background: name.trim() && role.trim() ? 'hsl(var(--primary))' : 'hsl(var(--raised))',
+                  background: name.trim() && role.trim() && model.trim() ? 'hsl(var(--primary))' : 'hsl(var(--raised))',
                   border: 'none',
                   borderRadius: 8,
-                  color: name.trim() && role.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                  color: name.trim() && role.trim() && model.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
                   fontSize: 12,
                   fontWeight: 700,
-                  cursor: name.trim() && role.trim() ? 'pointer' : 'not-allowed',
-                  opacity: name.trim() && role.trim() ? 1 : 0.5,
+                  cursor: name.trim() && role.trim() && model.trim() ? 'pointer' : 'not-allowed',
+                  opacity: name.trim() && role.trim() && model.trim() ? 1 : 0.5,
                 }}
               >
-                Add to team
+                Enroll student
               </button>
             </div>
           </div>
@@ -349,6 +377,14 @@ export default function AnchorsPage() {
     </div>
   );
 }
+
+const labelStyle: React.CSSProperties = {
+  fontSize: 11,
+  fontWeight: 600,
+  color: 'hsl(var(--muted-foreground))',
+  display: 'block',
+  marginBottom: 6,
+};
 
 const inputStyle: React.CSSProperties = {
   width: '100%',

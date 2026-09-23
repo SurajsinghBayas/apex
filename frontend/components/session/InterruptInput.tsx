@@ -43,7 +43,7 @@ export function InterruptInput({ anchorId }: InterruptInputProps) {
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
 
       setMessage('');
-      showToast('↯ Context injected — relay agent will respond');
+      showToast('Note passed — the student will read it shortly');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Injection failed', true);
     } finally {
@@ -122,7 +122,7 @@ export function InterruptInput({ anchorId }: InterruptInputProps) {
           value={message}
           onChange={(e) => setMessage((e.target as HTMLInputElement).value)}
           onKeyDown={handleKey}
-          placeholder={pending ? 'Injection pending…' : 'Inject context or ask relay agent…'}
+          placeholder={pending ? 'Note is being passed…' : 'Pass a note to this desk…'}
           disabled={pending}
           style={{
             flex:         1,

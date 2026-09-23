@@ -5,6 +5,8 @@ import { validatePlan } from './validate.js';
 import { mergeResults, MergeStrategy, AssignmentResult } from './merge.js';
 import { AnchorRosterEntry } from './prompt.js';
 import { enqueueReadyTasks } from './scheduler.js';
+import { anchorService } from '../anchor-service/index.js';
+import { encryptKey } from '../../lib/crypto.js';
 import {
   agents,
   sessions,
@@ -12,15 +14,141 @@ import {
   taskAssignments,
   projects,
   messages,
+  modelConfigs,
 } from '../../schema/index.js';
 import { eq } from 'drizzle-orm';
 
+// Default class the Teacher enrolls when a project has no students yet.
+// Sessions must work with zero setup — no manual anchor-adding, ever.
+const DEFAULT_CLASS: { name: string; role: string; systemPrompt: string }[] = [
+  {
+    name: 'Researcher',
+    role: 'researcher',
+    systemPrompt:
+      'You are the class Researcher. Find accurate, up-to-date information from your knowledge and summarize it clearly with key facts. Be concise but complete.',
+  },
+  {
+    name: 'Writer',
+    role: 'writer',
+    systemPrompt:
+      'You are the class Writer. Turn research and ideas into clear, engaging prose. Match the tone the task asks for; default to plain, confident English.',
+  },
+  {
+    name: 'Coder',
+    role: 'coder',
+    systemPrompt:
+      'You are the class Coder. Write, review, and debug code. Prefer minimal, correct solutions with brief explanations of the key decisions.',
+  },
+  {
+    name: 'Critic',
+    role: 'critic',
+    systemPrompt:
+      'You are the class Critic. Check the work for holes: wrong facts, weak logic, security issues, edge cases. Be specific and constructive.',
+  },
+  {
+    name: 'Summarizer',
+    role: 'summarizer',
+    systemPrompt:
+      'You are the class Summarizer. Condense long content into short, high-signal bullet points without losing the important details.',
+  },
+];
+
+async function ensureDefaultModelConfig(userId: string) {
+  const existing = await db.query.modelConfigs.findFirst({
+    where: eq(modelConfigs.userId, userId),
+  });
+  if (existing) return existing;
+
+  // Same priority as the Legend client: Groq → OpenRouter → Bedrock.
+  let provider = 'groq';
+  let model = 'qwen/qwen3.8-27b';
+  let apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey && process.env.OPENROUTER_API_KEY?.trim()) {
+    provider = 'openrouter';
+    model = 'openrouter/free';
+    apiKey = process.env.OPENROUTER_API_KEY.trim();
+  }
+  if (!apiKey && process.env.BEDROCK_API_KEY?.trim()) {
+    provider = 'bedrock';
+    model = 'anthropic.claude-sonnet-4-20250514-v1:0';
+    apiKey = process.env.BEDROCK_API_KEY.trim();
+  }
+  if (!apiKey) {
+    throw new Error(
+      'No students can be seated: no model provider is configured. Set GROQ_API_KEY, OPENROUTER_API_KEY, or BEDROCK_API_KEY.'
+    );
+  }
+
+  const [created] = await db.insert(modelConfigs).values({
+    userId,
+    name: 'Auto-seat default',
+    provider,
+    model,
+    apiKeyEnc: encryptKey(apiKey),
+    baseUrl:
+      provider === 'bedrock'
+        ? `https://bedrock-mantle.${process.env.BEDROCK_REGION?.trim() || 'us-east-1'}.api.aws/v1`
+        : null,
+    temperature: '0.7',
+    maxTokens: 4096,
+  }).returning();
+  return created;
+}
+
+async function autoSeatProject(projectId: string, userId: string) {
+  const cfg = await ensureDefaultModelConfig(userId);
+  for (const student of DEFAULT_CLASS) {
+    await anchorService.create({
+      projectId,
+      name: student.name,
+      role: student.role,
+      systemPrompt: student.systemPrompt,
+      modelConfigId: cfg.id,
+    });
+  }
+  return db.query.agents.findMany({
+    where: eq(agents.projectId, projectId),
+    with: { modelConfig: true },
+  });
+}
+
+async function decomposeWithRetry(
+  userInput: string,
+  anchors: AnchorRosterEntry[],
+  projectDescription?: string,
+  attempts = 3
+): Promise<DecompositionResult> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await decompose(userInput, anchors, projectDescription);
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 export class LegendEngine {
   async run(sessionId: string, userInput: string, projectId: string): Promise<DecompositionResult | { clarify: string }> {
-    const projectAgents = await db.query.agents.findMany({
+    const session = await db.query.sessions.findFirst({ where: eq(sessions.id, sessionId) });
+
+    let projectAgents = await db.query.agents.findMany({
       where: eq(agents.projectId, projectId),
       with:  { modelConfig: true },
     });
+
+    // Auto-seat: a project with no students gets a default class enrolled
+    // in the background. The user never has to add anchors by hand.
+    if (!projectAgents.some((a) => !a.isLegend)) {
+      if (!session?.userId) throw new Error('Session not found — cannot seat students.');
+      emitToSession(sessionId, {
+        type: 'assumption',
+        text: 'Empty classroom — the Teacher is seating students automatically…',
+      });
+      projectAgents = await autoSeatProject(projectId, session.userId);
+    }
 
     const project = await db.query.projects.findFirst({ where: eq(projects.id, projectId) });
 
@@ -35,11 +163,11 @@ export class LegendEngine {
         systemPrompt: a.systemPrompt,
       }));
 
-    const result = await decompose(userInput, anchorRoster, project?.description ?? undefined);
+    const result = await decomposeWithRetry(userInput, anchorRoster, project?.description ?? undefined);
 
     if (result.clarificationNeeded) {
       emitToSession(sessionId, { type: 'clarify', question: result.clarificationNeeded });
-      await db.update(sessions).set({ status: 'awaiting_clarification' }).where(eq(sessions.id, sessionId));
+      await db.update(sessions).set({ status: 'awaiting_clarification', clarification: result.clarificationNeeded }).where(eq(sessions.id, sessionId));
       return { clarify: result.clarificationNeeded };
     }
 
@@ -51,11 +179,20 @@ export class LegendEngine {
 
     const anchorIds = new Map(anchorRoster.map((a) => [a.role, a.id]));
 
-    const taskDbIds = await db.transaction(async (tx) => {
-      const ids = new Map<string, string>();
+    // Fail fast before writing anything: every task needs a seated student.
+    for (const t of validTasks) {
+      if (!anchorIds.get(t.anchor_role)) {
+        throw new Error(`No anchor with role "${t.anchor_role}" in this project.`);
+      }
+    }
 
+    // NOTE: neon-http has no transaction support, so writes are sequential
+    // with best-effort cleanup (delete created rows) on failure.
+    const taskDbIds = new Map<string, string>();
+    const createdTaskIds: string[] = [];
+    try {
       for (const t of validTasks) {
-        const [inserted] = await tx.insert(tasks).values({
+        const [inserted] = await db.insert(tasks).values({
           sessionId,
           title:       t.title,
           description: t.description,
@@ -63,46 +200,57 @@ export class LegendEngine {
           priority:    t.priority ?? 3,
           status:      'pending',
         }).returning({ id: tasks.id });
-        ids.set(t.id, inserted.id);
+        taskDbIds.set(t.id, inserted.id);
+        createdTaskIds.push(inserted.id);
       }
 
       for (const t of validTasks) {
-        const dbId = ids.get(t.id)!;
+        const dbId = taskDbIds.get(t.id)!;
         const depUuids = (t.depends_on ?? [])
-          .map((slug) => ids.get(slug))
+          .map((slug) => taskDbIds.get(slug))
           .filter((id): id is string => Boolean(id));
-        await tx.update(tasks).set({ dependsOn: depUuids }).where(eq(tasks.id, dbId));
+        await db.update(tasks).set({ dependsOn: depUuids }).where(eq(tasks.id, dbId));
       }
 
       for (const t of validTasks) {
-        const taskId = ids.get(t.id)!;
-        const agentId = anchorIds.get(t.anchor_role);
-        if (!agentId) {
-          throw new Error(`No anchor with role "${t.anchor_role}" in this project.`);
-        }
-        await tx.insert(taskAssignments).values({
-          taskId,
-          agentId,
+        await db.insert(taskAssignments).values({
+          taskId: taskDbIds.get(t.id)!,
+          agentId: anchorIds.get(t.anchor_role)!,
           sessionId,
           instruction: t.description,
           status:      'pending',
         });
       }
 
-      await tx.update(sessions)
+      await db.update(sessions)
         .set({ status: 'planning', mergeStrategy: result.mergeStrategy })
         .where(eq(sessions.id, sessionId));
-
-      return ids;
-    });
+    } catch (err) {
+      // Best-effort rollback of this plan's rows
+      for (const id of createdTaskIds) {
+        await db.delete(taskAssignments).where(eq(taskAssignments.taskId, id)).catch(() => undefined);
+        await db.delete(tasks).where(eq(tasks.id, id)).catch(() => undefined);
+      }
+      throw err;
+    }
 
     emitToSession(sessionId, {
-      type:  'plan',
-      tasks: validTasks.map((t) => ({
-        ...t,
-        dbId:     taskDbIds.get(t.id),
-        dependsOn: (t.depends_on ?? []).map((slug) => taskDbIds.get(slug) ?? slug),
-      })),
+      type: 'plan',
+      tasks: validTasks.map((t) => {
+        const anchorId = anchorIds.get(t.anchor_role) ?? '';
+        const rosterEntry = anchorRoster.find((a) => a.role === t.anchor_role);
+        return {
+          ...t,
+          dbId: taskDbIds.get(t.id),
+          dependsOn: (t.depends_on ?? []).map((slug) => taskDbIds.get(slug) ?? slug),
+          // Seating info so clients can render desks without extra fetches
+          anchorId,
+          persona: rosterEntry?.name ?? t.anchor_role,
+          role: t.anchor_role,
+          model: rosterEntry?.model ?? '',
+          provider: rosterEntry?.provider ?? '',
+        };
+      }),
     });
 
     await db.update(sessions)

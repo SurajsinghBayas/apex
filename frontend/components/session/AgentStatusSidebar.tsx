@@ -17,10 +17,10 @@ function statusDotColor(status: AnchorStatus): string {
 
 function statusLabel(status: AnchorStatus): string {
   switch (status) {
-    case 'running': return 'Running';
-    case 'done':    return 'Done';
-    case 'error':   return 'Failed';
-    default:        return 'Waiting';
+    case 'running': return 'Working';
+    case 'done':    return 'Gold star';
+    case 'error':   return 'Needs help';
+    default:        return 'Seated';
   }
 }
 
@@ -62,12 +62,12 @@ export function AgentStatusSidebar() {
             width: 28,
             height: 28,
             borderRadius: 8,
-            background: 'hsl(var(--captain) / 0.12)',
-            border: '1px solid hsl(var(--captain) / 0.3)',
+            background: 'hsl(var(--chalkboard))',
+            border: '2px solid hsl(var(--chalkboard-edge))',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'hsl(var(--captain))',
+            color: 'hsl(var(--chalk))',
             flexShrink: 0,
           }}
         >
@@ -75,10 +75,10 @@ export function AgentStatusSidebar() {
         </div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
-            Legend
+            Teacher
           </div>
           <div style={{ fontSize: 9, color: 'hsl(var(--captain))', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Captain · online
+            Legend · in class
           </div>
         </div>
       </div>
@@ -90,18 +90,18 @@ export function AgentStatusSidebar() {
           flexShrink: 0,
         }}
       >
-        <div
-          style={{
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            color: 'hsl(var(--muted-foreground))',
-            textTransform: 'uppercase',
-            fontFamily: 'var(--font-mono)',
-          }}
-        >
-          Team — this mission
-        </div>
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              color: 'hsl(var(--muted-foreground))',
+              textTransform: 'uppercase',
+              fontFamily: 'var(--font-mono)',
+            }}
+          >
+            Attendance — this class
+          </div>
       </div>
 
       {/* Agent list */}
@@ -115,7 +115,7 @@ export function AgentStatusSidebar() {
               textAlign: 'center',
             }}
           >
-            No anchors assigned yet
+            No students seated yet
           </div>
         ) : (
           anchors.map((anchor) => (
@@ -218,7 +218,7 @@ export function AgentStatusSidebar() {
               fontFamily: 'var(--font-mono)',
             }}
           >
-            Token budget
+            Pencil supply
           </span>
           <span
             style={{

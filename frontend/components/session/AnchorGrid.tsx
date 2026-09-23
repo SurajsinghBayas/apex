@@ -55,8 +55,8 @@ export function AnchorGrid() {
               <Crown size={22} />
             </div>
             <p style={{ color: 'hsl(var(--muted-foreground))', fontSize: 14, maxWidth: 340, lineHeight: 1.6 }}>
-              Give <strong style={{ color: 'hsl(var(--captain))' }}>Legend</strong> a mission on the left.
-              The captain will pick the right anchors and they&apos;ll appear here.
+              Write a lesson on the <strong style={{ color: 'hsl(var(--captain))' }}>chalkboard</strong> on the left.
+              The Teacher will seat the right students and they&apos;ll appear here at their desks.
             </p>
           </>
         )}

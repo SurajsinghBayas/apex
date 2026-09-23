@@ -61,28 +61,29 @@ function LegendNode({ data }: NodeProps) {
       {/* Orchestrator label */}
       <div
         style={{
-          fontSize:      9,
-          fontWeight:    700,
+          fontSize: 9,
+          fontWeight: 700,
           letterSpacing: '0.1em',
-          color:         'hsl(var(--indigo))',
-          marginBottom:  6,
+          color: 'hsl(var(--indigo))',
+          marginBottom: 6,
           textTransform: 'uppercase',
-          fontFamily:    'var(--font-mono)',
+          fontFamily: 'var(--font-mono)',
         }}
       >
-        ORCHESTRATOR
+        Teacher&apos;s desk
       </div>
 
       {/* Name */}
       <div
+        className="font-hand"
         style={{
-          fontSize:   14,
+          fontSize: 24,
           fontWeight: 700,
-          color:      'hsl(var(--foreground))',
-          fontFamily: 'var(--font-display)',
+          color: 'hsl(var(--foreground))',
+          lineHeight: 1,
         }}
       >
-        {String(data.label ?? 'Legend')}
+        {String(data.label ?? 'Teacher')}
       </div>
 
       {/* Indigo pulsing dot */}
@@ -110,6 +111,7 @@ function LegendNode({ data }: NodeProps) {
 function AnchorNode({ data }: NodeProps) {
   const status    = String(data.status ?? 'idle');
   const model     = String(data.model  ?? '');
+  const provider  = String((data as Record<string, unknown>).provider ?? '');
   const label     = String(data.label  ?? '');
   const progress  = Number(data.progress ?? 0);
   const isRunning = status === 'running';
@@ -177,26 +179,27 @@ function AnchorNode({ data }: NodeProps) {
         </div>
       </div>
 
-      {/* Model badge — teal, JetBrains Mono */}
+      {/* Model badge — teal, JetBrains Mono (prefixed with provider when known) */}
       {model && (
         <div
           style={{
-            display:      'inline-block',
-            padding:      '2px 7px',
-            background:   'hsl(var(--teal) / 0.12)',
-            border:       '1px solid hsl(var(--teal) / 0.3)',
+            display: 'inline-block',
+            padding: '2px 7px',
+            background: 'hsl(var(--teal) / 0.12)',
+            border: '1px solid hsl(var(--teal) / 0.3)',
             borderRadius: '4px',
-            fontSize:     9,
-            fontFamily:   'var(--font-mono)',
-            color:        'hsl(var(--teal))',
+            fontSize: 9,
+            fontFamily: 'var(--font-mono)',
+            color: 'hsl(var(--teal))',
             marginBottom: 8,
-            maxWidth:     '100%',
-            overflow:     'hidden',
+            maxWidth: '100%',
+            overflow: 'hidden',
             textOverflow: 'ellipsis',
-            whiteSpace:   'nowrap',
+            whiteSpace: 'nowrap',
           }}
+          title={model}
         >
-          {model}
+          {provider ? `${provider} · ${model}` : model}
         </div>
       )}
 
@@ -310,7 +313,7 @@ export function SessionGraph() {
         id:   'legend',
         type: 'legendNode',
         position: { x: LEGEND_X, y: LEGEND_Y },
-        data: { label: 'Legend' },
+        data: { label: 'Teacher' },
       },
       ...anchorList.map((anchor, i) => ({
         id:   anchor.anchorId,
@@ -319,6 +322,7 @@ export function SessionGraph() {
         data: {
           label:    anchor.name,
           model:    anchor.model,
+          provider: (anchor as { provider?: string }).provider ?? '',
           status:   anchor.status,
           progress: anchor.status === 'done'    ? 100
                   : anchor.status === 'running' ? 60

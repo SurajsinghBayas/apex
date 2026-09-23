@@ -8,7 +8,7 @@ import { requireAuth } from '../middleware/auth.js';
 
 const createBody = z.object({
   name:        z.string().min(1).max(100),
-  provider:    z.enum(['openai', 'anthropic', 'openrouter', 'ollama', 'custom', 'groq']),
+  provider:    z.enum(['openai', 'anthropic', 'openrouter', 'ollama', 'custom', 'groq', 'bedrock']),
   model:       z.string().min(1).max(100),
   apiKey:      z.string().optional(),
   baseUrl:     z.string().url().optional().or(z.literal('')),

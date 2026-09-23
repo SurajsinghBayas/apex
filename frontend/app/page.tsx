@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { getToken, getUser, type ApexUser } from '@/lib/auth';
 import {
   Crown,
   Users,
@@ -44,7 +46,7 @@ function CaptainChip() {
         letterSpacing: '0.04em',
       }}
     >
-      <Crown size={13} /> TEAM CAPTAIN
+      <Crown size={13} /> WORLD&apos;S BEST TEACHER
     </div>
   );
 }
@@ -124,6 +126,15 @@ function FeatureCard({
 
 /* ─── Page ──────────────────────────────────────────────────── */
 export default function LandingPage() {
+  const [user, setUser] = useState<ApexUser | null>(null);
+
+  useEffect(() => {
+    const sync = () => setUser(getToken() ? getUser() : null);
+    sync();
+    window.addEventListener('apex:auth', sync);
+    return () => window.removeEventListener('apex:auth', sync);
+  }, []);
+
   return (
     <div style={{ minHeight: '100vh', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
       {/* ── Nav ── */}
@@ -147,24 +158,59 @@ export default function LandingPage() {
           </span>
         </div>
         <nav style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Link
-            href="/onboarding"
-            style={{
-              padding: '7px 16px',
-              background: 'hsl(var(--primary))',
-              border: 'none',
-              borderRadius: 8,
-              color: 'hsl(var(--primary-foreground))',
-              fontWeight: 700,
-              fontSize: 12,
-              textDecoration: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-            }}
-          >
-            Get started <ArrowRight size={13} />
-          </Link>
+          {user ? (
+            <Link
+              href="/dashboard"
+              style={{
+                padding: '7px 16px',
+                background: 'hsl(var(--primary))',
+                border: 'none',
+                borderRadius: 8,
+                color: 'hsl(var(--primary-foreground))',
+                fontWeight: 700,
+                fontSize: 12,
+                textDecoration: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+              }}
+            >
+              Open homeroom <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                style={{
+                  padding: '7px 14px',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  color: 'hsl(var(--muted-foreground))',
+                  textDecoration: 'none',
+                }}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                style={{
+                  padding: '7px 16px',
+                  background: 'hsl(var(--primary))',
+                  border: 'none',
+                  borderRadius: 8,
+                  color: 'hsl(var(--primary-foreground))',
+                  fontWeight: 700,
+                  fontSize: 12,
+                  textDecoration: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 5,
+                }}
+              >
+                Enroll free <ArrowRight size={13} />
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -212,20 +258,20 @@ export default function LandingPage() {
               lineHeight: 1.05,
             }}
           >
-            One captain.
+            One teacher.
             <br />
-            <span style={{ color: 'hsl(var(--captain))' }}>A whole team of agents.</span>
+            <span style={{ color: 'hsl(var(--captain))' }}>A whole classroom of agents.</span>
           </h1>
 
           <p style={{ fontSize: 16, color: 'hsl(var(--muted-foreground))', maxWidth: 560, lineHeight: 1.7 }}>
-            Tell <strong style={{ color: 'hsl(var(--foreground))' }}>Legend</strong> what you need.
-            It plans the work, calls the right <strong style={{ color: 'hsl(var(--member))' }}>Anchors</strong>,
-            and hands you back one clean result — no orchestration required.
+            Tell the <strong style={{ color: 'hsl(var(--foreground))' }}>Teacher</strong> what&apos;s due.
+            It writes the lesson plan, seats the right <strong style={{ color: 'hsl(var(--member))' }}>students</strong>,
+            and hands you back a graded report card — no homework required.
           </p>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link
-              href="/onboarding"
+              href={user ? '/session/new' : '/register?next=/onboarding'}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -240,7 +286,7 @@ export default function LandingPage() {
                 textDecoration: 'none',
               }}
             >
-              <Zap size={15} /> Build your team
+              <Zap size={15} /> {user ? 'Start a class' : 'Enroll your class'}
             </Link>
             <Link
               href="/dashboard"
@@ -258,7 +304,7 @@ export default function LandingPage() {
                 textDecoration: 'none',
               }}
             >
-              <Terminal size={15} /> Open console
+              <Terminal size={15} /> Visit homeroom
             </Link>
           </div>
 
@@ -294,7 +340,7 @@ export default function LandingPage() {
             HOW IT WORKS
           </div>
           <h2 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
-            You talk to the captain. The captain runs the team.
+            You ring the bell. The Teacher runs the class.
           </h2>
         </div>
 
@@ -303,26 +349,26 @@ export default function LandingPage() {
             {
               step: '01',
               icon: MessageSquare,
-              title: 'Tell Legend',
-              desc: 'Describe the outcome in plain English. No prompts, no pipelines, no config.',
+              title: 'Write it on the board',
+              desc: 'Describe what is due in plain English. No prompts, no pipelines, no homework.',
             },
             {
               step: '02',
               icon: GitBranch,
-              title: 'Legend plans',
-              desc: 'The captain decomposes your request into parallel subtasks and picks the right anchors.',
+              title: 'Teacher plans',
+              desc: 'The teacher splits the lesson into parallel assignments and seats the right students.',
             },
             {
               step: '03',
               icon: Users,
-              title: 'Anchors execute',
-              desc: 'Specialist agents run in parallel, hand off work, and stream results live.',
+              title: 'Students work',
+              desc: 'Specialist students work in parallel, pass notes, and show their work live.',
             },
             {
               step: '04',
               icon: Sparkles,
-              title: 'One answer',
-              desc: 'Legend synthesizes everything into a single, merged response.',
+              title: 'Report card',
+              desc: 'The teacher grades everything into one report card with a gold star.',
             },
           ].map((s, i) => (
             <motion.div
@@ -357,31 +403,31 @@ export default function LandingPage() {
       {/* ── Two modes ── */}
       <section style={{ padding: '72px 24px', maxWidth: 1080, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <h2 style={{ fontSize: 26, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
-            Built for two kinds of users
+          <h2 className="font-hand" style={{ fontSize: 36, fontWeight: 700, lineHeight: 1 }}>
+            Two kinds of students, one classroom
           </h2>
           <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))', marginTop: 8 }}>
-            Same captain. Different depth.
+            The mode describes you — never the agents. Switch anytime in Settings.
           </p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
           <FeatureCard
             icon={MessageSquare}
-            title="Non-technical"
-            desc="Just describe the task. Legend picks the team, runs it, and explains what happened in plain language."
+            title="Simple"
+            desc="Just write the lesson. The Teacher seats students, picks brains, and hands back a graded report card — zero jargon."
             delay={0}
           />
           <FeatureCard
             icon={Terminal}
-            title="Technical"
-            desc="Inspect the task graph, inject context mid-run, tune models per anchor, and audit every event."
+            title="Pro"
+            desc="Pick providers per student, pass notes mid-class, read the seating map, and audit every detention slip."
             delay={0.08}
           />
           <FeatureCard
             icon={ShieldCheck}
             title="Your keys, your models"
-            desc="Bring OpenAI, Anthropic, OpenRouter, or local Ollama. Keys are encrypted and never leave your workspace."
+            desc="Bring Bedrock, OpenAI, Anthropic, Groq, OpenRouter, or local Ollama. Keys are encrypted and never leave your desk."
             delay={0.16}
           />
         </div>
@@ -408,14 +454,14 @@ export default function LandingPage() {
           }}
         >
           <Crown size={28} color="hsl(var(--captain))" />
-          <h2 style={{ fontSize: 24, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
-            Put a captain in charge of your AI work
+          <h2 className="font-hand" style={{ fontSize: 38, fontWeight: 700, lineHeight: 1.05 }}>
+            Ring the bell on your first class
           </h2>
           <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-            Set up your team in under two minutes.
+            Enroll free, write one lesson, watch five students do the homework.
           </p>
           <Link
-            href="/onboarding"
+            href="/register?next=/onboarding"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -448,8 +494,8 @@ export default function LandingPage() {
           fontFamily: 'var(--font-mono)',
         }}
       >
-        <span>Apex — multi-agent orchestration</span>
-        <span>Legend · Anchors · SSE</span>
+        <span>Apex Paper Co. — class is in session</span>
+        <span>Teacher · Students · Gold stars</span>
       </footer>
     </div>
   );

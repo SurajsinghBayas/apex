@@ -9,7 +9,7 @@ import { eq } from 'drizzle-orm';
 import { formatAnchorUserMessage, type AnchorContextPacket } from '../services/legend-engine/validate.js';
 import { onAssignmentSettled } from '../services/legend-engine/scheduler.js';
 
-const API_KEY_PATTERN = /\b(sk-[a-zA-Z0-9]{20,}|sk-ant-[a-zA-Z0-9-]{40,})\b/g;
+const API_KEY_PATTERN = /\b(sk-[a-zA-Z0-9]{20,}|sk-ant-[a-zA-Z0-9-]{40,}|ABSK[a-zA-Z0-9_+/-]{20,}={0,2})\b/g;
 
 function scrubApiKeys(text: string): string {
   return text.replace(API_KEY_PATTERN, '[REDACTED]');

@@ -3,18 +3,18 @@
 import { useState, useRef, useEffect } from 'react';
 import { useSessionStore } from '@/store/sessionStore';
 import { useUiStore } from '@/store/uiStore';
-import { useSessionStream } from '@/hooks/useSessionStream';
+import { useStartClass } from '@/hooks/useSessionStream';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Crown, Play, Square, LayoutGrid, GitBranch } from 'lucide-react';
+import { Crown, Play, Square, LayoutGrid, GitBranch, Bell } from 'lucide-react';
 
 const STATUS_MESSAGES: Record<string, string> = {
-  planning:              'Legend is planning the mission…',
-  running:               'Anchors are executing…',
-  merging:               'Legend is synthesizing results…',
-  done:                  'Mission complete',
-  awaiting_clarification: 'Legend needs one quick answer:',
-  failed:                'Something went wrong — see details below',
-  reconnecting:          'Reconnecting…',
+  planning: 'Writing the lesson plan on the board…',
+  running: 'Students are doing their homework…',
+  merging: 'Grading papers…',
+  done: 'Class dismissed — report card ready',
+  awaiting_clarification: 'Teacher has one quick question:',
+  failed: 'Someone threw a paper plane — see details below',
+  reconnecting: 'Taking attendance again…',
 };
 
 export function LegendPanel() {
@@ -22,14 +22,13 @@ export function LegendPanel() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const status      = useSessionStore((s) => s.status);
-  const reset       = useSessionStore((s) => s.reset);
   const viewMode    = useUiStore((s) => s.viewMode);
   const setViewMode = useUiStore((s) => s.setViewMode);
 
-  const { connect } = useSessionStream(null);
+  const startClass = useStartClass();
 
   const isRunning = ['planning', 'running', 'merging'].includes(status);
-  const hasRun    = status !== 'idle';
+  const hasRun = status !== 'idle';
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -38,10 +37,15 @@ export function LegendPanel() {
     }
   }, [inputPrompt]);
 
+  const [starting, setStarting] = useState(false);
+
   function handleRun() {
-    if (!inputPrompt.trim() || isRunning) return;
-    reset();
-    connect(inputPrompt.trim());
+    if (!inputPrompt.trim() || isRunning || starting) return;
+    setStarting(true);
+    startClass(inputPrompt.trim())
+      .then(() => setInputPrompt(''))
+      .catch(() => undefined)
+      .finally(() => setStarting(false));
   }
 
   function handleStop() {
@@ -75,17 +79,16 @@ export function LegendPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div
-            className="animate-captain-glow"
             style={{
               width: 34,
               height: 34,
               borderRadius: 9,
-              background: 'hsl(var(--captain) / 0.12)',
-              border: '1px solid hsl(var(--captain) / 0.35)',
+              background: 'hsl(var(--chalkboard))',
+              border: '2px solid hsl(var(--chalkboard-edge))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'hsl(var(--captain))',
+              color: 'hsl(var(--chalk))',
               flexShrink: 0,
             }}
           >
@@ -101,10 +104,10 @@ export function LegendPanel() {
                 lineHeight: 1.1,
               }}
             >
-              Legend
+              Teacher
             </h2>
             <p style={{ fontSize: 10, color: 'hsl(var(--captain))', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Team Captain
+              Legend · homeroom
             </p>
           </div>
         </div>
@@ -121,8 +124,8 @@ export function LegendPanel() {
           }}
         >
           {[
-            { mode: 'cards' as const, icon: LayoutGrid, label: 'Cards' },
-            { mode: 'graph' as const, icon: GitBranch,  label: 'Graph' },
+            { mode: 'cards' as const, icon: LayoutGrid, label: 'Desks' },
+            { mode: 'graph' as const, icon: GitBranch, label: 'Map' },
           ].map(({ mode, icon: Icon, label }) => (
             <button
               key={mode}
@@ -153,12 +156,12 @@ export function LegendPanel() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <StatusBadge
             status={
-              status === 'planning'     ? 'planning'
-              : status === 'running' || status === 'merging' ? 'running'
-              : status === 'done'       ? 'done'
-              : status === 'failed'     ? 'error'
-              : status === 'reconnecting' ? 'reconnecting'
-              : 'idle'
+              status === 'planning' ? 'planning'
+                : status === 'running' || status === 'merging' ? 'running'
+                  : status === 'done' ? 'done'
+                    : status === 'failed' ? 'error'
+                      : status === 'reconnecting' ? 'reconnecting'
+                        : 'idle'
             }
           />
           <span style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
@@ -167,8 +170,14 @@ export function LegendPanel() {
         </div>
       )}
 
-      {/* Input */}
-      <div style={{ position: 'relative' }}>
+      {/* Chalkboard input */}
+      <div className="chalkboard" style={{ position: 'relative', padding: '14px 14px 12px' }}>
+        <div
+          className="font-hand"
+          style={{ fontSize: 20, color: 'hsl(var(--chalk-dim))', marginBottom: 6, lineHeight: 1 }}
+        >
+          Today&apos;s lesson…
+        </div>
         <textarea
           ref={textareaRef}
           value={inputPrompt}
@@ -176,75 +185,73 @@ export function LegendPanel() {
           onKeyDown={handleKeyDown}
           placeholder={
             hasRun
-              ? 'Give Legend a follow-up or a new mission…'
-              : 'Tell the captain what needs to get done…'
+              ? 'Extra credit? Give the class a follow-up…'
+              : 'Write the assignment on the board…'
           }
-          disabled={isRunning}
+          disabled={isRunning || starting}
           rows={3}
+          className="font-hand"
           style={{
             width: '100%',
-            background: 'hsl(var(--surface))',
-            border: `1px solid ${inputPrompt && !isRunning ? 'hsl(var(--captain) / 0.5)' : 'hsl(var(--border))'}`,
-            borderRadius: 10,
-            padding: '12px 14px',
-            paddingBottom: 44,
-            color: 'hsl(var(--foreground))',
-            fontSize: 13,
-            lineHeight: 1.6,
+            background: 'transparent',
+            border: 'none',
+            color: 'hsl(var(--chalk))',
+            fontSize: 21,
+            lineHeight: 1.5,
             resize: 'none',
             outline: 'none',
-            fontFamily: 'var(--font-sans)',
-            transition: 'border-color 0.15s',
-            minHeight: 84,
+            minHeight: 72,
             opacity: isRunning ? 0.65 : 1,
           }}
         />
-
-        <span
+        <div
           style={{
-            position: 'absolute',
-            left: 14,
-            bottom: 12,
-            fontSize: 10,
-            color: 'hsl(var(--muted-foreground))',
-            fontFamily: 'var(--font-mono)',
-            opacity: inputPrompt ? 1 : 0,
-            transition: 'opacity 0.15s',
-          }}
-        >
-          Ctrl+Enter to run
-        </span>
-
-        <button
-          onClick={isRunning ? handleStop : handleRun}
-          disabled={!isRunning && !inputPrompt.trim()}
-          style={{
-            position: 'absolute',
-            right: 10,
-            bottom: 10,
-            background: isRunning
-              ? 'hsl(var(--error))'
-              : inputPrompt.trim()
-                ? 'hsl(var(--primary))'
-                : 'hsl(var(--raised))',
-            border: 'none',
-            borderRadius: 7,
-            padding: '7px 14px',
-            cursor: (!isRunning && !inputPrompt.trim()) ? 'not-allowed' : 'pointer',
-            color: isRunning ? 'white' : inputPrompt.trim() ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-            fontWeight: 700,
-            fontSize: 12,
             display: 'flex',
             alignItems: 'center',
-            gap: 5,
-            transition: 'all 0.15s',
-            opacity: (!isRunning && !inputPrompt.trim()) ? 0.4 : 1,
+            justifyContent: 'space-between',
+            marginTop: 4,
           }}
         >
-          {isRunning
-            ? <><Square size={12} /> Stop</>
-            : <><Play size={12} fill="currentColor" /> Run</>}
-        </button>
+          <span
+            style={{
+              fontSize: 10,
+              color: 'hsl(var(--chalk-dim))',
+              fontFamily: 'var(--font-mono)',
+              opacity: inputPrompt ? 1 : 0,
+              transition: 'opacity 0.15s',
+            }}
+          >
+            Ctrl+Enter to ring the bell
+          </span>
+
+          <button
+            onClick={isRunning ? handleStop : handleRun}
+            disabled={!isRunning && !inputPrompt.trim()}
+            style={{
+              background: isRunning
+                ? 'hsl(var(--error))'
+                : inputPrompt.trim()
+                  ? 'hsl(var(--star))'
+                  : 'hsl(0 0% 100% / 0.12)',
+              border: 'none',
+              borderRadius: 7,
+              padding: '7px 14px',
+              cursor: (!isRunning && !inputPrompt.trim()) ? 'not-allowed' : 'pointer',
+              color: isRunning || inputPrompt.trim() ? 'hsl(24 35% 16%)' : 'hsl(var(--chalk-dim))',
+              fontWeight: 700,
+              fontSize: 12,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              transition: 'all 0.15s',
+              opacity: (!isRunning && !inputPrompt.trim()) ? 0.6 : 1,
+            }}
+          >
+            {isRunning
+              ? <><Square size={12} /> Recess!</>
+              : <><Bell size={12} /> Ring the bell</>}
+          </button>
+        </div>
       </div>
 
       {/* Examples */}
@@ -270,7 +277,7 @@ export function LegendPanel() {
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--foreground))';
-                (e.currentTarget).style.borderColor = 'hsl(var(--captain) / 0.4)';
+                (e.currentTarget).style.borderColor = 'hsl(var(--primary) / 0.5)';
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget).style.color = 'hsl(var(--muted-foreground))';

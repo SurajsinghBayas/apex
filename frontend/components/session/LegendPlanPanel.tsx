@@ -53,23 +53,23 @@ export function LegendPlanPanel() {
               display:      'inline-block',
             }}
           />
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: 'hsl(var(--foreground))',
+                fontFamily: 'var(--font-display)',
+              }}
+            >
+              Assignments
+            </span>
           <span
             style={{
-              fontSize:   12,
-              fontWeight: 600,
-              color:      'hsl(var(--foreground))',
-              fontFamily: 'var(--font-display)',
+              fontSize: 11,
+              color: 'hsl(var(--muted-foreground))',
             }}
           >
-            Task Plan
-          </span>
-          <span
-            style={{
-              fontSize:  11,
-              color:     'hsl(var(--muted-foreground))',
-            }}
-          >
-            {decomposedTasks.length} task{decomposedTasks.length !== 1 ? 's' : ''}
+            {decomposedTasks.length} assignment{decomposedTasks.length !== 1 ? 's' : ''}
           </span>
         </div>
         <span style={{ color: 'hsl(var(--muted-foreground))' }}>

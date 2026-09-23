@@ -59,7 +59,7 @@ export default function ProjectsPage() {
         <EmptyState
           icon={FolderOpen}
           headline="No teams yet"
-          description="Create a team to organise your anchors and run missions."
+          description="Open a classroom to seat your students and start lessons."
           action={
             <Link
               href="/onboarding"
@@ -146,14 +146,14 @@ function TeamCard({
             {name}
           </h3>
           <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-            Legend + {anchors} anchor{anchors !== 1 ? 's' : ''}
+            Teacher + {anchors} student{anchors !== 1 ? 's' : ''}
           </p>
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <Users size={12} /> {anchors} anchor{anchors !== 1 ? 's' : ''}
+          <Users size={12} /> {anchors} student{anchors !== 1 ? 's' : ''}
         </span>
         <span>Last run {lastRun}</span>
       </div>
@@ -178,7 +178,7 @@ function TeamCard({
             cursor: 'pointer',
           }}
         >
-          <Play size={11} fill="currentColor" /> Run mission
+          <Play size={11} fill="currentColor" /> Start class
         </Link>
         <Link
           href="/dashboard/anchors"

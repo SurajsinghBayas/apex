@@ -3,6 +3,8 @@ import { streamOpenAI }     from './providers/openai.js';
 import { streamAnthropic }  from './providers/anthropic.js';
 import { streamOllama }     from './providers/ollama.js';
 import { streamOpenRouter } from './providers/openrouter.js';
+import { streamBedrock }  from './providers/bedrock.js';
+import { streamGroq }     from './providers/groq.js';
 import { streamCustom }     from './providers/custom.js';
 
 export const modelRouter = {
@@ -13,6 +15,8 @@ export const modelRouter = {
       case 'openrouter': return streamOpenRouter(config, messages);
       case 'ollama':     return streamOllama(config, messages);
       case 'custom':     return streamCustom(config, messages);
+      case 'bedrock':    return streamBedrock(config, messages);
+      case 'groq':       return streamGroq(config, messages);
       default: throw new ModelRouterError(`Unknown provider: ${(config as any).provider}`, (config as any).provider, 'unknown', false);
     }
   },

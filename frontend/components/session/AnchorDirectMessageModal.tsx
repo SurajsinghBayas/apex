@@ -41,13 +41,13 @@ export function AnchorDirectMessageModal() {
     await new Promise((r) => setTimeout(r, 500)); // simulate network
 
     updateAnchor(editingAnchorId!, {
-      output: (anchor?.output ?? '') + `\n\n---\n**[Direct Message from User]:** ${message.trim()}\n\n*[Anchor response would appear here in V2 with backend integration]*`,
+      output: (anchor?.output ?? '') + `\n\n---\n**[Note passed in class]:** ${message.trim()}\n\n*[Anchor response would appear here in V2 with backend integration]*`,
     });
 
     addNotification({
       type:    'success',
       title:   'Message sent',
-      message: `Direct message delivered to ${anchor?.name ?? 'anchor'}`,
+      message: `Note passed to ${anchor?.name ?? 'student'}`,
     });
 
     setMessage('');
@@ -134,7 +134,7 @@ export function AnchorDirectMessageModal() {
               <Bot size={16} color={accentColor} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'white' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                 {anchor.name}
               </div>
               <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
@@ -169,7 +169,7 @@ export function AnchorDirectMessageModal() {
           }}
         >
           {[
-            { id: 'message' as Tab, icon: MessageSquare, label: 'Direct Message' },
+            { id: 'message' as Tab, icon: MessageSquare, label: 'Pass a Note' },
             { id: 'inject'  as Tab, icon: FlaskConical,  label: 'Context Injection' },
           ].map(({ id, icon: Icon, label }) => (
             <button
@@ -206,23 +206,23 @@ export function AnchorDirectMessageModal() {
                 style={{
                   display:      'flex',
                   gap:          8,
-                  background:   'hsl(200,80%,10%)',
-                  border:       '1px solid hsl(200,80%,30% / 0.4)',
+                  background:   'hsl(var(--info) / 0.08)',
+                  border:       '1px solid hsl(var(--info) / 0.35)',
                   borderRadius: '8px',
                   padding:      '10px 12px',
                 }}
               >
-                <Info size={13} color="hsl(200,80%,60%)" style={{ flexShrink: 0, marginTop: 1 }} />
-                <p style={{ fontSize: 12, color: 'hsl(200,60%,70%)', lineHeight: 1.5 }}>
-                  This message goes directly to <strong style={{ color: 'white' }}>{anchor.name}</strong>,
-                  bypassing the Legend orchestrator. Use this to give the anchor additional instructions mid-run.
+                <Info size={13} color="hsl(var(--info))" style={{ flexShrink: 0, marginTop: 1 }} />
+                <p style={{ fontSize: 12, color: 'hsl(var(--foreground))', lineHeight: 1.5 }}>
+                  This message goes directly to <strong>{anchor.name}</strong>,
+                  slipped straight to this desk, past the Teacher. Use it to give extra instructions mid-lesson.
                 </p>
               </div>
 
               {/* Current anchor context preview */}
               <div>
                 <label style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-                  ANCHOR CURRENT OUTPUT PREVIEW
+                  STUDENT'S NOTEBOOK PREVIEW
                 </label>
                 <div
                   style={{
@@ -260,7 +260,7 @@ export function AnchorDirectMessageModal() {
                     border:       `1.5px solid ${message ? accentColor + '80' : 'hsl(var(--border))'}`,
                     borderRadius: '10px',
                     padding:      '12px',
-                    color:        'white',
+                    color:        'hsl(var(--foreground))',
                     fontSize:     13,
                     resize:       'vertical',
                     outline:      'none',
@@ -281,7 +281,7 @@ export function AnchorDirectMessageModal() {
                   border:       'none',
                   borderRadius: '10px',
                   padding:      '12px',
-                  color:        'white',
+                  color:        'hsl(var(--primary-foreground))',
                   fontWeight:   700,
                   fontSize:     14,
                   cursor:       (!message.trim() || sending) ? 'not-allowed' : 'pointer',
@@ -305,15 +305,15 @@ export function AnchorDirectMessageModal() {
                 style={{
                   display:      'flex',
                   gap:          8,
-                  background:   'hsl(38,80%,10%)',
-                  border:       '1px solid hsl(38,92%,55% / 0.3)',
+                  background:   'hsl(var(--warning) / 0.08)',
+                  border:       '1px solid hsl(var(--warning) / 0.35)',
                   borderRadius: '8px',
                   padding:      '10px 12px',
                 }}
               >
                 <FlaskConical size={13} color="hsl(38,92%,60%)" style={{ flexShrink: 0, marginTop: 1 }} />
-                <p style={{ fontSize: 12, color: 'hsl(38,70%,70%)', lineHeight: 1.5 }}>
-                  <strong style={{ color: 'white' }}>Live context injection</strong> modifies this anchor&apos;s system prompt
+                <p style={{ fontSize: 12, color: 'hsl(var(--foreground))', lineHeight: 1.5 }}>
+                  <strong>Live context injection</strong> slips new instructions into this student's notebook
                   mid-session without stopping the run. Use carefully — bad inputs can corrupt anchor output.
                 </p>
               </div>
@@ -358,7 +358,7 @@ export function AnchorDirectMessageModal() {
                     border:       `1.5px solid ${contextPatch ? 'hsl(38,92%,55% / 0.6)' : 'hsl(var(--border))'}`,
                     borderRadius: '10px',
                     padding:      '12px',
-                    color:        'white',
+                    color:        'hsl(var(--foreground))',
                     fontSize:     13,
                     resize:       'vertical',
                     outline:      'none',

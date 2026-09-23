@@ -15,11 +15,11 @@ export default function DashboardPage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 28, gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--font-display)', color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', marginBottom: 4 }}>
-            Teams
+          <h1 className="font-hand" style={{ fontSize: 32, fontWeight: 700, color: 'hsl(var(--foreground))', marginBottom: 0, lineHeight: 1 }}>
+            Classrooms
           </h1>
           <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
-            {MOCK_TEAMS.length} team{MOCK_TEAMS.length !== 1 ? 's' : ''} · pick one to run a mission
+            {MOCK_TEAMS.length} classroom{MOCK_TEAMS.length !== 1 ? 's' : ''} · pick one to start a lesson
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export default function DashboardPage() {
             cursor: 'pointer',
           }}
         >
-          + New Team
+          + New Classroom
         </Link>
       </div>
 
@@ -85,19 +85,19 @@ export default function DashboardPage() {
                   {team.name}
                 </div>
                 <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-                  Legend + {team.anchors} anchors
+                  Teacher + {team.anchors} students
                 </div>
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: 14, fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Users size={11} /> {team.anchors} anchors
+                <Users size={11} /> {team.anchors} students
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Zap size={11} /> {team.missions} missions
+                <Zap size={11} /> {team.missions} lessons
               </span>
-              <span>Last run {team.lastRun}</span>
+              <span>Last class {team.lastRun}</span>
             </div>
 
             <div style={{ display: 'flex', gap: 8 }}>
@@ -120,7 +120,7 @@ export default function DashboardPage() {
                   cursor: 'pointer',
                 }}
               >
-                <Play size={11} fill="currentColor" /> Run mission
+                <Play size={11} fill="currentColor" /> Start class
               </Link>
               <Link
                 href="/dashboard/anchors"
@@ -192,8 +192,8 @@ export default function DashboardPage() {
 
       {/* Quick links */}
       <div style={{ marginTop: 40, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-        <QuickLink href="/session/new" label="→ Start a new mission" />
-        <QuickLink href="/dashboard/anchors" label="→ Manage anchors" />
+        <QuickLink href="/session/new" label="→ Start a new class" />
+        <QuickLink href="/dashboard/anchors" label="→ Take attendance" />
         <QuickLink href="/settings/models" label="→ Configure models" />
         <QuickLink href="/audit" label="→ View audit log" />
       </div>

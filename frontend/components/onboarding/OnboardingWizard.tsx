@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { useUserMode, type UserMode } from '@/hooks/useUserMode';
 import {
   Crown,
   Users,
@@ -14,35 +15,16 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-type Mode = 'non-technical' | 'technical';
-
-interface AnchorPick {
-  id: string;
-  name: string;
-  role: string;
-  desc: string;
-  kind: 'technical' | 'non-technical' | 'both';
-}
-
-const ANCHOR_LIBRARY: AnchorPick[] = [
-  { id: 'researcher', name: 'Researcher',  role: 'researcher',  kind: 'both',          desc: 'Finds and summarizes information from multiple sources.' },
-  { id: 'writer',     name: 'Writer',      role: 'writer',      kind: 'non-technical', desc: 'Crafts clear, engaging written content.' },
-  { id: 'analyst',    name: 'Analyst',     role: 'analyst',     kind: 'non-technical', desc: 'Turns data and research into insights and reports.' },
-  { id: 'marketer',   name: 'Marketer',    role: 'marketer',    kind: 'non-technical', desc: 'Positioning, messaging, and go-to-market copy.' },
-  { id: 'coder',      name: 'Coder',       role: 'coder',       kind: 'technical',     desc: 'Writes, reviews, and debugs code.' },
-  { id: 'reviewer',   name: 'Reviewer',    role: 'critic',      kind: 'technical',     desc: 'Reviews architecture, security, and code quality.' },
-  { id: 'devops',     name: 'DevOps',      role: 'devops',      kind: 'technical',     desc: 'CI/CD, infra, and deployment guidance.' },
-  { id: 'critic',     name: 'Critic',      role: 'critic',      kind: 'both',          desc: 'Challenges assumptions and improves the final output.' },
-];
+type Mode = UserMode;
 
 const MODE_COPY: Record<Mode, { title: string; sub: string }> = {
-  'non-technical': {
-    title: 'Just tell the captain what you need',
-    sub:   'Legend handles planning, delegation, and synthesis. You only see the result.',
+  simple: {
+    title: 'Just tell the teacher what is due',
+    sub:   'The teacher handles planning, seating, and grading. You only see the report card.',
   },
-  technical: {
-    title: 'Full control room access',
-    sub:   'Inspect the task graph, inject context mid-run, and tune every anchor.',
+  pro: {
+    title: "Full teacher's lounge access",
+    sub:   'Inspect the seating map, pass notes mid-class, and interview every student.',
   },
 };
 
@@ -50,33 +32,23 @@ export function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep]         = useState(0);
   const [direction, setDirection] = useState(1);
-  const [mode, setMode]         = useState<Mode>('non-technical');
+  const { mode, setMode }         = useUserMode();
   const [teamName, setTeamName] = useState('');
-  const [captainName, setCaptainName] = useState('Legend');
-  const [selected, setSelected] = useState<string[]>(['researcher', 'writer']);
+  const [captainName, setCaptainName] = useState('Teacher');
   const [firstTask, setFirstTask] = useState('');
 
-  const steps = ['Choose mode', 'Name your team', 'Pick anchors', 'First mission'];
+  const steps = ['Choose mode', 'Name your class', 'First lesson'];
   const canNext =
     step === 0 ? true
     : step === 1 ? teamName.trim().length >= 2
-    : step === 2 ? selected.length >= 2
     : firstTask.trim().length >= 10;
 
-  function goNext() { setDirection(1); setStep((s) => Math.min(s + 1, 3)); }
+  function goNext() { setDirection(1); setStep((s) => Math.min(s + 1, 2)); }
   function goBack() { setDirection(-1); setStep((s) => Math.max(s - 1, 0)); }
-
-  function toggleAnchor(id: string) {
-    setSelected((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
-  }
 
   function handleLaunch() {
     router.push('/session/new');
   }
-
-  const visibleAnchors = ANCHOR_LIBRARY.filter(
-    (a) => a.kind === 'both' || a.kind === mode,
-  );
 
   return (
     <div
@@ -135,18 +107,9 @@ export function OnboardingWizard() {
               />
             )}
             {step === 2 && (
-              <StepAnchors
-                anchors={visibleAnchors}
-                selected={selected}
-                onToggle={toggleAnchor}
-                mode={mode}
-              />
-            )}
-            {step === 3 && (
               <StepMission
                 teamName={teamName}
                 captainName={captainName}
-                count={selected.length}
                 task={firstTask}
                 setTask={setFirstTask}
                 mode={mode}
@@ -179,7 +142,7 @@ export function OnboardingWizard() {
           </button>
         )}
         <button
-          onClick={step < 3 ? goNext : handleLaunch}
+          onClick={step < 2 ? goNext : handleLaunch}
           disabled={!canNext}
           style={{
             flex: 1,
@@ -199,16 +162,16 @@ export function OnboardingWizard() {
             transition: 'all 0.15s',
           }}
         >
-          {step < 3 ? (
+          {step < 2 ? (
             <>Continue <ChevronRight size={15} /></>
           ) : (
-            <><Sparkles size={15} /> Launch mission</>
+            <><Sparkles size={15} /> Start class</>
           )}
         </button>
       </div>
 
       <p style={{ marginTop: 16, fontSize: 12, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)' }}>
-        Step {step + 1} of 4 · {steps[step]}
+        Step {step + 1} of 3 · {steps[step]}
       </p>
     </div>
   );
@@ -220,17 +183,17 @@ function StepMode({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void })
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ textAlign: 'center' }}>
         <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
-          How do you want to work?
+          How tech-savvy are you?
         </h1>
         <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-          Pick a mode. You can switch later.
+          This tunes the whole classroom to you. Switch anytime in Settings.
         </p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-        {(['non-technical', 'technical'] as Mode[]).map((m) => {
+        {(['simple', 'pro'] as Mode[]).map((m) => {
           const active = mode === m;
-          const Icon = m === 'technical' ? Terminal : MessageSquare;
+          const Icon = m === 'pro' ? Terminal : MessageSquare;
           return (
             <button
               key={m}
@@ -281,7 +244,7 @@ function StepMode({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void })
                 )}
               </div>
               <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)', textTransform: 'capitalize' }}>
-                {m.replace('-', ' ')}
+                {m === 'pro' ? 'Pro — I’m tech-savvy' : 'Simple — just make it work'}
               </div>
               <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', lineHeight: 1.6 }}>
                 {MODE_COPY[m].sub}
@@ -294,7 +257,7 @@ function StepMode({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void })
   );
 }
 
-/* ── Step 1: team + captain ───────────────────────────────── */
+/* ── Step 1: class + teacher ───────────────────────────────── */
 function StepTeam({
   teamName, setTeamName, captainName, setCaptainName, mode,
 }: {
@@ -308,7 +271,7 @@ function StepTeam({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ textAlign: 'center' }}>
         <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
-          Name your team
+          Name your class
         </h1>
         <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
           {MODE_COPY[mode].title}
@@ -317,13 +280,13 @@ function StepTeam({
 
       <label style={{ display: 'block' }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', display: 'block', marginBottom: 6 }}>
-          TEAM NAME
+          CLASS NAME
         </span>
         <input
           autoFocus
           value={teamName}
           onChange={(e) => setTeamName(e.target.value)}
-          placeholder="e.g. Content Lab, Launch Squad, Research Cell"
+          placeholder="e.g. Paper Sales, Rabies Awareness, Finer Things Club"
           style={inputStyle}
         />
       </label>
@@ -353,109 +316,13 @@ function StepTeam({
   );
 }
 
-/* ── Step 2: anchors ──────────────────────────────────────── */
-function StepAnchors({
-  anchors, selected, onToggle, mode,
-}: {
-  anchors: AnchorPick[];
-  selected: string[];
-  onToggle: (id: string) => void;
-  mode: Mode;
-}) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ textAlign: 'center' }}>
-        <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
-          Pick your anchors
-        </h1>
-        <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-          {mode === 'technical'
-            ? 'Technical specialists the captain can call on.'
-            : 'Friendly specialists — no config needed.'}{' '}
-          Choose at least two.
-        </p>
-      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
-        {anchors.map((a) => {
-          const active = selected.includes(a.id);
-          return (
-            <button
-              key={a.id}
-              onClick={() => onToggle(a.id)}
-              style={{
-                textAlign: 'left',
-                background: active ? 'hsl(var(--member) / 0.08)' : 'hsl(var(--card))',
-                border: `1.5px solid ${active ? 'hsl(var(--member) / 0.5)' : 'hsl(var(--border))'}`,
-                borderRadius: 12,
-                padding: '14px',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                transition: 'all 0.15s',
-                position: 'relative',
-              }}
-            >
-              {active && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 10,
-                    right: 10,
-                    width: 18,
-                    height: 18,
-                    borderRadius: '50%',
-                    background: 'hsl(var(--member))',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Check size={10} color="hsl(var(--background))" strokeWidth={3} />
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Users size={14} color={active ? 'hsl(var(--member))' : 'hsl(var(--muted-foreground))'} />
-                <span style={{ fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)' }}>{a.name}</span>
-              </div>
-              <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>{a.desc}</p>
-              <span
-                style={{
-                  alignSelf: 'flex-start',
-                  fontSize: 9,
-                  fontFamily: 'var(--font-mono)',
-                  padding: '2px 7px',
-                  borderRadius: 100,
-                  background: a.kind === 'technical' ? 'hsl(var(--indigo) / 0.12)' : 'hsl(var(--teal) / 0.12)',
-                  color: a.kind === 'technical' ? 'hsl(var(--indigo))' : 'hsl(var(--teal))',
-                  border: `1px solid ${a.kind === 'technical' ? 'hsl(var(--indigo) / 0.3)' : 'hsl(var(--teal) / 0.3)'}`,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                {a.kind === 'both' ? 'general' : a.kind}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <p style={{ fontSize: 12, color: 'hsl(var(--member))', textAlign: 'center' }}>
-        {selected.length} anchor{selected.length !== 1 ? 's' : ''} selected
-        {selected.length < 2 && ' · pick one more'}
-      </p>
-    </div>
-  );
-}
-
-/* ── Step 3: first mission ────────────────────────────────── */
+/* ── Step 3: first lesson ────────────────────────────────── */
 function StepMission({
-  teamName, captainName, count, task, setTask, mode,
+  teamName, captainName, task, setTask, mode,
 }: {
   teamName: string;
   captainName: string;
-  count: number;
   task: string;
   setTask: (v: string) => void;
   mode: Mode;
@@ -464,10 +331,10 @@ function StepMission({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ textAlign: 'center' }}>
         <h1 style={{ fontSize: 30, fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: 8 }}>
-          Give {captainName || 'Legend'} its first mission
+          Give {captainName || 'Teacher'} the first assignment
         </h1>
         <p style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-          {teamName || 'Your team'} · {count} anchors · {mode === 'technical' ? 'control room' : 'simple'} mode
+          {teamName || 'Your class'} · students seat themselves · {mode === 'pro' ? 'honors' : 'homeroom'} mode
         </p>
       </div>
 
@@ -476,7 +343,7 @@ function StepMission({
         value={task}
         onChange={(e) => setTask(e.target.value)}
         placeholder={
-          mode === 'technical'
+          mode === 'pro'
             ? 'e.g. Audit our auth flow for security issues and propose fixes…'
             : 'e.g. Research our top 3 competitors and write a short positioning brief…'
         }

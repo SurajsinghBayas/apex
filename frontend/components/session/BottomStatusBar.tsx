@@ -2,6 +2,7 @@
 
 import { useAnchorStore } from '@/store/anchorStore';
 import { useSessionStore } from '@/store/sessionStore';
+import { useUserMode } from '@/hooks/useUserMode';
 import { Crown } from 'lucide-react';
 
 export function BottomStatusBar() {
@@ -11,11 +12,12 @@ export function BottomStatusBar() {
   const totalCostUsd  = useSessionStore((s) => s.totalCostUsd ?? 0);
   const status        = useSessionStore((s) => s.status);
   const mergeStrategy = useSessionStore((s) => s.mergeStrategy) ?? 'sequential';
+  const { isPro }     = useUserMode();
 
   const anchors = Object.values(anchorMap);
-  const running = anchors.filter((a) => a.status === 'running').length;
-  const done    = anchors.filter((a) => a.status === 'done').length;
-  const failed  = anchors.filter((a) => a.status === 'error').length;
+  const working = anchors.filter((a) => a.status === 'running').length;
+  const starred = anchors.filter((a) => a.status === 'done').length;
+  const help = anchors.filter((a) => a.status === 'error').length;
 
   return (
     <div
@@ -33,7 +35,7 @@ export function BottomStatusBar() {
         userSelect: 'none',
       }}
     >
-      {/* Captain segment */}
+      {/* Teacher segment */}
       <div
         style={{
           display: 'flex',
@@ -48,17 +50,21 @@ export function BottomStatusBar() {
         }}
       >
         <Crown size={10} />
-        LEGEND
+        HOMEROOM
       </div>
 
       {[
         anchors.length > 0
-          ? `${running} running · ${done} done${failed > 0 ? ` · ${failed} failed` : ''}`
-          : 'No anchors',
-        `${totalTokens.toLocaleString()} tokens`,
-        `$${totalCostUsd.toFixed(4)}`,
-        `merge: ${mergeStrategy}`,
-        sessionId ? `sid: ${sessionId.slice(0, 8)}` : 'no session',
+          ? `${working} working · ${starred} gold stars${help > 0 ? ` · ${help} need help` : ''}`
+          : 'Empty classroom',
+        ...(isPro
+          ? [
+              `${totalTokens.toLocaleString()} pencils`,
+              `$${totalCostUsd.toFixed(4)}`,
+              `grading: ${mergeStrategy}`,
+              sessionId ? `class: ${sessionId.slice(0, 8)}` : 'no class',
+            ]
+          : []),
       ].map((seg, i) => (
         <div
           key={i}

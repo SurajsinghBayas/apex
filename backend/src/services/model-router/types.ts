@@ -1,4 +1,4 @@
-export type Provider = 'openai' | 'anthropic' | 'openrouter' | 'ollama' | 'custom';
+export type Provider = 'openai' | 'anthropic' | 'openrouter' | 'ollama' | 'custom' | 'bedrock' | 'groq';
 
 export interface ModelConfig {
   provider:     Provider;

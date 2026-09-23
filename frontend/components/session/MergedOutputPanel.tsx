@@ -1,7 +1,7 @@
 'use client';
 
 import { useSessionStore } from '@/store/sessionStore';
-import { Crown, Copy, Check } from 'lucide-react';
+import { Copy, Check, Sparkles, Crown } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 
@@ -23,20 +23,46 @@ export function MergedOutputPanel() {
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="ruled-paper"
       style={{
-        border: '1px solid hsl(var(--captain) / 0.25)',
-        borderRadius: 12,
-        background: 'hsl(var(--surface))',
+        border: '1px solid hsl(var(--border-strong))',
+        borderRadius: 8,
         overflow: 'hidden',
         flexShrink: 0,
+        boxShadow: '0 8px 20px hsl(24 30% 20% / 0.12)',
+        position: 'relative',
       }}
     >
+      {/* Grade stamp */}
+      <div
+        className="animate-star-pop"
+        style={{
+          position: 'absolute',
+          top: 10,
+          right: 12,
+          width: 52,
+          height: 52,
+          borderRadius: '50%',
+          border: '3px double hsl(var(--error))',
+          color: 'hsl(var(--error))',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: 'var(--font-hand)',
+          fontWeight: 700,
+          fontSize: 22,
+          transform: 'rotate(10deg)',
+          background: 'hsl(var(--card) / 0.7)',
+          zIndex: 1,
+        }}
+      >
+        A+
+      </div>
       {/* Header */}
       <div
         style={{
           padding: '12px 16px',
-          background: 'hsl(var(--captain) / 0.06)',
-          borderBottom: '1px solid hsl(var(--captain) / 0.18)',
+          borderBottom: '2px solid hsl(var(--error) / 0.35)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -48,29 +74,30 @@ export function MergedOutputPanel() {
               width: 28,
               height: 28,
               borderRadius: 8,
-              background: 'hsl(var(--captain) / 0.12)',
-              border: '1px solid hsl(var(--captain) / 0.3)',
+              background: 'hsl(var(--star) / 0.15)',
+              border: '1px solid hsl(var(--star) / 0.5)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'hsl(var(--captain))',
+              color: 'hsl(32 100% 32%)',
             }}
           >
             <Crown size={14} />
           </div>
           <div>
             <h3
+              className="font-hand"
               style={{
-                fontSize: 13,
+                fontSize: 22,
                 fontWeight: 700,
                 color: 'hsl(var(--foreground))',
-                fontFamily: 'var(--font-display)',
+                lineHeight: 1,
               }}
             >
-              Captain&apos;s Final Answer
+              Report Card
             </h3>
             <p style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>
-              Synthesized from all anchors
+              Graded by the Teacher · <Sparkles size={9} style={{ display: 'inline', color: 'hsl(var(--star))' }} /> gold star work
             </p>
           </div>
         </div>

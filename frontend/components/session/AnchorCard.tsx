@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useAnchorStore } from '@/store/anchorStore';
 import { useUiStore } from '@/store/uiStore';
+import { useUserMode } from '@/hooks/useUserMode';
 import { AnchorStatusDot } from './AnchorStatusDot';
-import { ChevronDown, ChevronUp, MessageSquare } from 'lucide-react';
+import { ChevronDown, ChevronUp, MessageSquare, Sparkles } from 'lucide-react';
+import { providerMeta } from '@/lib/providers';
 
 interface AnchorCardProps {
   anchorId: string;
@@ -21,6 +23,7 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
 
   const anchor    = useAnchorStore((s) => s.anchors[anchorId]);
   const openModal = useUiStore((s) => s.openModal);
+  const { isPro } = useUserMode();
 
   if (!anchor) return null;
 
@@ -39,20 +42,33 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
 
   return (
     <div
-      className="animate-stagger-in"
+      className="animate-stagger-in index-card"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
         animationDelay: `${delay}ms`,
-        border:         `1px solid ${borderColor}`,
-        borderRadius:   '12px',       // rounded-xl per spec
-        background:     'hsl(var(--card))',
-        overflow:       'hidden',
-        transition:     'border-color 0.25s',
-        display:        'flex',
-        flexDirection:  'column',
+        border: `1px solid ${borderColor}`,
+        borderRadius: '6px',
+        overflow: 'hidden',
+        transition: 'border-color 0.25s',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative',
+        transform: 'rotate(-0.3deg)',
       }}
     >
+      {/* Tape corner */}
+      <span
+        className="tape-strip"
+        aria-hidden
+        style={{
+          position: 'absolute',
+          top: -10,
+          left: '50%',
+          transform: 'translateX(-50%) rotate(2deg)',
+          zIndex: 1,
+        }}
+      />
       {/* ── Status accent bar ── */}
       <div
         style={{
@@ -75,11 +91,40 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
 
         {/* Name + model */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 600, fontSize: 13, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
-            {anchor.name}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="font-hand" style={{ fontWeight: 700, fontSize: 19, color: 'hsl(var(--foreground))', lineHeight: 1.1 }}>
+              {anchor.name}
+            </div>
+            {isDone && (
+              <span className="animate-star-pop" title="Gold star — nicely done" style={{ display: 'inline-flex', color: 'hsl(var(--star))', flexShrink: 0 }}>
+                <Sparkles size={14} />
+              </span>
+            )}
           </div>
-          <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)', marginTop: 1 }}>
-            {anchor.model}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, minWidth: 0 }}>
+            {isPro && anchor.provider && (
+              <span
+                style={{
+                  padding: '1px 7px',
+                  borderRadius: 4,
+                  fontSize: 9,
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-mono)',
+                  background: providerMeta(anchor.provider).bg,
+                  color: providerMeta(anchor.provider).color,
+                  border: `1px solid ${providerMeta(anchor.provider).color}30`,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                {providerMeta(anchor.provider).label}
+              </span>
+            )}
+            {isPro && (
+              <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-mono)', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={anchor.model}>
+                {anchor.model}
+              </div>
+            )}
           </div>
         </div>
 
@@ -88,23 +133,24 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
           <button
             onClick={() => openModal('anchor-detail', anchorId)}
             style={{
-              display:      'flex',
-              alignItems:   'center',
-              gap:          4,
-              padding:      '4px 10px',
-              background:   'hsl(var(--surface))',
-              border:       '1px solid hsl(var(--border))',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              padding: '4px 10px',
+              background: 'hsl(var(--surface))',
+              border: '1px solid hsl(var(--border))',
               borderRadius: '6px',
-              cursor:       'pointer',
-              fontSize:     11,
-              fontWeight:   500,
-              color:        'hsl(var(--muted-foreground))',
-              transition:   'all 0.15s',
-              whiteSpace:   'nowrap',
+              cursor: 'pointer',
+              fontSize: 11,
+              fontWeight: 500,
+              color: 'hsl(var(--muted-foreground))',
+              transition: 'all 0.15s',
+              whiteSpace: 'nowrap',
             }}
+            title="Slip this student a note"
           >
             <MessageSquare size={11} />
-            Send a message
+            Pass a note
           </button>
         )}
 
@@ -153,7 +199,7 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
         >
           {anchor.output || (
             <span style={{ opacity: 0.5 }}>
-              {isRunning ? 'Receiving response…' : 'Waiting for task…'}
+              {isRunning ? 'Scribbling away…' : 'Waiting for the bell…'}
             </span>
           )}
           {/* Streaming cursor — only while running, at end of text */}
@@ -184,8 +230,8 @@ export function AnchorCard({ anchorId, delay = 0 }: AnchorCardProps) {
           </div>
         )}
 
-        {/* Token count (shown when expanded or done) */}
-        {(expanded || isDone) && anchor.tokenCount > 0 && (
+        {/* Token count — pro users only */}
+        {isPro && (expanded || isDone) && anchor.tokenCount > 0 && (
           <div
             style={{
               marginTop:   6,

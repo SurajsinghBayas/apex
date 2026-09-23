@@ -1,4 +1,5 @@
 research_opportunities.md
 backend/.env
 backend/node_modules
-
+backend/dist
+.DS_Store

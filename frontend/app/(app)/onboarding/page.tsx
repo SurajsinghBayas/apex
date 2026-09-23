@@ -3,7 +3,7 @@ import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard';
 
 export const metadata: Metadata = {
   title: 'Get Started — Apex',
-  description: 'Set up your first project and agents in under 90 seconds',
+  description: 'Set up your first class and students in under 90 seconds',
 };
 
 // Onboarding page — renders with its own full-screen layout (no sidebar).

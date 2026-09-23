@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 // Status cycle: idle → planning → running → merging → done → failed → reconnecting
+// awaiting_clarification: Teacher asked a question, waiting on the user
 export type SessionStatus =
   | 'idle'
   | 'planning'
@@ -9,12 +10,14 @@ export type SessionStatus =
   | 'merging'
   | 'done'
   | 'failed'
-  | 'reconnecting';
+  | 'reconnecting'
+  | 'awaiting_clarification';
 
 export interface TaskPlan {
   anchorId:  string;
   persona:   string;
   model:     string;
+  provider?:  string;
   task:      string;
   dependsOn?: string[];
 }

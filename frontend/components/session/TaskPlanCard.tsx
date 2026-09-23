@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { AnchorStatusDot } from './AnchorStatusDot';
+import { useUserMode } from '@/hooks/useUserMode';
 
 interface TaskPlanCardProps {
   index:       number;
@@ -23,6 +24,7 @@ export function TaskPlanCard({
   accentColor,
   status = 'idle',
 }: TaskPlanCardProps) {
+  const { isPro } = useUserMode();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -72,8 +74,12 @@ export function TaskPlanCard({
         <div style={{ marginTop: 4, fontSize: 11, color: accentColor, display: 'flex', alignItems: 'center', gap: 4 }}>
           <span style={{ color: 'hsl(var(--muted-foreground))' }}>→</span>
           <span style={{ fontWeight: 600 }}>{persona}</span>
-          <span style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'hsl(var(--muted-foreground))' }}>{model}</span>
+          {isPro && (
+            <>
+              <span style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'hsl(var(--muted-foreground))' }}>{model}</span>
+            </>
+          )}
         </div>
       </div>
     </motion.div>

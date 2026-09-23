@@ -15,11 +15,11 @@ import {
 import { useUiStore } from '@/store/uiStore';
 
 const NAV_ITEMS = [
-  { href: '/dashboard',         icon: LayoutGrid, label: 'Dashboard'   },
-  { href: '/session/new',       icon: PlayCircle, label: 'New Mission' },
-  { href: '/dashboard/anchors', icon: Users,      label: 'Team'        },
-  { href: '/settings/models',   icon: Cpu,        label: 'Models'      },
-  { href: '/audit',             icon: ScrollText, label: 'Audit Log'   },
+  { href: '/dashboard',         icon: LayoutGrid, label: 'Homeroom'      },
+  { href: '/session/new',       icon: PlayCircle, label: 'New Class'     },
+  { href: '/dashboard/anchors', icon: Users,      label: 'Class Roster'  },
+  { href: '/settings/models',   icon: Cpu,        label: 'Supply Closet' },
+  { href: '/audit',             icon: ScrollText, label: "Principal's Office" },
 ];
 
 function ApexMark({ size = 20 }: { size?: number }) {
@@ -79,31 +79,14 @@ export function Sidebar() {
           />
         </div>
         {sidebarOpen && (
-          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-            <span
-              style={{
-                fontSize: 16,
-                fontWeight: 800,
-                fontFamily: 'var(--font-display)',
-                color: 'hsl(var(--foreground))',
-                letterSpacing: '-0.02em',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Apex
-            </span>
-            <span
-              style={{
-                fontSize: 9,
-                fontFamily: 'var(--font-mono)',
-                color: 'hsl(var(--captain))',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-              }}
-            >
-              Team Captain
-            </span>
-          </div>
+            <div style={{ minWidth: 0 }}>
+              <div className="font-hand" style={{ fontSize: 22, fontWeight: 700, color: 'hsl(var(--foreground))', lineHeight: 1 }}>
+                Apex Paper Co.
+              </div>
+              <div style={{ fontSize: 10, color: 'hsl(var(--muted-foreground))' }}>
+                Class is in session
+              </div>
+            </div>
         )}
       </div>
 
@@ -141,11 +124,11 @@ export function Sidebar() {
               <Crown size={14} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
-                Legend
+              <div className="font-hand" style={{ fontSize: 20, fontWeight: 700, color: 'hsl(var(--foreground))', lineHeight: 1 }}>
+                Teacher
               </div>
               <div style={{ fontSize: 10, color: 'hsl(var(--muted-foreground))' }}>
-                Talk to the captain
+                Ask about anything
               </div>
             </div>
           </Link>

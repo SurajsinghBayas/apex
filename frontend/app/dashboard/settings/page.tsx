@@ -1,6 +1,7 @@
 'use client';
 
-import { Settings, Key, Bell, Palette, ExternalLink, Crown } from 'lucide-react';
+import { Settings, Key, Bell, Palette, ExternalLink, Crown, MessageSquare, Terminal } from 'lucide-react';
+import { useUserMode, type UserMode } from '@/hooks/useUserMode';
 
 const PROVIDER_CONFIGS = [
   { name: 'OpenAI',     key: 'OPENAI_API_KEY',     placeholder: 'sk-...',     docs: 'https://platform.openai.com/api-keys',   color: '#10a37f' },
@@ -11,6 +12,7 @@ const PROVIDER_CONFIGS = [
 ];
 
 export default function SettingsPage() {
+  const { mode, setMode } = useUserMode();
   return (
     <div style={{ padding: '28px 24px', maxWidth: 800 }}>
       {/* Header */}
@@ -20,9 +22,55 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 4 }}>
-          Manage API keys, preferences, and integrations
+          How tech-savvy are you? Tune the classroom to yourself.
         </p>
       </div>
+
+      {/* Experience mode — describes the USER, not the agents */}
+      <section style={{ marginBottom: 32 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+          <Crown size={15} color="hsl(var(--captain))" />
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
+            Your experience
+          </h2>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+          {([
+            { id: 'simple' as UserMode, icon: MessageSquare, title: 'Simple', desc: 'Plain language, best picks chosen for you. No jargon.' },
+            { id: 'pro' as UserMode, icon: Terminal, title: 'Pro', desc: 'Providers, model strings, system prompts, graphs, tokens.' },
+          ]).map(({ id, icon: Icon, title, desc }) => {
+            const active = mode === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setMode(id)}
+                style={{
+                  textAlign: 'left',
+                  background: active ? 'hsl(var(--captain) / 0.07)' : 'hsl(var(--card))',
+                  border: `1.5px solid ${active ? 'hsl(var(--captain) / 0.5)' : 'hsl(var(--border))'}`,
+                  borderRadius: 12,
+                  padding: '14px 16px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  transition: 'all 0.15s',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Icon size={15} color={active ? 'hsl(var(--captain))' : 'hsl(var(--muted-foreground))'} />
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'hsl(var(--foreground))', fontFamily: 'var(--font-display)' }}>
+                    {title}
+                  </span>
+                </div>
+                <span style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 }}>
+                  {desc}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Captain note */}
       <div
@@ -41,7 +89,7 @@ export default function SettingsPage() {
       >
         <Crown size={14} color="hsl(var(--captain))" style={{ flexShrink: 0 }} />
         <span>
-          <strong style={{ color: 'hsl(var(--foreground))' }}>Legend</strong> uses these providers to power your anchors.
+          <strong style={{ color: 'hsl(var(--foreground))' }}>Teacher</strong> stocks the supply closet that powers your students.
           Keys are encrypted at rest.
         </span>
       </div>
@@ -169,7 +217,7 @@ export default function SettingsPage() {
           }}
         >
           <div style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))' }}>
-            Mission completion and error notifications coming in Phase 2.
+            Report cards and detention slips notifications coming in Phase 2.
           </div>
         </div>
       </section>
