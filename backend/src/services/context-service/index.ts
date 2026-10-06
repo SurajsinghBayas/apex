@@ -7,7 +7,7 @@ function estimateTokens(text: string): number {
   if (!text) return 0;
   const words = text.trim().split(/\s+/).length;
   const codePunct = (text.match(/[{}();=<>[\]]/g) ?? []).length;
-  const cjk = (text.match(/[　-鿿가-힯一-⩭F]/g) ?? []).length;
+  const cjk = (text.match(/[　-鿿가-힣]/g) ?? []).length;
   return Math.ceil(words * 1.3 + codePunct * 0.7 + cjk * 1.0);
 }
 

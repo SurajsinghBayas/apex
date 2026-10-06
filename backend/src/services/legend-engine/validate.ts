@@ -51,7 +51,7 @@ export function validatePlan(
     throw new Error(`Legend created ${tasks.length} tasks — maximum is 8. Ask Legend to consolidate.`);
   }
 
-  const cycle = detectCycle(tasks.map((t) => ({ ...t, depends_on: t.depends_on ?? [], dependsOn: t.depends_on })));
+  const cycle = detectCycle(tasks.map((t) => ({ ...t, depends_on: t.depends_on ?? [], dependsOn: t.depends_on ?? [], status: 'pending' as const })));
   if (cycle) {
     throw new Error(`Task graph contains a cycle: ${cycle.join(' → ')}`);
   }

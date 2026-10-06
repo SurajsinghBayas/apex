@@ -1,5 +1,6 @@
 import { emitToSession } from '../../lib/sse.js';
-import { modelRouter, type Message, type ModelConfig } from '../model-router/index.js';
+import { modelRouter } from '../model-router/index.js';
+import type { ChatMessage as Message, ModelConfig } from '../model-router/types.js';
 import { WorkspaceError, editFile, globFiles, grep, listDir, readFile, writeFile } from '../workspace/fs.js';
 import type { WorkspaceRecord } from '../workspace/index.js';
 

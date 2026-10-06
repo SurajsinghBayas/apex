@@ -1,4 +1,4 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 
 export const sessionRedis = new Redis(process.env.REDIS_URL!, {
   maxRetriesPerRequest: 3,
@@ -12,8 +12,8 @@ export const bullmqRedis = new Redis(process.env.BULLMQ_REDIS_URL!, {
   enableReadyCheck: false,
 });
 
-sessionRedis.on('error', (err) => console.error('[sessionRedis]', err.message));
-bullmqRedis.on('error', (err) => console.error('[bullmqRedis]', err.message));
+sessionRedis.on('error', (err: Error) => console.error('[sessionRedis]', err.message));
+bullmqRedis.on('error', (err: Error) => console.error('[bullmqRedis]', err.message));
 
 export async function closeRedis(): Promise<void> {
   await sessionRedis.quit();
