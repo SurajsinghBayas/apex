@@ -1,44 +1,44 @@
 /* Design tokens — mirrors tokens.ts. Update both together. */
 :root {
   /* ── Surfaces ─────────────────────────────────────────────────────────────
-     Zinc-based neutral ramp. cream-* remapped to clean whites/light grays so
-     the whole component tree picks up the new look without a rename sweep. */
-  --apex-cream-50:  #FAFAFA;   /* app ground */
-  --apex-cream-100: #FFFFFF;   /* panels, cards */
-  --apex-cream-200: #F4F4F5;   /* inset areas, secondary surfaces */
-  --apex-cream-300: #E4E4E7;   /* hover, subtle dividers */
-  --apex-paper-100: #FFFFFF;   /* terminals, code editors */
-  --apex-paper-200: #FAFAFA;   /* secondary paper */
+     Warm-slate neutral ramp. Slightly warm-tinted so the office floor reads
+     like actual paper/desk surfaces rather than pure zinc. */
+  --apex-cream-50:  #F8F7F5;   /* app ground — warm off-white */
+  --apex-cream-100: #FFFFFE;   /* panels, cards — bright white */
+  --apex-cream-200: #F2F1EE;   /* inset areas, secondary surfaces */
+  --apex-cream-300: #E2DFD9;   /* hover, subtle dividers */
+  --apex-paper-100: #FDFCFA;   /* terminals, code editors */
+  --apex-paper-200: #F8F7F5;   /* secondary paper */
 
   /* ── Text ─────────────────────────────────────────────────────────────────
-     Near-black primary text, stepped zinc ramp for hierarchy. */
-  --apex-ink-900: #09090B;     /* primary text (zinc-950) */
-  --apex-ink-700: #3F3F46;     /* secondary text (zinc-700) */
-  --apex-ink-500: #71717A;     /* tertiary / hints (zinc-500) */
-  --apex-ink-300: #D4D4D8;     /* borders (zinc-300) */
-  --apex-ink-100: #F4F4F5;     /* faint dividers, inset fills (zinc-100) */
+     Near-black primary, warm slate tones for hierarchy. */
+  --apex-ink-900: #0C0A09;     /* primary text — warm black */
+  --apex-ink-700: #44403C;     /* secondary text — warm stone-700 */
+  --apex-ink-500: #78716C;     /* tertiary / hints — stone-500 */
+  --apex-ink-300: #D6D3D1;     /* borders — stone-300 */
+  --apex-ink-100: #F5F5F4;     /* faint dividers — stone-100 */
 
   /* ── Accents ──────────────────────────────────────────────────────────────
-     Per-agent identity colors. Modern, vibrant but not arcade-loud.
-     lemon = Apex brand primary (indigo). */
-  --apex-coral: #EF4444;       --apex-coral-light: #FEE2E2;
-  --apex-mint:  #10B981;       --apex-mint-light:  #D1FAE5;
-  --apex-sky:   #3B82F6;       --apex-sky-light:   #DBEAFE;
-  --apex-lemon: #6366F1;       --apex-lemon-light: #E0E7FF;   /* BRAND accent = indigo */
-  --apex-lilac: #A855F7;       --apex-lilac-light: #F3E8FF;
-  --apex-peach: #F59E0B;       --apex-peach-light: #FEF3C7;
+     Per-agent identity colors. Apex brand = violet (between indigo and purple).
+     Richer and more distinctive than plain indigo. */
+  --apex-coral: #F43F5E;       --apex-coral-light: #FFE4E6;   /* rose-500 */
+  --apex-mint:  #10B981;       --apex-mint-light:  #D1FAE5;   /* emerald-500 */
+  --apex-sky:   #0EA5E9;       --apex-sky-light:   #E0F2FE;   /* sky-500 */
+  --apex-lemon: #7C3AED;       --apex-lemon-light: #EDE9FE;   /* BRAND = violet-700 */
+  --apex-lilac: #C026D3;       --apex-lilac-light: #FAE8FF;   /* fuchsia-600 */
+  --apex-peach: #F59E0B;       --apex-peach-light: #FEF3C7;   /* amber-500 */
 
   /* ── Status ───────────────────────────────────────────────────────────────*/
-  --apex-status-idle:       #A1A1AA;
-  --apex-status-thinking:   #3B82F6;
-  --apex-status-working:    #6366F1;
-  --apex-status-waiting:    #F59E0B;
-  --apex-status-blocked:    #EF4444;
-  --apex-status-success:    #10B981;
-  --apex-status-ghost:      #E4E4E7;
-  --apex-status-compacting: #A855F7;
-  --apex-status-looping:    #F97316;
-  --apex-status-typing:     #06B6D4;
+  --apex-status-idle:       #A8A29E;   /* stone-400 — warm neutral */
+  --apex-status-thinking:   #0EA5E9;   /* sky-500 */
+  --apex-status-working:    #7C3AED;   /* violet-700 — matches brand */
+  --apex-status-waiting:    #F59E0B;   /* amber-500 */
+  --apex-status-blocked:    #F43F5E;   /* rose-500 */
+  --apex-status-success:    #10B981;   /* emerald-500 */
+  --apex-status-ghost:      #E7E5E4;   /* stone-200 */
+  --apex-status-compacting: #C026D3;   /* fuchsia-600 */
+  --apex-status-looping:    #F97316;   /* orange-500 */
+  --apex-status-typing:     #06B6D4;   /* cyan-500 */
 
   /* ── Spacing ──────────────────────────────────────────────────────────────*/
   --apex-space-0: 0px;
@@ -107,48 +107,48 @@
 }
 
 /* ── Dark theme ───────────────────────────────────────────────────────────────
-   Same semantic ramp, dark surfaces. Zinc-950 ground, layered upward.
-   Verified: primary text ≥ 11:1, borders ≥ 3:1. */
+   Warm-slate dark: deep warm neutrals rather than pure zinc.
+   Primary text ≥ 11:1, borders ≥ 3:1. */
 :root[data-apex-theme='dark'] {
-  /* Base surfaces */
-  --apex-cream-50:  #09090B;   /* zinc-950 — app ground */
-  --apex-cream-100: #18181B;   /* zinc-900 — panels */
-  --apex-cream-200: #27272A;   /* zinc-800 — hover, borders */
-  --apex-cream-300: #3F3F46;   /* zinc-700 — strong borders */
-  --apex-paper-100: #18181B;   /* terminals */
-  --apex-paper-200: #1C1C1F;
+  /* Base surfaces — warm slate-950/900/800 rather than zinc */
+  --apex-cream-50:  #0C0A09;   /* stone-950 — warm near-black ground */
+  --apex-cream-100: #1C1917;   /* stone-900 — panels */
+  --apex-cream-200: #292524;   /* stone-800 — hover, inset */
+  --apex-cream-300: #44403C;   /* stone-700 — strong borders */
+  --apex-paper-100: #1C1917;   /* terminals */
+  --apex-paper-200: #211E1C;
 
-  /* Text ramp — off-white, not glaring */
-  --apex-ink-900: #FAFAFA;     /* primary text */
-  --apex-ink-700: #A1A1AA;     /* secondary text */
-  --apex-ink-500: #71717A;     /* tertiary */
-  --apex-ink-300: #52525B;     /* borders ≥ 3:1 on dark ground */
-  --apex-ink-100: #3F3F46;     /* faint dividers */
+  /* Text ramp — warm off-white */
+  --apex-ink-900: #FAFAF9;     /* primary text — warm white */
+  --apex-ink-700: #A8A29E;     /* secondary text — stone-400 */
+  --apex-ink-500: #78716C;     /* tertiary — stone-500 */
+  --apex-ink-300: #57534E;     /* borders — stone-600 */
+  --apex-ink-100: #44403C;     /* faint dividers — stone-700 */
 
-  /* Accents — one notch lighter/softer for dark bg */
-  --apex-coral: #F87171;       --apex-coral-light: #450A0A;
-  --apex-mint:  #34D399;       --apex-mint-light:  #064E3B;
-  --apex-sky:   #60A5FA;       --apex-sky-light:   #1E3A5F;
-  --apex-lemon: #818CF8;       --apex-lemon-light: #1E1B4B;
-  --apex-lilac: #C084FC;       --apex-lilac-light: #3B0764;
-  --apex-peach: #FCD34D;       --apex-peach-light: #451A03;
+  /* Accents — lifted for dark bg, consistent with light brand hues */
+  --apex-coral: #FB7185;       --apex-coral-light: #4C0519;   /* rose */
+  --apex-mint:  #34D399;       --apex-mint-light:  #064E3B;   /* emerald */
+  --apex-sky:   #38BDF8;       --apex-sky-light:   #082F49;   /* sky */
+  --apex-lemon: #A78BFA;       --apex-lemon-light: #2E1065;   /* BRAND = violet-400 */
+  --apex-lilac: #E879F9;       --apex-lilac-light: #4A044E;   /* fuchsia */
+  --apex-peach: #FCD34D;       --apex-peach-light: #451A03;   /* amber */
 
-  /* Status — dark-tuned (same hue language) */
-  --apex-status-idle:       #71717A;
-  --apex-status-thinking:   #60A5FA;
-  --apex-status-working:    #818CF8;
+  /* Status — dark-tuned */
+  --apex-status-idle:       #78716C;
+  --apex-status-thinking:   #38BDF8;
+  --apex-status-working:    #A78BFA;
   --apex-status-waiting:    #FCD34D;
-  --apex-status-blocked:    #F87171;
+  --apex-status-blocked:    #FB7185;
   --apex-status-success:    #34D399;
-  --apex-status-ghost:      #3F3F46;
-  --apex-status-compacting: #C084FC;
+  --apex-status-ghost:      #44403C;
+  --apex-status-compacting: #E879F9;
   --apex-status-looping:    #FB923C;
   --apex-status-typing:     #22D3EE;
 
-  /* Shadows lift off dark surfaces more subtly */
-  --apex-shadow-hard: 0 1px 3px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.25);
-  --apex-shadow-sm:   0 1px 2px rgba(0,0,0,0.20);
-  --apex-shadow-md:   0 4px 6px -1px rgba(0,0,0,0.28), 0 2px 4px -2px rgba(0,0,0,0.20);
-  --apex-shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.30), 0 4px 6px -4px rgba(0,0,0,0.22);
-  --apex-shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.35), 0 8px 10px -6px rgba(0,0,0,0.25);
+  /* Shadows — warm dark lift */
+  --apex-shadow-hard: 0 1px 3px rgba(0,0,0,0.40), 0 1px 2px rgba(0,0,0,0.30);
+  --apex-shadow-sm:   0 1px 2px rgba(0,0,0,0.25);
+  --apex-shadow-md:   0 4px 6px -1px rgba(0,0,0,0.32), 0 2px 4px -2px rgba(0,0,0,0.24);
+  --apex-shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.36), 0 4px 6px -4px rgba(0,0,0,0.26);
+  --apex-shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.42), 0 8px 10px -6px rgba(0,0,0,0.30);
 }

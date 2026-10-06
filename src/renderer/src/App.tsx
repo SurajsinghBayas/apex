@@ -261,38 +261,77 @@ export function App() {
       width: '100vw', height: '100vh',
       overflow: 'hidden'
     }}>
-      {/* rt-12: global fixed-overlay toast for voice-Legend completions ("Oscar
-          finished X"). Self-positions bottom-right; renders null until one arrives. */}
       {/* Title bar */}
       <div
         className="apex-titlebar-drag"
         style={{
-          height: 40, minHeight: 40,
+          height: 44, minHeight: 44,
           background: 'var(--apex-cream-100)',
           borderBottom: '1px solid var(--apex-cream-300)',
           display: 'flex',
           alignItems: 'center',
           paddingLeft: 96,
           paddingRight: 12,
-          gap: 8,
+          gap: 10,
           userSelect: 'none'
         }}
       >
         <img
           src={brandLogo}
           alt="Apex"
-          style={{ height: 20, width: 'auto', display: 'block' }}
+          style={{ height: 22, width: 'auto', display: 'block' }}
         />
-        <span style={{
-          fontFamily: 'var(--apex-font-ui)',
-          fontSize: 13,
-          color: 'var(--apex-ink-500)'
+
+        {/* Separator */}
+        <div style={{ width: 1, height: 18, background: 'var(--apex-cream-300)', flexShrink: 0 }} />
+
+        {/* Live agent count pill */}
+        {agentCount > 0 && (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            padding: '2px 8px',
+            background: 'var(--apex-lemon-light)',
+            borderRadius: 'var(--apex-radius-full)',
+            border: '1px solid color-mix(in srgb, var(--apex-lemon) 22%, transparent)',
+          }}>
+            <div style={{
+              width: 6, height: 6, borderRadius: '50%',
+              background: 'var(--apex-lemon)',
+              animation: 'apex-pulse 2.4s ease-in-out infinite',
+            }} />
+            <span style={{
+              fontFamily: 'var(--apex-font-ui)', fontSize: 11, fontWeight: 600,
+              color: 'var(--apex-lemon)', letterSpacing: '0.04em',
+            }}>
+              {agentCount} {agentCount === 1 ? 'agent' : 'agents'}
+            </span>
+          </div>
+        )}
+
+        {/* Auto-mode pill */}
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          padding: '2px 8px',
+          background: config.autoMode
+            ? 'color-mix(in srgb, var(--apex-mint) 10%, transparent)'
+            : 'var(--apex-cream-200)',
+          borderRadius: 'var(--apex-radius-full)',
+          border: `1px solid ${config.autoMode
+            ? 'color-mix(in srgb, var(--apex-mint) 28%, transparent)'
+            : 'var(--apex-cream-300)'}`,
         }}>
-          {config.autoMode ? 'auto mode on' : 'auto mode off'}
-        </span>
-        {/* v0.3.4: theme + fullscreen live HERE (top right), not buried in the
-            terminal header — and the theme darkens the whole app, terminals
-            included (design/theme.ts + tokens.css dark block). */}
+          <span style={{
+            fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+            color: config.autoMode ? 'var(--apex-mint)' : 'var(--apex-ink-500)',
+            letterSpacing: '0.04em',
+          }}>
+            {config.autoMode ? '⚡ auto' : 'manual'}
+          </span>
+        </div>
+
+        <div style={{ flex: 1 }} />
+
+        {/* Theme toggle */}
         <button
           className="apex-titlebar-nodrag apex-tip"
           onClick={() => {
@@ -303,12 +342,11 @@ export function App() {
           data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
           aria-label="Toggle dark mode"
           style={{
-            marginLeft: 'auto',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 30, height: 30, padding: 0,
+            width: 32, height: 32, padding: 0,
             background: 'transparent',
             border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
-            color: 'var(--apex-ink-500)', fontSize: 14, lineHeight: 1,
+            color: 'var(--apex-ink-500)', fontSize: 15, lineHeight: 1,
             transition: 'background 120ms ease, color 120ms ease'
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--apex-cream-200)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--apex-ink-900)'; }}
@@ -316,6 +354,8 @@ export function App() {
         >
           {appThemeNow === 'dark' ? '☀' : '☾'}
         </button>
+
+        {/* Settings */}
         <button
           className="apex-titlebar-nodrag apex-settings-btn apex-tip"
           onClick={() => { setSettingsSection(undefined); setSettingsOpen(true); }}
@@ -323,15 +363,17 @@ export function App() {
           aria-label="Settings"
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 30, height: 30, padding: 0,
+            width: 32, height: 32, padding: 0,
             background: 'transparent',
             border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
             color: 'var(--apex-ink-500)',
-            transition: 'background 120ms ease, color 120ms ease'
+            transition: 'background 120ms ease, box-shadow 120ms ease'
           }}
         >
           <GearGlyph />
         </button>
+
+        {/* Focus mode */}
         <button
           className="apex-titlebar-nodrag apex-tip"
           onClick={() => {
@@ -346,22 +388,23 @@ export function App() {
           aria-label="Toggle focus mode"
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 30, height: 30, padding: 0,
+            width: 32, height: 32, padding: 0,
             background: 'transparent',
             border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
             color: 'var(--apex-ink-500)',
             transition: 'background 120ms ease, color 120ms ease'
           }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--apex-cream-200)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--apex-ink-900)'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--apex-ink-500)'; }}
         >
           {fullscreenAgentId ? <CollapseGlyph /> : <ExpandGlyph />}
         </button>
-
       </div>
 
       <div style={{
         flex: 1, minHeight: 0,
         display: 'flex',
-        padding: 10,
+        padding: 8,
         gap: 0,
         background: 'var(--apex-cream-50)'
       }}>

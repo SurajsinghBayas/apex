@@ -147,14 +147,16 @@ input, textarea, [contenteditable='true'] {
 }
 
 /* Settings (gear) button in the title bar */
-.apex-settings-btn { transition: background 120ms ease, box-shadow 120ms ease; }
+.apex-settings-btn { transition: background 120ms ease, box-shadow 120ms ease, color 120ms ease; }
 .apex-settings-btn:hover {
   background: var(--apex-lemon-light) !important;
-  box-shadow: inset 0 0 0 1px var(--apex-lemon) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--apex-lemon) 40%, transparent) !important;
+  color: var(--apex-lemon) !important;
 }
 .apex-settings-btn:active {
   background: var(--apex-lemon-light) !important;
   box-shadow: inset 0 0 0 1px var(--apex-lemon) !important;
+  color: var(--apex-lemon) !important;
 }
 
 /* Keyframes */
