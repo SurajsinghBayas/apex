@@ -9,7 +9,6 @@ import { useResolvedGodName } from '@/hooks/useResolvedGodName';
 import { useGodNameSync } from '@/i18n/useGodNameSync';
 import { useDirectionSync } from '@/i18n/useDirection';
 import { useArabicTerminalSync } from '@/terminal/useArabicTerminalSync';
-import { MemoryPanel } from '@/components/MemoryPanel';
 import { AgentDetailPanel } from '@/components/AgentDetailPanel';
 import { AgentStrip } from '@/components/AgentStrip';
 import { AddAgentModal } from '@/components/AddAgentModal';
@@ -17,9 +16,6 @@ import { LegendBooting } from '@/components/LegendBooting';
 import { OnboardingWizard } from '@/components/OnboardingWizard';
 import { HivePicker } from '@/components/HivePicker';
 import { QuitWarningModal, type ClosingTimeState } from '@/components/QuitWarningModal';
-import { CompletionToast } from '@/realtime/CompletionToast';
-import { UpdateToast } from '@/components/UpdateToast';
-import { UpdateBadge } from '@/components/UpdateBadge';
 import { useAppTheme, toggleAppTheme } from '@/design/theme';
 import { SettingsModal, type Section as SettingsSection } from '@/components/SettingsModal';
 import { PixelPanel } from '@/components/PixelPanel';
@@ -28,9 +24,6 @@ import { Icon } from '@/components/Icon';
 import { SidebarSplitter } from '@/components/SidebarSplitter';
 import { acquireTerminal, notifyThemeChangeAll } from '@/components/terminalPool';
 import { FullscreenTerminal } from '@/components/FullscreenTerminal';
-import { TaskDetailOverlay } from '@/components/TaskDetailOverlay';
-import { IdePanel } from '@/ide/IdePanel';
-import { useHoldOptionToTalk } from '@/freeflow/holdOption';
 import brandLogo from '@brand/logo.png?url';
 
 // Injected at build time from package.json (see electron.vite.config.ts).
@@ -55,8 +48,6 @@ export function App() {
   const appThemeNow = useAppTheme();
   const sidebarWidth = useStore(s => s.sidebarWidth);
   const setSidebarWidth = useStore(s => s.setSidebarWidth);
-  const ideOpen = useStore(s => s.ideOpen);
-  const setIdeOpen = useStore(s => s.setIdeOpen);
 
   const [config, setConfig] = useState<HarnessConfig | null>(null);
   // Whether the user has passed the launch-time hive picker this session. Starts
@@ -131,10 +122,6 @@ export function App() {
     return () => { cancelled = true; };
   }, []);
 
-  // Free Flow entry point B — hold-Option (⌥) to talk. In-renderer push-to-talk
-  // for whichever agent the user is viewing; gated on the flag, terminal-safe
-  // (solo-hold threshold, aborts on any other key). See freeflow/holdOption.ts.
-  useHoldOptionToTalk();
 
   // Config subscription — the copy loaded above would otherwise go stale the
   // moment anything saves a setting.
@@ -276,10 +263,6 @@ export function App() {
     }}>
       {/* rt-12: global fixed-overlay toast for voice-Legend completions ("Oscar
           finished X"). Self-positions bottom-right; renders null until one arrives. */}
-      <CompletionToast />
-      {/* v0.3.4: background-update toast ("restart to update"); renders null until
-          main's updater pushes a status. */}
-      <UpdateToast />
       {/* Title bar */}
       <div
         className="apex-titlebar-drag"
@@ -300,9 +283,6 @@ export function App() {
           alt="Apex"
           style={{ height: 20, width: 'auto', display: 'block' }}
         />
-        {/* v0.3.7: the version is no longer inert text — it doubles as the
-            update control (check / download / restart to update). */}
-        <UpdateBadge />
         <span style={{
           fontFamily: 'var(--apex-font-ui)',
           fontSize: 13,
@@ -387,7 +367,6 @@ export function App() {
       }}>
         <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative' }}>
           <ApexWorkspace />
-          <MemoryPanel />
           {agentCount === 0 && godStatus === 'booting' && <LegendBooting />}
           {agentCount === 0 && godStatus !== 'booting' && (
             <div style={{
@@ -497,8 +476,6 @@ export function App() {
       )}
 
       {fullscreenAgentId && <FullscreenTerminal config={config} />}
-      {ideOpen && <IdePanel />}
-      <TaskDetailOverlay />
     </div>
   );
 }

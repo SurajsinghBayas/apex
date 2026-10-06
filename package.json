@@ -2,13 +2,13 @@
   "name": "apex",
   "version": "0.4.6",
   "private": true,
-  "description": "Clones for you and your team, working 24/7 — a free, local-first multi-agent harness that turns the CLI coding agent you already run into a clone of you, coordinating an office of agents on your machine.",
+  "description": "Apex — a multi-agent orchestration harness. Spin up a Legend (orchestrator) and a fleet of Anchors (worker agents), each backed by any model, running complex tasks in parallel.",
   "main": "out/main/index.js",
-  "author": "Chaitanya Giri",
-  "homepage": "https://harnessmd.com/",
+  "author": "SurajsinghBayas",
+  "homepage": "https://github.com/SurajsinghBayas/apex",
   "repository": {
     "type": "git",
-    "url": "https://github.com/chaitanyagiri/apex.git"
+    "url": "https://github.com/SurajsinghBayas/apex.git"
   },
   "scripts": {
     "dev": "electron-vite dev",

@@ -14,7 +14,6 @@ import { ThreadsPanel } from './ThreadsPanel';
 import { ToolWaterfall } from './ToolWaterfall';
 import { AgentControlStrip } from './AgentControlStrip';
 import { EditAgentModal } from './EditAgentModal';
-import { GitTab } from './GitTab';
 import { Icon } from './Icon';
 import { AgentNameEditor } from './AgentNameEditor';
 import { useStore, type Agent } from '@/store/store';
@@ -181,18 +180,6 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
             <Icon name="edit" />{!compactHeader && ' edit'}
           </span>
         </PixelButton>
-        {/* v0.3.4: the IDE lives at agent level (replaces the old files tab) —
-            opens the full-window Monaco editor rooted at this agent's workspace. */}
-        <PixelButton variant="secondary" size="sm" onClick={() => useStore.getState().setIdeOpen(true, agent.id)}>
-          <span
-            className="apex-tip apex-tip-wrap"
-            data-tip={t('agentDetail.ideTip', { project: agent.project })}
-            aria-label={t('agentDetail.openIde')}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-          >
-            <Icon name="code" />{!compactHeader && t('agentDetail.ide')}
-          </span>
-        </PixelButton>
         <PixelButton variant="secondary" size="sm" onClick={openTerminal} disabled={openTerminalState === 'opening'}>
           {/* "open" said nothing about WHAT opens, sitting in a row where IDE
               and Talk both also open something. The label names the thing you
@@ -270,10 +257,6 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
               {t('agentDetail.noPtyDesc')}
             </EmptyTab>
           )
-        )}
-
-        {sidebarTab === 'git' && (
-          <GitTab cwd={agent.cwd} />
         )}
 
         {sidebarTab === 'messages' && (
