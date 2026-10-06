@@ -13,17 +13,12 @@ import {
 } from '@shared/triggers';
 import { PixelPanel } from './PixelPanel';
 import { PixelButton } from './PixelButton';
-import { UpdatesSection } from './UpdatesSection';
-import { SettingsHeroCard } from './SettingsHeroCard';
 import { SetupPanel } from './SetupPanel';
 import { Icon } from './Icon';
 import { OfficeThemePicker } from './OfficeThemePicker';
 import { McpDefaultsSettings } from './McpDefaultsSettings';
 import { IntegrationsRegistry } from './IntegrationsRegistry';
 import { AiEnginesSettings } from './AiEnginesSettings';
-import { REALTIME_MODEL } from '@shared/realtimePricing';
-import { RealtimeDevicePicker } from '@/realtime/DevicePicker';
-import { CostHud } from '@/realtime/CostHud';
 import {
   isArabicTerminalEnabled,
   isArabicTerminalFollowingLanguage,
@@ -179,8 +174,8 @@ const sectionHeadFlush = { ...sectionHead, marginBottom: 0 } as const;
 /** The 2px rule between Settings sections. */
 const sectionRule = { height: 2, background: 'var(--apex-ink-300)' } as const;
 
-export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Connections' | 'Voice' | 'Memory & Knowledge';
-const NAV_SECTIONS: Section[] = ['General', 'Prerequisites', 'Agents & Models', 'Autonomy & Budgets', 'Connections', 'Voice', 'Memory & Knowledge'];
+export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Connections';
+const NAV_SECTIONS: Section[] = ['General', 'Prerequisites', 'Agents & Models', 'Autonomy & Budgets', 'Connections'];
 /** i18n key for each nav section's label — the Section values themselves stay
  *  as stable identifiers (tab state, deep links). */
 const NAV_SECTION_KEYS: Record<Section, string> = {
@@ -189,8 +184,6 @@ const NAV_SECTION_KEYS: Record<Section, string> = {
   'Agents & Models': 'settings.nav.agentsModels',
   'Autonomy & Budgets': 'settings.nav.autonomyBudgets',
   'Connections': 'settings.nav.connections',
-  'Voice': 'settings.nav.voice',
-  'Memory & Knowledge': 'settings.nav.memoryKnowledge'
 };
 
 export function SettingsModal({ config, onClose, initialSection }: SettingsModalProps) {
@@ -797,6 +790,9 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     // same renderer-side roster - keep localStorage. A 'fresh' home starts empty,
     // so clear the renderer cache to match.
     if (changeMode === 'fresh') clearLocalState();
+    // Tell App.tsx to skip the HivePicker on next launch — we're switching
+    // intentionally, not cold-starting.
+    window.localStorage.setItem('apex.skipHivePickerOnce', '1');
     try {
       const res = await window.apex.changeHome(changeHome, changeMode);
       if (!res.ok) { setChangeErr(res.error ?? 'Could not change the home folder.'); setChangeBusy(false); }
@@ -974,22 +970,6 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                   {/* GENERAL */}
                   {activeSection === 'General' && (
                     <>
-                      {/* Who you are and what this install is — version, plan,
-                          sponsor, and the app-level actions that belong to none
-                          of the settings below. Slots for a future subscription
-                          and a sponsor live here; both render nothing until set. */}
-                      <SettingsHeroCard />
-
-                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
-
-                      {/* Updates — first among the settings proper, because "am I
-                          on the latest?" is the question people open Settings to
-                          answer, and the toolbar chip says nothing at all when
-                          the answer is yes. */}
-                      <UpdatesSection />
-
-                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
-
                       {/* Home folder */}
                       <div>
                         <div style={sectionHead}>
@@ -1359,67 +1339,6 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             </PixelButton>
                           </div>
                         </div>
-                      </div>
-                    </>
-                  )}
-
-                  {/* MEMORY & KNOWLEDGE */}
-                  {activeSection === 'Memory & Knowledge' && (
-                    <>
-                      <div>
-                        <div style={sectionHead}>
-                          {t('settings.memory.semanticMemory')}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.memory.crossSession')}</span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                              {t('settings.memory.crossSessionDesc')}
-                            </span>
-                          </div>
-                          <PixelButton variant={semMemOn ? 'primary' : 'secondary'} size="sm" onClick={toggleSemMem}>
-                            {semMemOn ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
-                      </div>
-
-                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
-
-                      {/* Knowledge Graph — enterprise multimodal context for agents */}
-                      <div>
-                        <div style={sectionHead}>
-                          {t('settings.memory.kg')}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
-                              {t('settings.memory.kgTitle')}
-                            </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                              {t('settings.memory.kgDesc')}
-                            </span>
-                          </div>
-                          <PixelButton
-                            variant={kgEnabled ? 'primary' : 'secondary'}
-                            size="sm"
-                            onClick={toggleKg}
-                          >
-                            {kgEnabled ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
-                        {kgEnabled && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-                            <PixelButton variant="secondary" size="sm" onClick={addKgFiles} disabled={kgBusy}>
-                              {kgBusy ? t('settings.memory.adding') : t('settings.memory.addFiles')}
-                            </PixelButton>
-                            <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
-                              {kgDocCount === 1
-                                ? t('settings.memory.docCount', { count: kgDocCount })
-                                : t('settings.memory.docCountPlural', { count: kgDocCount })}
-                            </span>
-                            {kgNote && <span style={{ fontSize: 12, color: 'var(--apex-mint)' }}>{kgNote}</span>}
-                          </div>
-                        )}
                       </div>
                     </>
                   )}
@@ -1895,183 +1814,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                     </>
                   )}
 
-                  {/* VOICE — Free Flow dictation + Realtime Legend (v0.3.4: its own tab) */}
-                  {activeSection === 'Voice' && (
-                    <>
-                      {/* Free Flow (voice dictation) */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div style={sectionHeadTight}>
-                          {t('settings.voice.freeFlow')}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
-                              {t('settings.voice.freeFlowTitle')}
-                            </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                              {t('settings.voice.freeFlowDesc')}
-                            </span>
-                          </div>
-                          <PixelButton
-                            variant={freeflowEnabled ? 'primary' : 'secondary'}
-                            size="sm"
-                            onClick={toggleFreeflow}
-                            disabled={freeflowBusy}
-                          >
-                            {freeflowEnabled ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
 
-                        {freeflowEnabled && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            {/* Groq API key — stored in main config, used only there. */}
-                            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <span style={slackLabelStyle}>{t('settings.voice.groqKey')}</span>
-                              <div style={{ display: 'flex', gap: 6 }}>
-                                <input
-                                  type={showGroqKey ? 'text' : 'password'}
-                                  value={groqKey}
-                                  onChange={(e) => setGroqKey(e.target.value)}
-                                  placeholder={t('settings.voice.groqPlaceholder')}
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
-                                />
-                                <PixelButton variant="secondary" size="sm" onClick={() => setShowGroqKey((v) => !v)} disabled={!groqKey}>
-                                  {showGroqKey ? t('common.hide') : t('common.show')}
-                                </PixelButton>
-                              </div>
-                            </label>
-
-                            {/* Model picker */}
-                            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 280 }}>
-                              <span style={slackLabelStyle}>{t('settings.voice.model')}</span>
-                              <select
-                                value={freeflowModel}
-                                onChange={(e) => setFreeflowModel(e.target.value)}
-                                style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
-                              >
-                                <option value="whisper-large-v3-turbo">{t('settings.voice.fast')}</option>
-                                <option value="whisper-large-v3">{t('settings.voice.accurate')}</option>
-                              </select>
-                            </label>
-
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                              <PixelButton variant="ghost" size="sm" onClick={() => saveFreeflow()} disabled={freeflowBusy}>
-                                {t('common.save')}
-                              </PixelButton>
-                              {freeflowNote && (
-                                <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{freeflowNote}</span>
-                              )}
-                            </div>
-
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                              {t('settings.voice.freeFlowHint')}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div style={sectionRule} />
-
-                      {/* Realtime Legend — voice device selection (rt-8) */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div style={sectionHeadTight}>
-                          {t('settings.voice.realtime')}
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
-                            {t('settings.voice.voiceChat', { godName })}
-                          </span>
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                            {t('settings.voice.voiceChatDesc', { godName })}
-                          </span>
-                        </div>
-
-                        {/* OpenAI Realtime key — settable HERE, not just described here.
-                            This is where someone looking for voice actually lands (the Talk
-                            button deep-links to it), so sending them to another tab to type
-                            the key was a dead end dressed up as documentation. Same broker
-                            slot as Agents & Models (apikey:openai) — one key, two doorways,
-                            and saving in either flips the same gate. The value never leaves
-                            main; only the presence boolean comes back. */}
-                        <div style={{
-                          display: 'flex', flexDirection: 'column', gap: 8,
-                          padding: 10,
-                          background: 'var(--apex-paper-100)',
-                          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
-                        }}>
-                          <span style={sectionHeadFlush}>
-                            {t('settings.voice.openaiKey')}
-                          </span>
-                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)' }}>
-                            {t('settings.voice.openaiKeyDesc1', { godName, model: REALTIME_MODEL })}
-                          </span>
-                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)' }}>
-                            {t('settings.voice.openaiKeyDesc2')}
-                          </span>
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <input
-                              type="password"
-                              value={openAiVoiceKey}
-                              onChange={(e) => setOpenAiVoiceKey(e.target.value)}
-                              onKeyDown={(e) => { if (isComposingKey(e)) return; if (e.key === 'Enter') void saveOpenAiVoiceKey(); }}
-                              placeholder={hasOpenAiKey ? t('settings.voice.keyPlaceholderSaved') : 'sk-…'}
-                              style={{ ...slackInputStyle, flex: 1, fontFamily: 'var(--apex-font-mono)' }}
-                            />
-                            <PixelButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => void saveOpenAiVoiceKey()}
-                              disabled={!openAiVoiceKey.trim()}
-                            >
-                              {t('settings.voice.save')}
-                            </PixelButton>
-                          </div>
-                          <span style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 6,
-                            fontSize: 12, lineHeight: '16px',
-                            color: hasOpenAiKey ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)'
-                          }}>
-                            <span aria-hidden style={{
-                              width: 8, height: 8, flexShrink: 0,
-                              background: hasOpenAiKey ? 'var(--apex-mint)' : 'var(--apex-ink-300)',
-                              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
-                            }} />
-                            {openAiVoiceNote || (hasOpenAiKey
-                              ? t('settings.voice.keySaved', { godName })
-                              : t('settings.voice.noKey', { godName }))}
-                          </span>
-                        </div>
-
-                        <RealtimeDevicePicker />
-                        <CostHud />
-                        {/* rt-9 idle-tunable: how long an idle voice session stays open before
-                            it auto-closes. The spend cap remains the real runaway guard. */}
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 280 }}>
-                          <span style={slackLabelStyle}>{t('settings.voice.idleDisconnect')}</span>
-                          <select
-                            value={String(idleDisconnectMs)}
-                            onChange={(e) => {
-                              const v = Number(e.target.value);
-                              setIdleDisconnectMs(v);
-                              stage({ realtimeIdleDisconnectMs: v } as Partial<HarnessConfig>);
-                            }}
-                            style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
-                          >
-                            <option value="30000">{t('settings.voice.30s')}</option>
-                            <option value="60000">{t('settings.voice.1m')}</option>
-                            <option value="120000">{t('settings.voice.2m')}</option>
-                            <option value="180000">{t('settings.voice.3m')}</option>
-                            <option value="300000">{t('settings.voice.5m')}</option>
-                            <option value="600000">{t('settings.voice.10m')}</option>
-                            <option value="0">{t('settings.voice.never')}</option>
-                          </select>
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
-                            {t('settings.voice.idleDisconnectDesc')}
-                          </span>
-                        </label>
-                      </div>
-                    </>
-                  )}
 
                   {/* Danger — a red row at the bottom of General (was its own tab) */}
                   {activeSection === 'General' && (
