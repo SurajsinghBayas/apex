@@ -27,8 +27,8 @@ export function UpdatesSection() {
   useEffect(() => {
     // Subscribe before pulling: main may have emitted while this modal was
     // closed, and `update:current` re-serves the last known state.
-    const off = window.cth.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
-    void window.cth.updateCurrent?.().then((cur) => {
+    const off = window.apex.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
+    void window.apex.updateCurrent?.().then((cur) => {
       if (cur) setStatus((prev) => reduceStatus(prev, cur));
     }).catch(() => { /* older main without the handler — the push channel still works */ });
     return off;
@@ -38,12 +38,12 @@ export function UpdatesSection() {
   /** The manual path is always on offer next to the automatic one. */
   const pending = pendingVersion(status, __APP_VERSION__);
   const [manualStarted, setManualStarted] = useState<string | null>(null);
-  const steps = manualInstallSteps(window.cth.platform ?? 'darwin');
+  const steps = manualInstallSteps(window.apex.platform ?? 'darwin');
   const downloadManually = () => {
     if (!status) return;
-    const url = manualDownloadUrl(status, window.cth.platform, window.cth.arch);
+    const url = manualDownloadUrl(status, window.apex.platform, window.apex.arch);
     if (!url) return;
-    void window.cth.updateOpenRelease(url);
+    void window.apex.updateOpenRelease(url);
     setManualStarted(pending);
   };
 
@@ -118,11 +118,11 @@ export function UpdatesSection() {
     if (view.action === 'none' || busy) return;
     setBusy(true);
     try {
-      if (view.action === 'restart') await window.cth.updateRestartAndInstall();
-      else if (view.action === 'download') await window.cth.updateDownload();
-      else if (view.action === 'check') await window.cth.updateCheckNow();
+      if (view.action === 'restart') await window.apex.updateRestartAndInstall();
+      else if (view.action === 'download') await window.apex.updateDownload();
+      else if (view.action === 'check') await window.apex.updateCheckNow();
       else if (view.action === 'open-release') {
-        await window.cth.updateOpenRelease(status?.state === 'available-manual' ? status.url : undefined);
+        await window.apex.updateOpenRelease(status?.state === 'available-manual' ? status.url : undefined);
       }
     } catch { /* the emitted status carries the failure — nothing to do here */ }
     setBusy(false);
@@ -131,22 +131,22 @@ export function UpdatesSection() {
   return (
     <div>
       <div style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 10
+        fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+        color: 'var(--apex-ink-500)', textTransform: 'uppercase', marginBottom: 10
       }}>
         {t('updatesSection.title')}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <span style={{
-            fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)',
+            fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)',
             // Only an actionable state earns emphasis; "you're up to date" is
             // information, not a call to action.
             fontWeight: viewText.tone === 'ready' ? 600 : 400
           }}>
             {viewText.headline}
           </span>
-          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
             {viewText.detail}
           </span>
         </div>
@@ -185,8 +185,8 @@ export function UpdatesSection() {
       {manualStarted && (
         <div style={{
           marginTop: 10, padding: '10px 12px', fontSize: 12, lineHeight: 1.5,
-          color: 'var(--cth-ink-900)', background: 'var(--cth-paper-100)',
-          border: '2px solid var(--cth-ink-900)'
+          color: 'var(--apex-ink-900)', background: 'var(--apex-paper-100)',
+          border: '2px solid var(--apex-ink-900)'
         }}>
           <Trans i18nKey="updatesSection.manualDownloadingTitle" values={{ version: manualStarted }} components={{ b: <b /> }}>
             v{manualStarted} is downloading in your browser.
@@ -195,7 +195,7 @@ export function UpdatesSection() {
             When it lands, quit this app, install the new version over the current one, open it and
             pick the same project. On {steps.os}:
           </Trans>
-          <ol style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--cth-ink-700)' }}>
+          <ol style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--apex-ink-700)' }}>
             {steps.steps.map((t) => <li key={t}>{t}</li>)}
           </ol>
         </div>
@@ -208,9 +208,9 @@ export function UpdatesSection() {
           {notes.map((line, i) => (
             <li key={i} style={{
               display: 'flex', gap: 6,
-              fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)'
+              fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)'
             }}>
-              <span aria-hidden style={{ color: 'var(--cth-ink-300)' }}>•</span>
+              <span aria-hidden style={{ color: 'var(--apex-ink-300)' }}>•</span>
               <span>{line}</span>
             </li>
           ))}

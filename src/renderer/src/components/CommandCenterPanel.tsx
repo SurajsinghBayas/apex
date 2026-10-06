@@ -10,7 +10,7 @@ import { TasksKanban } from './TasksKanban';
 import { AskMeTab } from './AskMeTab';
 import { TriggersTab } from './triggers/TriggersTab';
 import { TriggerHistoryTab } from './triggers/TriggerHistoryTab';
-import { WorkersTab } from './WorkersTab';
+import { AnchorsTab } from './AnchorsTab';
 import { SkillsTab } from './SkillsTab';
 import { acquireTerminal, disposeTerminal, resetTerminal } from './terminalPool';
 import { terminalInstanceKey } from './terminalRecovery';
@@ -38,7 +38,7 @@ import { canReceiveInbox } from '@shared/agentProvider';
 import { isComposingKey } from '@shared/imeGuard';
 import { useRtl } from '@/i18n/useDirection';
 
-/** Michael's control surface. Shown instead of the plain terminal/files panel
+/** Legend's control surface. Shown instead of the plain terminal/files panel
  *  when the god agent is selected: terminal + queue, the floor roster (with
  *  per-agent model + dispatch + assistant access), a memory view, and a live
  *  activity feed / board / usage meter. */
@@ -54,7 +54,7 @@ type CCTab = 'terminal' | 'floor' | 'tasks' | 'human' | 'triggers' | 'trigger-hi
  *  rather than being pinned to 100% for whichever agent burns the most tokens. */
 const DEFAULT_TOKEN_CAP = 1_000_000;
 
-/** A GitHub issue as returned by `window.cth.githubIssues` (labels/assignees flattened). */
+/** A GitHub issue as returned by `window.apex.githubIssues` (labels/assignees flattened). */
 interface GHIssue {
   number: number;
   title: string;
@@ -136,7 +136,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
   const [floorDeliveryPaused, setFloorDeliveryPaused] = useState(false);
   useEffect(() => {
     let alive = true;
-    window.cth.controlSnapshot(agent.id)
+    window.apex.controlSnapshot(agent.id)
       .then((s) => { if (alive && s) setFloorDeliveryPaused(s.autoDeliveryPaused); })
       .catch(() => { /* none */ });
     return () => { alive = false; };
@@ -145,7 +145,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
     const next = !floorDeliveryPaused;
     setFloorDeliveryPaused(next);
     const all = useStore.getState().agents;
-    await Promise.all(all.map((a) => window.cth.controlAutoDelivery(a.id, next).catch(() => null)));
+    await Promise.all(all.map((a) => window.apex.controlAutoDelivery(a.id, next).catch(() => null)));
   };
 
   return (
@@ -157,29 +157,25 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8,
-        padding: '6px 8px', background: 'var(--cth-cream-100)',
-        borderBottom: '1px solid var(--cth-ink-700)', flexShrink: 0
+        padding: '6px 8px', background: 'var(--apex-cream-100)',
+        borderBottom: '1px solid var(--apex-cream-300)', flexShrink: 0
       }}>
         <div style={{
-          width: 32, height: 32, background: `var(--cth-${agent.accent}-light)`,
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+          width: 32, height: 32, background: `var(--apex-${agent.accent}-light)`,
+          borderRadius: 'var(--apex-radius-md)',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', flexShrink: 0
         }}>
           <SpritePortrait character={agent.character} scale={1} />
         </div>
-        {/* Title + subtitle truncate; the control cluster never shrinks. At
-            sidebar width the old header wrapped its 24-char display-font title
-            onto three lines and "runs the floor" word-per-line under the two
-            wide buttons — everything here is single-line by construction. */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px', color: 'var(--cth-ink-900)',
+            fontFamily: 'var(--apex-font-ui)', fontWeight: 600, fontSize: 13, lineHeight: '18px', color: 'var(--apex-ink-900)',
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
           }}>{t('commandCenter.title')}</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 1, minWidth: 0 }}>
             <PixelBadge status={agent.status} />
             <span style={{
-              fontSize: 12, color: 'var(--cth-ink-500)',
+              fontSize: 12, color: 'var(--apex-ink-500)',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
             }}>{t('commandCenter.runsTheFloor', { name: agent.name })}</span>
           </div>
@@ -194,7 +190,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             onClick={() => { void toggleFloorDelivery(); }}
           >
             <span
-              className="cth-tip cth-tip-wrap"
+              className="apex-tip apex-tip-wrap"
               data-tip={floorDeliveryPaused
                 ? t('commandCenter.deliveryPausedTitle')
                 : t('commandCenter.deliveryOnTitle')}
@@ -215,7 +211,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             s.setIdeOpen(true, s.selectedId);
           }}>
             <span
-              className="cth-tip cth-tip-wrap"
+              className="apex-tip apex-tip-wrap"
               data-tip={t('commandCenter.ideTitle')}
               aria-label={t('commandCenter.openIdeAria')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -237,7 +233,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
           space still unused — the tabs need ~1320px of content and had ~1610px.
 
           Content-sized tabs fit all twelve on one line with room to spare, and the
-          `.cth-tabbar` rules in global.css (scrollbar-width: none, ::-webkit-
+          `.apex-tabbar` rules in global.css (scrollbar-width: none, ::-webkit-
           scrollbar { height: 0 }) already exist for exactly this: a single row that
           scrolls with the scrollbar hidden. The grid never scrolled, so those rules
           have been dead code since it landed.
@@ -247,18 +243,18 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
           that sometimes needs a scroll beats two rows where one is nearly empty —
           and the grid's own reason for existing (keeping wrapped rows aligned)
           stops applying the moment there is only ever one row. */}
-      <div className="cth-tabbar" style={{
+      <div className="apex-tabbar" style={{
         display: 'flex', gap: 4,
         // Docked in the sidebar the panel is narrow, so tabs WRAP: a second row
         // costs a few pixels of a tall column, while a horizontal scroll there
         // would hide half the tabs behind a gesture with no affordance.
         // In focus mode the panel is wide and vertical space is the scarce
-        // resource, so it stays ONE row and scrolls instead. `.cth-tabbar` in
+        // resource, so it stays ONE row and scrolls instead. `.apex-tabbar` in
         // global.css already hides that scrollbar.
         flexWrap: fullscreen ? 'nowrap' : 'wrap',
         overflowX: fullscreen ? 'auto' : 'visible',
-        padding: '6px 8px', background: 'var(--cth-cream-100)',
-        borderBottom: '1px solid var(--cth-ink-700)', flexShrink: 0
+        padding: '0 8px', background: 'var(--apex-cream-100)',
+        borderBottom: '1px solid var(--apex-cream-300)', flexShrink: 0
       }}>
         {visibleTabs.map((tabDef) => (
           <button
@@ -266,22 +262,17 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             onClick={() => setTab(tabDef.key)}
             style={{
               whiteSpace: 'nowrap',
-              // grow to share any spare width (so the strip still spans the panel
-              // exactly as the old grid did), never shrink below the label (a
-              // squashed tab is unreadable — overflow into the scroll instead).
               flex: '1 0 auto',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-              padding: '4px 8px 3px', border: 'none', cursor: 'pointer',
-              background: tab === tabDef.key ? `var(--cth-${agent.accent})` : 'var(--cth-cream-200)',
-              // The selected tab is filled with the agent's accent, which is a
-              // LIGHT colour in both themes. ink-900 flips to near-white in dark
-              // mode, so the active tab's label was pale-on-pale — the one tab
-              // you most need to read. On-accent text is dark in both themes.
-              color: tab === tabDef.key ? 'var(--cth-on-accent)' : 'var(--cth-ink-900)',
-              boxShadow: tab === tabDef.key
-                ? 'inset 0 0 0 1px var(--cth-ink-300)'
-                : 'inset 0 0 0 1px var(--cth-ink-100)',
-              fontFamily: 'var(--cth-font-ui)', fontSize: 13
+              padding: '8px 8px 7px', border: 'none', cursor: 'pointer',
+              background: 'transparent',
+              color: tab === tabDef.key ? 'var(--apex-lemon)' : 'var(--apex-ink-500)',
+              fontFamily: 'var(--apex-font-ui)', fontWeight: tab === tabDef.key ? 600 : 400, fontSize: 12,
+              borderBottom: tab === tabDef.key
+                ? '2px solid var(--apex-lemon)'
+                : '2px solid transparent',
+              transition: 'color 120ms ease, border-color 120ms ease',
+              marginBottom: -1
             }}
           >
             <Icon name={tabDef.icon} /> {t(tabDef.labelKey)}
@@ -306,7 +297,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
                     if (t.trim().toLowerCase() === '/clear') {
                       updateAgent(agent.id, { contextTokens: 0, contextLimit: undefined, progress: 0 });
                     }
-                    void window.cth.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
+                    void window.apex.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
                   }}
                   onToggleFullscreen={() => setFullscreen(fullscreen ? null : agent.id)}
                   fullscreen={fullscreen}
@@ -335,7 +326,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
         )}
         {tab === 'activity' && <ActivityTab />}
         {tab === 'skills' && <SkillsTab agentCwd={agent.cwd} />}
-        {tab === 'workers' && <WorkersTab />}
+        {tab === 'workers' && <AnchorsTab />}
       </div>
     </PixelPanel>
   );
@@ -364,11 +355,11 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
   const [engineProvider, setEngineProvider] = useState<AgentProvider>('claude');
   const [engineModel, setEngineModel] = useState<string | undefined>(undefined);
   const [restartErrors, setRestartErrors] = useState<Record<string, string>>({});
-  // The harness's own default model (Settings → default model). Michael and every
+  // The harness's own default model (Settings → default model). Legend and every
   // new agent spawn on this, so the picker marks it — otherwise the only entry
   // reading "default" was the CLI's, which is a different thing entirely.
   const [defaultModel, setDefaultModel] = useState<string | undefined>(undefined);
-  const [dispatchTo, setDispatchTo] = useState<string>(''); // '' = Michael decides
+  const [dispatchTo, setDispatchTo] = useState<string>(''); // '' = Legend decides
   const [dispatchText, setDispatchText] = useState('');
   const [dispatchMsg, setDispatchMsg] = useState<string | null>(null);
   // ── ISSUES section state ──
@@ -378,7 +369,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
   const [issuesError, setIssuesError] = useState<string | null>(null);
 
   useEffect(() => {
-    window.cth.getConfig().then((c) => {
+    window.apex.getConfig().then((c) => {
       setRepos(c.registeredRepos ?? []);
       setTokenCap(c.costCapTokens);
       setAgentTokenCaps(c.agentTokenCaps ?? {});
@@ -419,7 +410,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
     setRestarting(a.id);
     setRestartErrors((errors) => ({ ...errors, [a.id]: '' }));
     try {
-      const cfg = await window.cth.getConfig();
+      const cfg = await window.apex.getConfig();
       // Respawn on the same CLI this agent already runs on (inferred from its
       // command if not explicitly tagged) so an Antigravity/Codex worker stays
       // on its own binary. tokenizeCommand keeps quoted model labels one arg.
@@ -439,11 +430,11 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           resume = false;
           resumeSessionId = undefined;
         };
-        const registry = await window.cth.hiveRegistry();
+        const registry = await window.apex.hiveRegistry();
         resumeSessionId = registry.agents[a.id]?.sessionId;
         if (!resumeSessionId) {
           giveUpOnResume('No recorded session ID; current process was left running.');
-        } else if (provider === 'claude' && !(await window.cth.resolveSessionCwd(resumeSessionId))) {
+        } else if (provider === 'claude' && !(await window.apex.resolveSessionCwd(resumeSessionId))) {
           giveUpOnResume('Session transcript not found; current process was left running.');
         }
       }
@@ -459,7 +450,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         rows = oldEntry.term.rows;
       } catch { /* host not sized yet */ }
 
-      const killed = await window.cth.killPty(a.ptyId);
+      const killed = await window.apex.killPty(a.ptyId);
       // A pty that is ALREADY gone is the state this kill was trying to reach, so
       // it is not a failure. This is the single most common way to arrive at
       // "Restart & Continue": the session died on its own — a crash, or Ctrl-C
@@ -495,7 +486,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         isAssistant: a.isAssistant,
         role: roleForHiveSpawn(a)
       };
-      const res = await window.cth.spawnPty({
+      const res = await window.apex.spawnPty({
         id: a.ptyId,
         cwd: a.cwd,
         command: exe,
@@ -559,7 +550,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
     const full = suggested
       ? `${body}\n\n${t('commandCenter.dispatchSuggestion', { name: suggested.name, id: suggested.id })}`
       : body;
-    const res = await window.cth.hiveSend(
+    const res = await window.apex.hiveSend(
       { to: 'god', act: 'request', subject: t('commandCenter.taskFromHuman'), body: full },
       'human'
     );
@@ -578,7 +569,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
     setIssuesLoading(true);
     setIssuesError(null);
     try {
-      const res = await window.cth.githubIssues(repo);
+      const res = await window.apex.githubIssues(repo);
       if (res.ok) {
         setIssues((res.issues ?? []).slice(0, 10));
       } else {
@@ -596,7 +587,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
   const assignIssue = (issue: GHIssue) => {
     const body = (issue.body ?? '').slice(0, 200);
     setDispatchText(`GitHub Issue #${issue.number}: ${issue.title}\n\n${body}\n\nURL: ${issue.url}`);
-    setDispatchTo(''); // Michael decomposes and assigns — no more broadcast blasts
+    setDispatchTo(''); // Legend decomposes and assigns — no more broadcast blasts
   };
 
   // Set/clear one agent's token limit atomically in main. Renderer config objects
@@ -609,11 +600,11 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
       else delete optimistic[id];
       return optimistic;
     });
-    void window.cth.setAgentTokenCap(id, tokens).then((updated) => {
+    void window.apex.setAgentTokenCap(id, tokens).then((updated) => {
       setAgentTokenCaps(updated.agentTokenCaps ?? {});
     }).catch(() => {
       // Reconcile a failed optimistic edit with the persisted source of truth.
-      void window.cth.getConfig().then((current) => {
+      void window.apex.getConfig().then((current) => {
         setAgentTokenCaps(current.agentTokenCaps ?? {});
       }).catch(() => { /* noop */ });
     });
@@ -640,7 +631,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
     <Scroll>
       <Section title={t('commandCenter.dispatchViaMichael', { godName: godName.toUpperCase() })}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-          <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-500)', flexShrink: 0 }}>
+          <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-ink-500)', flexShrink: 0 }}>
             {t('commandCenter.suggestedOwner')}
           </span>
           <Select value={dispatchTo} onChange={setDispatchTo}>
@@ -662,7 +653,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           <PixelButton variant="primary" size="sm" onClick={dispatch} disabled={!dispatchText.trim()}>
             {t('commandCenter.dispatch')}
           </PixelButton>
-          {dispatchMsg && <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{dispatchMsg}</span>}
+          {dispatchMsg && <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{dispatchMsg}</span>}
         </div>
       </Section>
 
@@ -686,7 +677,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           const denom = hasAgentCap ? agentCap : floorCap;
           const used = hasAgentCap ? workTokens : tokens;
           const pct = Math.min(100, Math.round((used / denom) * 100));
-          const meterColor = armed || pct >= 90 ? 'var(--cth-coral)' : pct >= 60 ? 'var(--cth-lemon)' : 'var(--cth-mint)';
+          const meterColor = armed || pct >= 90 ? 'var(--apex-coral)' : pct >= 60 ? 'var(--apex-lemon)' : 'var(--apex-mint)';
           // Sparkline only when the agent is actually burning tokens; otherwise the
           // flat baseline is just a mystery line. Label it with the live rate.
           const sparkSeries = spark[a.id] ?? [];
@@ -699,12 +690,12 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           <div key={a.id} style={{
             display: 'flex', flexDirection: 'column', gap: 4,
             padding: 6, marginBottom: 6,
-            background: armed ? 'var(--cth-coral-light)' : 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+            background: armed ? 'var(--apex-coral-light)' : 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{
-                width: 24, height: 24, background: `var(--cth-${a.accent}-light)`,
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+                width: 24, height: 24, background: `var(--apex-${a.accent}-light)`,
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
                 display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', flexShrink: 0
               }}>
                 <SpritePortrait character={a.character} scale={1} />
@@ -713,22 +704,22 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                 onClick={() => select(a.id)}
                 style={{
                   border: 'none', background: 'transparent', cursor: 'pointer', padding: 0,
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
                 }}
               >{a.name}{a.isGod ? t('commandCenter.godTag') : ''}</button>
               <PixelBadge status={armed ? 'looping' : a.status} />
-              {armed && <span title={breaker?.reason} style={{ color: 'var(--cth-coral)', fontSize: 12 }}>⚠</span>}
-              <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+              {armed && <span title={breaker?.reason} style={{ color: 'var(--apex-coral)', fontSize: 12 }}>⚠</span>}
+              <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                 {t('commandCenter.toolCalls', { count: toolCounts[a.id] ?? 0 })}
               </span>
               <TokenLimitEditor value={agentCap} onSet={(t) => setAgentCap(a.id, t)} />
             </div>
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', wordBreak: 'break-all' }}>{a.cwd}</div>
+            <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', wordBreak: 'break-all' }}>{a.cwd}</div>
             {/* Live telemetry (folded in from the old Fleet tab) */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {hasSpark ? (
                 <span style={{ flex: 1, minWidth: 0, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 10, color: 'var(--cth-ink-500)', flexShrink: 0 }}>{rateLabel}</span>
+                  <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 10, color: 'var(--apex-ink-500)', flexShrink: 0 }}>{rateLabel}</span>
                   <Sparkline series={sparkSeries} />
                 </span>
               ) : (
@@ -737,22 +728,22 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
               {lastTool[a.id] && (
                 <span style={{
                   fontSize: 10, lineHeight: '14px', padding: '0 5px', flexShrink: 0,
-                  background: 'var(--cth-paper-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', color: 'var(--cth-ink-700)'
+                  background: 'var(--apex-paper-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', color: 'var(--apex-ink-700)'
                 }}>{lastTool[a.id]}</span>
               )}
-              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 10, color: 'var(--cth-ink-300)', flexShrink: 0 }}>{t('commandCenter.budget')}</span>
-              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', width: 56, textAlign: 'right' }}>{fmtTokens(tokens)}</span>
+              <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 10, color: 'var(--apex-ink-300)', flexShrink: 0 }}>{t('commandCenter.budget')}</span>
+              <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-900)', width: 56, textAlign: 'right' }}>{fmtTokens(tokens)}</span>
               <div
                 title={t('commandCenter.meterTitle', {
                   used: used.toLocaleString(),
                   limit: denom.toLocaleString(),
                   note: hasAgentCap ? t('commandCenter.agentLimit') : t('commandCenter.floorBudget')
                 })}
-                style={{ width: 96, height: 8, background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', flexShrink: 0 }}
+                style={{ width: 96, height: 8, background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', flexShrink: 0 }}
               >
                 <div style={{ width: `${pct}%`, height: '100%', background: meterColor }} />
               </div>
-              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)', width: 30, textAlign: 'right' }}>{pct}%</span>
+              <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)', width: 30, textAlign: 'right' }}>{pct}%</span>
             </div>
             {/* Context window — the SAME exact statusLine-fed numbers as the
                 avatar-card gauge (tokens currently in the window vs the real
@@ -761,13 +752,13 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                 spend, this one is headroom before compaction. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ flex: 1 }} />
-              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 10, color: 'var(--cth-ink-300)', flexShrink: 0 }}>{t('commandCenter.ctx')}</span>
+              <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 10, color: 'var(--apex-ink-300)', flexShrink: 0 }}>{t('commandCenter.ctx')}</span>
               {a.contextTokens !== undefined && a.contextLimit ? (() => {
                 const cpct = Math.min(100, Math.round((a.contextTokens! / a.contextLimit!) * 100));
-                const ccolor = cpct >= 88 ? 'var(--cth-coral)' : cpct >= 75 ? 'var(--cth-lemon)' : `var(--cth-${a.accent})`;
+                const ccolor = cpct >= 88 ? 'var(--apex-coral)' : cpct >= 75 ? 'var(--apex-lemon)' : `var(--apex-${a.accent})`;
                 return (
                   <>
-                    <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', width: 56, textAlign: 'right' }}>
+                    <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-900)', width: 56, textAlign: 'right' }}>
                       {fmtTokens(a.contextTokens!)}
                     </span>
                     <div
@@ -776,15 +767,15 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                         limit: a.contextLimit!.toLocaleString(),
                         pct: cpct
                       })}
-                      style={{ width: 96, height: 8, background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', flexShrink: 0 }}
+                      style={{ width: 96, height: 8, background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', flexShrink: 0 }}
                     >
                       <div style={{ width: `${cpct}%`, height: '100%', background: ccolor }} />
                     </div>
-                    <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)', width: 30, textAlign: 'right' }}>{cpct}%</span>
+                    <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)', width: 30, textAlign: 'right' }}>{cpct}%</span>
                   </>
                 );
               })() : (
-                <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-300)' }}>
+                <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-300)' }}>
                   {t('commandCenter.noStatusTick')}
                 </span>
               )}
@@ -839,7 +830,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                   </optgroup>
                 ))}
               </Select>
-              <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+              <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
                 {restarting === a.id
                   ? t('common.restarting')
                   : t('commandCenter.modelRestarts', { provider: agentPreset.label })}
@@ -864,13 +855,13 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
             </div>
             )}
             {restartErrors[a.id] && (
-              <div style={{ fontSize: 11, color: 'var(--cth-coral)' }}>
+              <div style={{ fontSize: 11, color: 'var(--apex-coral)' }}>
                 {restartErrors[a.id]}
               </div>
             )}
             {a.isGod && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 11, color: 'var(--cth-ink-500)', flexShrink: 0 }}>{t('commandCenter.engine')}</span>
+                <span style={{ fontSize: 11, color: 'var(--apex-ink-500)', flexShrink: 0 }}>{t('commandCenter.engine')}</span>
                 <Select
                   value={engineProvider}
                   disabled={restarting === a.id}
@@ -905,7 +896,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                     if (engineProvider !== currentProvider) {
                       if (!window.confirm(t('commandCenter.confirmRestartEngine', { name: a.name }))) return;
                     }
-                    await window.cth.updateConfig({ godProvider: engineProvider, godModel: engineModel });
+                    await window.apex.updateConfig({ godProvider: engineProvider, godModel: engineModel });
                     await restartWithModel(a, engineModel, { provider: engineProvider, resume: false });
                   }}
                 >
@@ -931,12 +922,12 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         {/* Fleet summary band */}
         <div style={{
           display: 'flex', gap: 14, marginTop: 2, padding: '6px 8px',
-          background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-          fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', flexWrap: 'wrap'
+          background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+          fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-900)', flexWrap: 'wrap'
         }}>
           <span>Σ <strong>{fmtTokens(sumTokens)}</strong> {t('costHud.tok')}</span>
-          <span style={{ color: 'var(--cth-ink-700)' }}>{t('commandCenter.fleetInputs', { value: fmtTokens(sumInput), pct: fleetCachePct })}</span>
-          <span style={{ color: 'var(--cth-ink-700)' }}>{t('commandCenter.fleetRate', { value: Math.round(sumRate).toLocaleString() })}</span>
+          <span style={{ color: 'var(--apex-ink-700)' }}>{t('commandCenter.fleetInputs', { value: fmtTokens(sumInput), pct: fleetCachePct })}</span>
+          <span style={{ color: 'var(--apex-ink-700)' }}>{t('commandCenter.fleetRate', { value: Math.round(sumRate).toLocaleString() })}</span>
         </div>
         <div style={{ marginTop: 6 }}>
           <Muted>
@@ -953,11 +944,11 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         {repos.length === 0 && <Muted>{t('commandCenter.noRepos')}</Muted>}
         {repos.map((r) => (
           <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-            <span style={{ flex: 1, fontSize: 12, color: 'var(--cth-ink-700)', wordBreak: 'break-all' }}>{r}</span>
+            <span style={{ flex: 1, fontSize: 12, color: 'var(--apex-ink-700)', wordBreak: 'break-all' }}>{r}</span>
             <button
-              onClick={() => window.cth.openTerminalAt(r)}
+              onClick={() => window.apex.openTerminalAt(r)}
               title={t('commandCenter.openInTerminal')}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--cth-ink-500)' }}
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--apex-ink-500)' }}
             ><Icon name="terminal" /></button>
           </div>
         ))}
@@ -979,8 +970,8 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
             </div>
             {issuesError && (
               <div style={{
-                fontSize: 12, color: 'var(--cth-ink-700)', marginBottom: 6,
-                padding: 6, background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+                fontSize: 12, color: 'var(--apex-ink-700)', marginBottom: 6,
+                padding: 6, background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
                 wordBreak: 'break-word'
               }}>{issuesError}</div>
             )}
@@ -989,10 +980,10 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
               <div key={issue.number} style={{
                 display: 'flex', flexDirection: 'column', gap: 4,
                 padding: 6, marginBottom: 6,
-                background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
-                  <span style={{ fontSize: 12, color: 'var(--cth-ink-900)', flex: 1, wordBreak: 'break-word' }}>
+                  <span style={{ fontSize: 12, color: 'var(--apex-ink-900)', flex: 1, wordBreak: 'break-word' }}>
                     <strong>#{issue.number}</strong> {issue.title}
                   </span>
                   <PixelButton variant="secondary" size="sm" onClick={() => assignIssue(issue)}>
@@ -1004,8 +995,8 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                     {issue.labels.map((label) => (
                       <span key={label} style={{
                         fontSize: 10, lineHeight: '14px', padding: '0 5px',
-                        background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                        color: 'var(--cth-ink-700)'
+                        background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                        color: 'var(--apex-ink-700)'
                       }}>{label}</span>
                     ))}
                   </div>
@@ -1034,8 +1025,8 @@ function ArchivedSection() {
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           padding: '2px 8px 1px', border: 'none', cursor: 'pointer',
-          background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-          fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
+          background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+          fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)',
           marginBottom: open ? 6 : 0
         }}
       >{open ? '▾' : '▸'} {open ? t('commandCenter.hideClosed') : t('commandCenter.showClosed')}</button>
@@ -1043,22 +1034,22 @@ function ArchivedSection() {
         <div key={a.id} style={{
           display: 'flex', alignItems: 'center', gap: 8,
           padding: 6, marginBottom: 6, opacity: 0.7,
-          background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+          background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
         }}>
           <div style={{
-            width: 24, height: 24, background: `var(--cth-${a.accent}-light)`,
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+            width: 24, height: 24, background: `var(--apex-${a.accent}-light)`,
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
             display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', flexShrink: 0
           }}>
             <SpritePortrait character={a.character} scale={1} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-700)' }}>{a.name}</div>
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', wordBreak: 'break-all' }}>{a.cwd}</div>
+            <div style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-700)' }}>{a.name}</div>
+            <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', wordBreak: 'break-all' }}>{a.cwd}</div>
           </div>
           <button
             onClick={() => removeArchivedAgent(a.id)}
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--cth-ink-500)', flexShrink: 0 }}
+            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--apex-ink-500)', flexShrink: 0 }}
           ><Icon name="x" /></button>
         </div>
       ))}
@@ -1086,14 +1077,14 @@ function MemoryTab({ godId, who: controlledWho, onWho }: { godId: string; who?: 
   const [textBusy, setTextBusy] = useState(false);
 
   useEffect(() => {
-    window.cth.hiveMemory(who).then(setMem).catch(() => setMem(''));
+    window.apex.hiveMemory(who).then(setMem).catch(() => setMem(''));
   }, [who]);
 
   const search = async () => {
     if (!query.trim()) return;
     setBusy(true);
     try {
-      const res = await window.cth.searchMemory(query.trim());
+      const res = await window.apex.searchMemory(query.trim());
       setSearchOut(res.ok ? (res.output || t('commandCenter.searchNoMatch')) : `${t('commandCenter.dispatchFailed', { error: res.error })}`);
     } finally { setBusy(false); }
   };
@@ -1102,7 +1093,7 @@ function MemoryTab({ godId, who: controlledWho, onWho }: { godId: string; who?: 
     if (!textQuery.trim()) return;
     setTextBusy(true);
     try {
-      const res = await window.cth.textSearch(textQuery.trim());
+      const res = await window.apex.textSearch(textQuery.trim());
       setTextResults(res.ok ? res.results.slice(0, 10) : []);
     } catch { setTextResults([]); }
     finally { setTextBusy(false); setTextSearched(true); }
@@ -1127,7 +1118,7 @@ function MemoryTab({ godId, who: controlledWho, onWho }: { godId: string; who?: 
           <div style={{ marginTop: 6 }}>
             {textResults.map((r, i) => (
               <div key={i} style={{ marginBottom: 4 }}>
-                <div style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)' }}>{r.source}</div>
+                <div style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)' }}>{r.source}</div>
                 <Pre>{r.excerpt}</Pre>
               </div>
             ))}
@@ -1172,7 +1163,7 @@ function Sparkline({ series }: { series: number[] }) {
     ? series.map((v) => blocks[Math.min(blocks.length - 1, Math.round((v / max) * (blocks.length - 1)))]).join('')
     : '▁▁▁▁▁▁';
   return (
-    <span style={{ flex: 1, fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '12px', color: 'var(--cth-sky)', whiteSpace: 'nowrap', overflow: 'hidden', minWidth: 0 }}>
+    <span style={{ flex: 1, fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '12px', color: 'var(--apex-sky)', whiteSpace: 'nowrap', overflow: 'hidden', minWidth: 0 }}>
       {text}
     </span>
   );
@@ -1207,9 +1198,9 @@ function TokenLimitEditor({ value, onSet }: { value?: number; onSet: (tokens: nu
         title={t('commandCenter.tokenLimitTitle')}
         style={{
           flexShrink: 0, padding: '1px 6px', border: 'none', cursor: 'pointer',
-          background: value && value > 0 ? 'var(--cth-lemon)' : 'var(--cth-cream-200)',
-          boxShadow: `inset 0 0 0 1px ${value && value > 0 ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)'}`,
-          fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-900)'
+          background: value && value > 0 ? 'var(--apex-lemon)' : 'var(--apex-cream-200)',
+          boxShadow: `inset 0 0 0 1px ${value && value > 0 ? 'var(--apex-ink-900)' : 'var(--apex-ink-700)'}`,
+          fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-900)'
         }}
       >{value && value > 0
         ? <>{t('commandCenter.tokenLimit', { value: fmtTokens(value) })}</>
@@ -1229,14 +1220,14 @@ function TokenLimitEditor({ value, onSet }: { value?: number; onSet: (tokens: nu
         onBlur={() => { if (skipBlur.current) { skipBlur.current = false; return; } commit(); }}
         placeholder={t('common.tokens')}
         style={{
-          width: 84, padding: '2px 4px', background: 'var(--cth-paper-100)', border: 'none',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', fontFamily: 'var(--cth-font-mono)',
-          fontSize: 11, color: 'var(--cth-ink-900)', outline: 'none'
+          width: 84, padding: '2px 4px', background: 'var(--apex-paper-100)', border: 'none',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', fontFamily: 'var(--apex-font-mono)',
+          fontSize: 11, color: 'var(--apex-ink-900)', outline: 'none'
         }}
       />
       <button
         onMouseDown={(e) => e.preventDefault()} onClick={commit} title={t('commandCenter.saveLimit')}
-        style={{ flexShrink: 0, padding: '1px 5px', border: 'none', cursor: 'pointer', background: 'var(--cth-mint)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', fontSize: 11, color: 'var(--cth-ink-900)' }}
+        style={{ flexShrink: 0, padding: '1px 5px', border: 'none', cursor: 'pointer', background: 'var(--apex-mint)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', fontSize: 11, color: 'var(--apex-ink-900)' }}
       >✓</button>
     </span>
   );
@@ -1254,8 +1245,8 @@ function ActivityTab() {
 
   useEffect(() => {
     const refresh = async () => {
-      try { setLog((await window.cth.hiveLog(60)) as LogEntry[]); } catch { /* noop */ }
-      try { setBoard(await window.cth.hiveBoard()); } catch { /* noop */ }
+      try { setLog((await window.apex.hiveLog(60)) as LogEntry[]); } catch { /* noop */ }
+      try { setBoard(await window.apex.hiveBoard()); } catch { /* noop */ }
     };
     refresh();
     timer.current = setInterval(refresh, 3000);
@@ -1278,8 +1269,8 @@ function ActivityTab() {
       <Section title={t('commandCenter.activity')}>
         {log.length === 0 && <Muted>{t('commandCenter.nothingYet')}</Muted>}
         {[...log].reverse().map((e, i) => (
-          <div key={i} style={{ fontSize: 12, color: 'var(--cth-ink-700)', padding: '2px 0', display: 'flex', gap: 6 }}>
-            <span style={{ color: 'var(--cth-ink-300)', flexShrink: 0 }}>{e.kind ?? '·'}</span>
+          <div key={i} style={{ fontSize: 12, color: 'var(--apex-ink-700)', padding: '2px 0', display: 'flex', gap: 6 }}>
+            <span style={{ color: 'var(--apex-ink-300)', flexShrink: 0 }}>{e.kind ?? '·'}</span>
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmt(e)}</span>
           </div>
         ))}
@@ -1299,13 +1290,13 @@ function Scroll({ children }: { children: React.ReactNode }) {
   // minWidth:0 + overflowX:hidden keep wide children (native selects, long paths,
   // budget rows) from forcing a horizontal scrollbar in the narrow sidebar — they
   // wrap/shrink instead. Vertical scroll stays.
-  return <div style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: 10, background: 'var(--cth-paper-200)' }}>{children}</div>;
+  return <div style={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: 10, background: 'var(--apex-paper-200)' }}>{children}</div>;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '12px', color: 'var(--cth-ink-500)', marginBottom: 6 }}>{title}</div>
+      <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '12px', color: 'var(--apex-ink-500)', marginBottom: 6 }}>{title}</div>
       {children}
     </div>
   );
@@ -1313,14 +1304,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, textAlign: 'center', color: 'var(--cth-ink-700)', fontSize: 13, background: 'var(--cth-paper-200)' }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, textAlign: 'center', color: 'var(--apex-ink-700)', fontSize: 13, background: 'var(--apex-paper-200)' }}>
       {children}
     </div>
   );
 }
 
 function Muted({ children }: { children: React.ReactNode }) {
-  return <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{children}</div>;
+  return <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{children}</div>;
 }
 
 function Pre({ children }: { children: React.ReactNode }) {
@@ -1328,19 +1319,19 @@ function Pre({ children }: { children: React.ReactNode }) {
   return (
     <pre style={{
       margin: '6px 0 0', padding: 8, maxHeight: 200, overflow: 'auto',
-      background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-      fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '16px',
-      color: 'var(--cth-ink-900)', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
+      background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+      fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '16px',
+      color: 'var(--apex-ink-900)', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
     }} dir={rtl ? 'auto' : undefined}>{children}</pre>
   );
 }
 
 const textareaStyle: React.CSSProperties = {
   flex: 1, width: '100%', resize: 'none', padding: '6px 8px',
-  background: 'var(--cth-paper-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '17px',
-  color: 'var(--cth-ink-900)', outline: 'none', boxSizing: 'border-box'
+  background: 'var(--apex-paper-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '17px',
+  color: 'var(--apex-ink-900)', outline: 'none', boxSizing: 'border-box'
 };
 
 function Select({ value, onChange, disabled, children }: {
@@ -1352,9 +1343,9 @@ function Select({ value, onChange, disabled, children }: {
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
       style={{
-        padding: '3px 6px', background: 'var(--cth-paper-100)',
-        border: 'none', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-        fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)', cursor: 'pointer',
+        padding: '3px 6px', background: 'var(--apex-paper-100)',
+        border: 'none', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+        fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)', cursor: 'pointer',
         // Never let a long option name push the sidebar wider than it is.
         minWidth: 0, maxWidth: '100%'
       }}

@@ -154,7 +154,7 @@ function WebhookRow({ hook, url, serverRunning, onPatch, onDelete }: {
   useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
 
   const copy = (what: 'url' | 'secret', text: string) => {
-    void window.cth.copyToClipboard(text).catch(() => { /* noop */ });
+    void window.apex.copyToClipboard(text).catch(() => { /* noop */ });
     setCopied(what);
     if (copyTimer.current) clearTimeout(copyTimer.current);
     copyTimer.current = setTimeout(() => setCopied(null), 1300);
@@ -205,9 +205,9 @@ function WebhookRow({ hook, url, serverRunning, onPatch, onDelete }: {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{
                   flex: 1, minWidth: 0, padding: '4px 6px',
-                  background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                  fontFamily: 'var(--cth-font-mono)', fontSize: 11, lineHeight: '15px',
-                  color: 'var(--cth-ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                  background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                  fontFamily: 'var(--apex-font-mono)', fontSize: 11, lineHeight: '15px',
+                  color: 'var(--apex-ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                 }}>{url}</span>
                 <MiniButton onClick={() => copy('url', url)} tone={copied === 'url' ? 'good' : 'plain'}>
                   {copied === 'url' ? `${t('common.copy')} ✓` : t('common.copy')}
@@ -241,7 +241,7 @@ function WebhookRow({ hook, url, serverRunning, onPatch, onDelete }: {
             {!schemaOpen && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <MiniButton onClick={() => setSchemaOpen(true)}>{t('webhooksSection.editSchema')}</MiniButton>
-                <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
                   {t('webhooksSection.schemaDesc')}
                 </span>
               </div>
@@ -265,7 +265,7 @@ function WebhookRow({ hook, url, serverRunning, onPatch, onDelete }: {
             {!confirmDelete && <MiniButton tone="danger" onClick={() => setConfirmDelete(true)}>{t('common.delete')}</MiniButton>}
             {confirmDelete && (
               <>
-                <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('webhooksSection.sure')}</span>
+                <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('webhooksSection.sure')}</span>
                 <MiniButton tone="danger" onClick={onDelete}>{t('webhooksSection.deleteIt')}</MiniButton>
                 <MiniButton onClick={() => setConfirmDelete(false)}>{t('webhooksSection.keep')}</MiniButton>
               </>

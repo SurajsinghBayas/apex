@@ -13,7 +13,7 @@ import { ideBarStyle, ideIconBtn as iconBtn, ideTextBtn as textBtn } from './chr
 
 // v0.3.4 markdown preview: per-md-tab view mode, defaulted from the last choice.
 type MdView = 'code' | 'split' | 'preview';
-const LS_MD_VIEW = 'cth.ide.mdView';
+const LS_MD_VIEW = 'apex.ide.mdView';
 const isMarkdown = (rel: string) => /\.(md|markdown)$/i.test(rel);
 function defaultMdView(): MdView {
   try {
@@ -24,7 +24,7 @@ function defaultMdView(): MdView {
 }
 
 /** Remembers the git rail collapse across IDE opens and app restarts. */
-const GIT_RAIL_COLLAPSED_KEY = 'cth.ide.gitRailCollapsed';
+const GIT_RAIL_COLLAPSED_KEY = 'apex.ide.gitRailCollapsed';
 
 // ─── Local mirrors of the main-side git shapes (kept renderer-local like GitTab) ──
 interface GitStatusEntry { path: string; index: string; worktree: string }
@@ -55,12 +55,12 @@ const tabKey = (mode: TabMode, rel: string) => `${mode}::${rel}`;
 const basename = (rel: string) => rel.split('/').pop() || rel;
 
 function statusColor(code: string): string {
-  if (code === 'M') return 'var(--cth-lemon)';
-  if (code === 'A') return 'var(--cth-mint)';
-  if (code === 'D') return 'var(--cth-coral)';
-  if (code === 'R') return 'var(--cth-lilac)';
-  if (code === '?') return 'var(--cth-ink-300)';
-  return 'var(--cth-ink-500)';
+  if (code === 'M') return 'var(--apex-lemon)';
+  if (code === 'A') return 'var(--apex-mint)';
+  if (code === 'D') return 'var(--apex-coral)';
+  if (code === 'R') return 'var(--apex-lilac)';
+  if (code === '?') return 'var(--apex-ink-300)';
+  return 'var(--apex-ink-500)';
 }
 
 /** Which agent's workspace the IDE is showing, and how confidently we know it. */
@@ -133,7 +133,7 @@ export function IdePanel() {
   useEffect(() => {
     if (!root) return;
     let alive = true;
-    void window.cth.gitMainRepo(root).then((r) => { if (alive) setGitRoot(r ?? root); });
+    void window.apex.gitMainRepo(root).then((r) => { if (alive) setGitRoot(r ?? root); });
     return () => { alive = false; };
   }, [root]);
   // Per-markdown-tab view mode (code | split | preview); changing it also
@@ -156,7 +156,7 @@ export function IdePanel() {
   const ensureEdit = useCallback((rel: string) => {
     if (!root || editBuffersRef.current[rel]) return;
     setEditBuffers((p) => ({ ...p, [rel]: { content: '', original: '', status: 'loading', saveState: 'idle' } }));
-    window.cth.readFile(root, rel).then((res) => {
+    window.apex.readFile(root, rel).then((res) => {
       setEditBuffers((p) => ({
         ...p,
         [rel]: res.ok
@@ -171,7 +171,7 @@ export function IdePanel() {
     const cur = diffDataRef.current[rel];
     if (!force && cur && cur.status !== 'error') return;
     setDiffData((p) => ({ ...p, [rel]: { status: 'loading', head: '', working: '' } }));
-    window.cth.gitDiff(root, rel).then((res) => {
+    window.apex.gitDiff(root, rel).then((res) => {
       if (!('ok' in res) || res.ok !== true) {
         const error = 'error' in res && typeof res.error === 'string' ? res.error : 'diff failed';
         setDiffData((p) => ({ ...p, [rel]: { status: 'error', head: '', working: '', error } }));
@@ -220,8 +220,8 @@ export function IdePanel() {
     if (diffDataRef.current[key] && diffDataRef.current[key].status !== 'error') return;
     setDiffData((p) => ({ ...p, [key]: { status: 'loading', head: '', working: '' } }));
     void Promise.all([
-      window.cth.gitShowFile(repo, revA, rel),
-      window.cth.gitShowFile(repo, revB, rel)
+      window.apex.gitShowFile(repo, revA, rel),
+      window.apex.gitShowFile(repo, revB, rel)
     ]).then(([a, b]) => {
       if (!a.ok || !b.ok) {
         const error = (!a.ok ? a.error : !b.ok ? (b as { error: string }).error : 'diff failed');
@@ -269,7 +269,7 @@ export function IdePanel() {
     const buf = editBuffersRef.current[rel];
     if (!buf || buf.status !== 'ready' || buf.content === buf.original || buf.saveState === 'saving') return;
     setEditBuffers((p) => ({ ...p, [rel]: { ...p[rel], saveState: 'saving' } }));
-    const res = await window.cth.writeFile(root, rel, buf.content);
+    const res = await window.apex.writeFile(root, rel, buf.content);
     if (res.ok) {
       // original ← the exact snapshot written (buf.content captured at save-start), NOT p[rel].content:
       // if the user typed during the in-flight write, those keystrokes stay in content and remain dirty
@@ -286,10 +286,10 @@ export function IdePanel() {
   // ─── Git status (changed files) ───────────────────────────────────────────
   const refreshStatus = useCallback(async () => {
     if (!root) { setIsRepo(false); return; }
-    const repo = await window.cth.gitIsRepo(root);
+    const repo = await window.apex.gitIsRepo(root);
     setIsRepo(repo);
     if (!repo) { setStatus(null); return; }
-    const s = await window.cth.gitStatus(root);
+    const s = await window.apex.gitStatus(root);
     if (!('error' in s)) setStatus(s as GitStatusT);
   }, [root]);
 
@@ -356,26 +356,26 @@ export function IdePanel() {
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 290,
-      background: 'var(--cth-cream-100)',
+      background: 'var(--apex-cream-100)',
       display: 'flex', flexDirection: 'column',
       paddingTop: 36
     }}>
       {/* Title bar */}
       <div
-        className="cth-titlebar-drag"
+        className="apex-titlebar-drag"
         style={{
           position: 'absolute', top: 0, left: 0, right: 0, height: 36,
-          background: 'linear-gradient(180deg, var(--cth-cream-100) 0%, var(--cth-cream-200) 100%)',
-          borderBottom: '1px solid var(--cth-ink-300)',
+          background: 'linear-gradient(180deg, var(--apex-cream-100) 0%, var(--apex-cream-200) 100%)',
+          borderBottom: '1px solid var(--apex-ink-300)',
           display: 'flex', alignItems: 'center',
           paddingLeft: 96, paddingRight: 8, gap: 10,
           userSelect: 'none'
         }}
       >
         <span style={{
-          fontFamily: 'var(--cth-font-display)', fontSize: 12, lineHeight: '20px', color: 'var(--cth-ink-900)'
+          fontFamily: 'var(--apex-font-display)', fontSize: 12, lineHeight: '20px', color: 'var(--apex-ink-900)'
         }}>
-          MUNDER DIFFLIN · IDE
+          APEX · IDE
         </span>
         {/* WHOSE workspace this is. The folder name alone was ambiguous the
             moment two agents shared a repo (worktrees named for the branch, not
@@ -390,38 +390,38 @@ export function IdePanel() {
                 ? t('idePanel.workspaceInferred', { name: target.agent.name })
                 : t('idePanel.workspace', { name: target.agent.name })}
               style={{
-                fontFamily: 'var(--cth-font-ui)', fontSize: 13, fontWeight: 600,
-                color: 'var(--cth-ink-900)',
+                fontFamily: 'var(--apex-font-ui)', fontSize: 13, fontWeight: 600,
+                color: 'var(--apex-ink-900)',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '22vw'
               }}
             >{target.agent.name}</span>
             {target.agent.isGod && (
               <span style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 7, padding: '1px 3px',
-                background: 'var(--cth-lilac-light)', color: 'var(--cth-ink-900)'
+                fontFamily: 'var(--apex-font-display)', fontSize: 7, padding: '1px 3px',
+                background: 'var(--apex-lilac-light)', color: 'var(--apex-ink-900)'
               }}>god</span>
             )}
             {target.inferred && (
               // Never assert a name we had to guess at. One quiet word is enough
               // to stop someone trusting the wrong agent's directory.
-              <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+              <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                 ({t('idePanel.assumed')})
               </span>
             )}
           </span>
         ) : (
-          <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 13, color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 13, color: 'var(--apex-ink-500)' }}>
             {t('idePanel.noAgent')}
           </span>
         )}
         <span title={root ?? ''} style={{
-          fontFamily: 'var(--cth-font-mono)', fontSize: 13, color: 'var(--cth-ink-500)',
+          fontFamily: 'var(--apex-font-mono)', fontSize: 13, color: 'var(--apex-ink-500)',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '30vw'
         }}>
           {root ? basename(root) : t('idePanel.noWorkspace')}
         </span>
         <button
-          className="cth-titlebar-nodrag"
+          className="apex-titlebar-nodrag"
           onClick={() => setIdeOpen(false)}
           title={t('idePanel.closeIde')}
           aria-label={t('idePanel.closeIde')}
@@ -429,9 +429,9 @@ export function IdePanel() {
             marginLeft: 'auto',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 28, height: 28, padding: 0,
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            border: 'none', borderRadius: 2, cursor: 'pointer', color: 'var(--cth-ink-900)'
+            background: 'var(--apex-paper-100)',
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+            border: 'none', borderRadius: 2, cursor: 'pointer', color: 'var(--apex-ink-900)'
           }}
         >
           <Icon name="x" size={1} style={{ width: 16, height: 16 }} />
@@ -442,7 +442,7 @@ export function IdePanel() {
       {!root ? (
         <div style={{
           flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          textAlign: 'center', color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-ui)', fontSize: 16
+          textAlign: 'center', color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-ui)', fontSize: 16
         }}>
           No workspace available.<br />Spawn an agent first — the IDE opens on its working directory.
         </div>
@@ -452,13 +452,13 @@ export function IdePanel() {
           <div style={{
             width: treeWidth, flexShrink: 0, minHeight: 0,
             display: 'flex', flexDirection: 'column',
-            borderRight: '1px solid var(--cth-ink-700)', background: 'var(--cth-cream-50)'
+            borderRight: '1px solid var(--apex-ink-700)', background: 'var(--apex-cream-50)'
           }}>
             {/* Git rail: CHANGES · HISTORY · COMPARE (v0.3.4). History/compare
                 run at the repo's MAIN root so worktree branches all appear. */}
             <div style={{
               flexShrink: 0, display: 'flex', gap: 2, padding: '6px 10px 4px',
-              background: 'var(--cth-cream-50)', borderBottom: '1px solid var(--cth-ink-100)'
+              background: 'var(--apex-cream-50)', borderBottom: '1px solid var(--apex-ink-100)'
             }}>
               <button
                 onClick={toggleGitRail}
@@ -475,8 +475,8 @@ export function IdePanel() {
                   // folds, and together they are a bigger hit target than the
                   // caret alone was.
                   display: 'flex', alignItems: 'center', gap: 3, width: 'auto', padding: '0 3px',
-                  fontFamily: 'var(--cth-font-mono)', fontSize: 10, lineHeight: '14px',
-                  color: 'var(--cth-ink-700)'
+                  fontFamily: 'var(--apex-font-mono)', fontSize: 10, lineHeight: '14px',
+                  color: 'var(--apex-ink-700)'
                 }}
               >
                 <Icon name="git" />
@@ -490,10 +490,10 @@ export function IdePanel() {
                   onClick={() => { setRailTab(k); if (gitCollapsed) toggleGitRail(); }}
                   style={{
                     padding: '1px 8px', border: 'none', cursor: 'pointer',
-                    fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '14px',
-                    textTransform: 'uppercase', color: 'var(--cth-ink-700)',
-                    background: railTab === k && !gitCollapsed ? 'var(--cth-sky-light)' : 'transparent',
-                    boxShadow: railTab === k && !gitCollapsed ? 'inset 0 0 0 1px var(--cth-ink-300)' : 'none'
+                    fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '14px',
+                    textTransform: 'uppercase', color: 'var(--apex-ink-700)',
+                    background: railTab === k && !gitCollapsed ? 'var(--apex-sky-light)' : 'transparent',
+                    boxShadow: railTab === k && !gitCollapsed ? 'inset 0 0 0 1px var(--apex-ink-300)' : 'none'
                   }}
                 >{t(`idePanel.rail.${k}`)}</button>
               ))}
@@ -513,10 +513,10 @@ export function IdePanel() {
                   off the bottom with no way to reach the end. */}
               <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
                 {isRepo === false && (
-                  <div style={{ padding: '6px 12px', fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('gitTab.notARepo')}</div>
+                  <div style={{ padding: '6px 12px', fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('gitTab.notARepo')}</div>
                 )}
                 {isRepo && changedFiles.length === 0 && (
-                  <div style={{ padding: '6px 12px', fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('gitTab.clean')}</div>
+                  <div style={{ padding: '6px 12px', fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('gitTab.clean')}</div>
                 )}
                 {changedFiles.map((f) => {
                   const active = activeKey === tabKey('diff', f.path);
@@ -527,17 +527,17 @@ export function IdePanel() {
                       title={f.path}
                       style={{
                         display: 'flex', alignItems: 'center', gap: 6, padding: '2px 12px',
-                        cursor: 'pointer', fontSize: 12, color: 'var(--cth-ink-900)',
-                        background: active ? 'var(--cth-lemon-light)' : 'transparent'
+                        cursor: 'pointer', fontSize: 12, color: 'var(--apex-ink-900)',
+                        background: active ? 'var(--apex-lemon-light)' : 'transparent'
                       }}
                     >
                       <span style={{
-                        width: 12, textAlign: 'center', fontFamily: 'var(--cth-font-mono)',
+                        width: 12, textAlign: 'center', fontFamily: 'var(--apex-font-mono)',
                         fontWeight: 'bold' as const, color: statusColor(f.code)
                       }}>{f.code === ' ' ? '·' : f.code}</span>
                       <span style={{
                         flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                        fontFamily: 'var(--cth-font-mono)', direction: 'rtl', textAlign: 'left'
+                        fontFamily: 'var(--apex-font-mono)', direction: 'rtl', textAlign: 'left'
                       }}>{f.path}</span>
                     </div>
                   );
@@ -552,7 +552,7 @@ export function IdePanel() {
               <ComparePane key={gitRoot} gitRoot={gitRoot} onOpenRevDiff={openRevDiff} />
             )}
             {/* FILES */}
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--cth-ink-300)' }}>
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--apex-ink-300)' }}>
               <SectionHeader title={t('idePanel.files')} />
               <div style={{ flex: 1, minHeight: 0 }}>
                 <FileTree root={root} activeRel={activeEditRel} onOpenFile={openEdit} onCopyPath={copyAbs} />
@@ -561,14 +561,14 @@ export function IdePanel() {
           </div>
 
           {/* Splitter */}
-          <div onMouseDown={startDrag} style={{ width: 4, cursor: 'ew-resize', flexShrink: 0, background: 'var(--cth-ink-300)' }} />
+          <div onMouseDown={startDrag} style={{ width: 4, cursor: 'ew-resize', flexShrink: 0, background: 'var(--apex-ink-300)' }} />
 
           {/* ── Right: tabs + editor ── */}
-          <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--cth-paper-100)' }}>
+          <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--apex-paper-100)' }}>
             {/* Tab bar */}
             <div style={{
               display: 'flex', alignItems: 'stretch', overflowX: 'auto', flexShrink: 0,
-              background: 'var(--cth-cream-200)', borderBottom: '1px solid var(--cth-ink-700)', minHeight: 30
+              background: 'var(--apex-cream-200)', borderBottom: '1px solid var(--apex-ink-700)', minHeight: 30
             }}>
               {tabs.map((tab) => {
                 const active = tab.key === activeKey;
@@ -582,19 +582,19 @@ export function IdePanel() {
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 8px', height: 30,
                       cursor: 'pointer', flexShrink: 0, maxWidth: 240,
-                      background: active ? 'var(--cth-paper-100)' : 'transparent',
-                      boxShadow: active ? 'inset 0 -2px 0 var(--cth-sky)' : 'none',
-                      borderRight: '1px solid var(--cth-ink-100)',
-                      fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+                      background: active ? 'var(--apex-paper-100)' : 'transparent',
+                      boxShadow: active ? 'inset 0 -2px 0 var(--apex-sky)' : 'none',
+                      borderRight: '1px solid var(--apex-ink-100)',
+                      fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
                     }}
                   >
                     {tab.mode !== 'edit' && (
                       <span style={{
-                        fontFamily: 'var(--cth-font-display)', fontSize: 7, padding: '1px 3px',
-                        background: tab.mode === 'revdiff' ? 'var(--cth-lilac-light)'
-                          : tab.mode === 'image' ? 'var(--cth-peach-light)'
-                          : 'var(--cth-sky-light)',
-                        color: 'var(--cth-ink-900)'
+                        fontFamily: 'var(--apex-font-display)', fontSize: 7, padding: '1px 3px',
+                        background: tab.mode === 'revdiff' ? 'var(--apex-lilac-light)'
+                          : tab.mode === 'image' ? 'var(--apex-peach-light)'
+                          : 'var(--apex-sky-light)',
+                        color: 'var(--apex-ink-900)'
                       }}>{tab.mode === 'revdiff' ? (tab.revLabel ?? t('idePanel.rev')) : tab.mode === 'image' ? t('idePanel.img') : t('idePanel.diff')}</span>
                     )}
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -617,14 +617,14 @@ export function IdePanel() {
               {!activeTab && (
                 <div style={{
                   height: '100%', display: 'flex', flexDirection: 'column',
-                  alignItems: 'center', justifyContent: 'center', gap: 10, color: 'var(--cth-ink-500)'
+                  alignItems: 'center', justifyContent: 'center', gap: 10, color: 'var(--apex-ink-500)'
                 }}>
                   <Icon name="code" size={2} />
                   <div style={{
-                    fontFamily: 'var(--cth-font-display)', fontSize: 8, textTransform: 'uppercase',
-                    letterSpacing: 1, color: 'var(--cth-ink-700)'
+                    fontFamily: 'var(--apex-font-display)', fontSize: 8, textTransform: 'uppercase',
+                    letterSpacing: 1, color: 'var(--apex-ink-700)'
                   }}>nothing open</div>
-                  <div style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 13 }}>
+                  <div style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 13 }}>
                     Pick a file from the tree to edit, or a changed file to diff.
                   </div>
                   <ShortcutHint />
@@ -699,15 +699,15 @@ export function IdePanel() {
                   <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 8, padding: '3px 8px',
-                      background: 'var(--cth-cream-200)', borderBottom: '1px solid var(--cth-ink-700)',
-                      fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-700)'
+                      background: 'var(--apex-cream-200)', borderBottom: '1px solid var(--apex-ink-700)',
+                      fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-700)'
                     }}>
-                      <span style={{ fontFamily: 'var(--cth-font-mono)', color: 'var(--cth-ink-500)' }}>
+                      <span style={{ fontFamily: 'var(--apex-font-mono)', color: 'var(--apex-ink-500)' }}>
                         {activeTab.revLabel ?? `${activeTab.revA} → ${activeTab.revB}`}
                       </span>
                       <span style={{
                         flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                        fontFamily: 'var(--cth-font-mono)', textAlign: 'right'
+                        fontFamily: 'var(--apex-font-mono)', textAlign: 'right'
                       }} title={activeTab.rel}>{activeTab.rel}</span>
                     </div>
                     <div style={{ flex: 1, minHeight: 0 }}>
@@ -726,15 +726,15 @@ export function IdePanel() {
                   <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 8, padding: '3px 8px',
-                      background: 'var(--cth-cream-200)', borderBottom: '1px solid var(--cth-ink-700)',
-                      fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-700)'
+                      background: 'var(--apex-cream-200)', borderBottom: '1px solid var(--apex-ink-700)',
+                      fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-700)'
                     }}>
-                      <span style={{ color: 'var(--cth-ink-500)' }}>HEAD</span>
+                      <span style={{ color: 'var(--apex-ink-500)' }}>HEAD</span>
                       <Icon name="arrow-right" />
                       <span>{t('idePanel.workingTree')}</span>
                       <span style={{
                         flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                        fontFamily: 'var(--cth-font-mono)', textAlign: 'right'
+                        fontFamily: 'var(--apex-font-mono)', textAlign: 'right'
                       }} title={activeTab.rel}>{activeTab.rel}</span>
                       <button onClick={() => ensureDiff(activeTab.rel, true)} title={t('idePanel.refreshDiff')} style={iconBtn}>
                         <Icon name="web" />
@@ -758,8 +758,8 @@ function SectionHeader({ title, right }: { title: string; right?: React.ReactNod
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px 4px',
-      fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px', textTransform: 'uppercase',
-      color: 'var(--cth-ink-700)', background: 'var(--cth-cream-50)', borderBottom: '1px solid var(--cth-ink-100)'
+      fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px', textTransform: 'uppercase',
+      color: 'var(--apex-ink-700)', background: 'var(--apex-cream-50)', borderBottom: '1px solid var(--apex-ink-100)'
     }}>
       <span style={{ flex: 1 }}>{title}</span>
       {right}
@@ -778,7 +778,7 @@ function EditorBar({ rel, dirty, saveState, onSave, onCopy, mdView, onMdView, on
   return (
     <div style={ideBarStyle}>
       <Icon name="code" />
-      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'var(--cth-font-mono)' }} title={rel}>
+      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'var(--apex-font-mono)' }} title={rel}>
         {rel}{dirty ? ' •' : ''}
       </span>
       {mdView && onMdView && (
@@ -790,8 +790,8 @@ function EditorBar({ rel, dirty, saveState, onSave, onCopy, mdView, onMdView, on
               title={v === 'code' ? t('idePanel.mdSourceOnly') : v === 'split' ? t('idePanel.mdSplit') : t('idePanel.mdPreview')}
               style={{
                 ...textBtn,
-                background: mdView === v ? 'var(--cth-sky-light)' : 'var(--cth-cream-100)',
-                boxShadow: mdView === v ? 'inset 0 0 0 1px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-100)'
+                background: mdView === v ? 'var(--apex-sky-light)' : 'var(--apex-cream-100)',
+                boxShadow: mdView === v ? 'inset 0 0 0 1px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-100)'
               }}
             >{v === 'code' ? t('idePanel.code') : v === 'split' ? t('idePanel.split') : t('idePanel.preview')}</button>
           ))}
@@ -819,8 +819,8 @@ function MdPane({ rel, root, source, split, onOpenMarkdownLink }: {
   return (
     <div style={{
       flex: 1, minWidth: 0, minHeight: 0, overflow: 'auto',
-      background: 'var(--cth-paper-100)',
-      borderLeft: split ? '1px solid var(--cth-ink-100)' : 'none'
+      background: 'var(--apex-paper-100)',
+      borderLeft: split ? '1px solid var(--apex-ink-100)' : 'none'
     }}>
       {/* `root` is what lets a report's screenshots render inline instead of
           collapsing to placeholder chips. */}
@@ -847,11 +847,11 @@ function ShortcutHint() {
   return (
     <div style={{
       marginTop: 10, display: 'grid', gap: 2, justifyItems: 'center',
-      fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-300)'
+      fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-300)'
     }}>
       {EDITOR_SHORTCUTS.map(([keys, label]) => (
         <div key={label} style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
-          <span style={{ fontFamily: 'var(--cth-font-mono)', color: 'var(--cth-ink-500)' }}>{keys}</span>
+          <span style={{ fontFamily: 'var(--apex-font-mono)', color: 'var(--apex-ink-500)' }}>{keys}</span>
           <span>{label}</span>
         </div>
       ))}
@@ -884,8 +884,8 @@ function Centered({ children, tone }: { children: React.ReactNode; tone?: 'error
   return (
     <div style={{
       height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: 16, textAlign: 'center', fontFamily: 'var(--cth-font-ui)', fontSize: 13,
-      color: tone === 'error' ? 'var(--cth-coral)' : 'var(--cth-ink-500)'
+      padding: 16, textAlign: 'center', fontFamily: 'var(--apex-font-ui)', fontSize: 13,
+      color: tone === 'error' ? 'var(--apex-coral)' : 'var(--apex-ink-500)'
     }}>{children}</div>
   );
 }

@@ -17,8 +17,8 @@ export function RecentText({ accent, text, seed }: RecentTextProps) {
   if (!text) return null;
   return (
     <div style={{
-      background: 'var(--cth-cream-50)',
-      boxShadow: `inset 0 0 0 1px var(--cth-ink-100), inset 4px 0 0 var(--cth-${accent})`,
+      background: 'var(--apex-cream-50)',
+      boxShadow: `inset 0 0 0 1px var(--apex-ink-100), inset 4px 0 0 var(--apex-${accent})`,
       padding: '8px 10px 8px 16px',
       display: 'flex',
       flexDirection: 'column',
@@ -26,30 +26,30 @@ export function RecentText({ accent, text, seed }: RecentTextProps) {
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        fontFamily: 'var(--cth-font-display)',
+        fontFamily: 'var(--apex-font-display)',
         fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-700)',
+        color: 'var(--apex-ink-700)',
         textTransform: 'uppercase'
       }}>
         <span>recent</span>
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
-          color: done ? 'var(--cth-ink-500)' : `var(--cth-${accent})`
+          color: done ? 'var(--apex-ink-500)' : `var(--apex-${accent})`
         }}>
           <span style={{
             width: 6, height: 6,
-            background: done ? 'var(--cth-ink-500)' : `var(--cth-${accent})`,
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            animation: done ? 'none' : 'cth-pulse 800ms steps(2, end) infinite'
+            background: done ? 'var(--apex-ink-500)' : `var(--apex-${accent})`,
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+            animation: done ? 'none' : 'apex-pulse 800ms steps(2, end) infinite'
           }} />
           {done ? 'idle' : 'live'}
         </span>
       </div>
       <div style={{
-        fontFamily: 'var(--cth-font-ui)',
+        fontFamily: 'var(--apex-font-ui)',
         fontSize: 13,
         lineHeight: '18px',
-        color: 'var(--cth-ink-900)',
+        color: 'var(--apex-ink-900)',
         minHeight: 36
       }}>
         {shown}
@@ -59,8 +59,8 @@ export function RecentText({ accent, text, seed }: RecentTextProps) {
           height: 14,
           marginLeft: 2,
           verticalAlign: '-2px',
-          background: 'var(--cth-ink-900)',
-          animation: 'cth-blink 700ms steps(2, end) infinite',
+          background: 'var(--apex-ink-900)',
+          animation: 'apex-blink 700ms steps(2, end) infinite',
           opacity: done ? 0 : 1
         }} />
       </div>

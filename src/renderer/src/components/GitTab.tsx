@@ -32,12 +32,12 @@ function statusLabelKey(code: string): string {
 }
 
 function statusColor(code: string): string {
-  if (code === 'M') return 'var(--cth-lemon)';
-  if (code === 'A') return 'var(--cth-mint)';
-  if (code === 'D') return 'var(--cth-coral)';
-  if (code === 'R') return 'var(--cth-lilac)';
-  if (code === '?') return 'var(--cth-ink-300)';
-  return 'var(--cth-ink-500)';
+  if (code === 'M') return 'var(--apex-lemon)';
+  if (code === 'A') return 'var(--apex-mint)';
+  if (code === 'D') return 'var(--apex-coral)';
+  if (code === 'R') return 'var(--apex-lilac)';
+  if (code === '?') return 'var(--apex-ink-300)';
+  return 'var(--apex-ink-500)';
 }
 
 export function GitTab({ cwd }: GitTabProps) {
@@ -58,15 +58,15 @@ export function GitTab({ cwd }: GitTabProps) {
     setLoading(true);
     setError(undefined);
     try {
-      const repo = await window.cth.gitIsRepo(cwd);
+      const repo = await window.apex.gitIsRepo(cwd);
       setIsRepo(repo);
       if (!repo) { setLoading(false); return; }
       const [b, s, l, br, ab] = await Promise.all([
-        window.cth.gitBranch(cwd),
-        window.cth.gitStatus(cwd),
-        window.cth.gitLog(cwd, 100),
-        window.cth.gitBranches(cwd),
-        window.cth.gitAheadBehind(cwd)
+        window.apex.gitBranch(cwd),
+        window.apex.gitStatus(cwd),
+        window.apex.gitLog(cwd, 100),
+        window.apex.gitBranches(cwd),
+        window.apex.gitAheadBehind(cwd)
       ]);
       if ('error' in b) setError(b.error);
       else { setBranch(b.current); setDetached(b.detached); }
@@ -92,8 +92,8 @@ export function GitTab({ cwd }: GitTabProps) {
       <div style={{
         flex: 1, minWidth: 0,
         height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 16, textAlign: 'center', color: 'var(--cth-ink-500)',
-        fontFamily: 'var(--cth-font-ui)', fontSize: 14
+        padding: 16, textAlign: 'center', color: 'var(--apex-ink-500)',
+        fontFamily: 'var(--apex-font-ui)', fontSize: 14
       }}>
         {t('gitTab.notARepo')}<br />{t('gitTab.notARepoHint')}
       </div>
@@ -105,26 +105,26 @@ export function GitTab({ cwd }: GitTabProps) {
       flex: 1, minWidth: 0,
       height: '100%', minHeight: 0,
       display: 'flex', flexDirection: 'column',
-      background: 'var(--cth-paper-100)'
+      background: 'var(--apex-paper-100)'
     }}>
       {/* Branch + ahead/behind header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8,
         padding: '6px 10px',
-        background: 'var(--cth-cream-200)',
-        borderBottom: '1px solid var(--cth-ink-700)'
+        background: 'var(--apex-cream-200)',
+        borderBottom: '1px solid var(--apex-ink-700)'
       }}>
         <span style={{
-          fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
+          fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px',
           padding: '2px 6px',
-          background: 'var(--cth-sky-light)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-          color: 'var(--cth-ink-900)'
+          background: 'var(--apex-sky-light)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+          color: 'var(--apex-ink-900)'
         }}>
           {detached ? t('gitTab.detachedHead') : (branch ?? '—')}
         </span>
         {upstream && (
-          <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
             ↑ {ahead} ↓ {behind} · {upstream}
           </span>
         )}
@@ -138,10 +138,10 @@ export function GitTab({ cwd }: GitTabProps) {
       {error && (
         <div style={{
           padding: '4px 10px',
-          background: 'var(--cth-coral-light)',
-          color: 'var(--cth-ink-900)',
+          background: 'var(--apex-coral-light)',
+          color: 'var(--apex-ink-900)',
           fontSize: 12,
-          borderBottom: '1px solid var(--cth-coral)'
+          borderBottom: '1px solid var(--apex-coral)'
         }}>{error}</div>
       )}
 
@@ -156,7 +156,7 @@ export function GitTab({ cwd }: GitTabProps) {
               <StatusGroup label={t('gitTab.untracked')} entries={status.untracked.map(p => ({ path: p, code: '?' }))} />
               {status.staged.length === 0 && status.unstaged.length === 0 && status.untracked.length === 0 && (
                 <div style={{
-                  padding: '4px 12px', color: 'var(--cth-ink-500)', fontSize: 13
+                  padding: '4px 12px', color: 'var(--apex-ink-500)', fontSize: 13
                 }}>{t('gitTab.clean')}</div>
               )}
             </>
@@ -170,20 +170,20 @@ export function GitTab({ cwd }: GitTabProps) {
               {branches.local.map(b => (
                 <span key={`l-${b}`} style={{
                   padding: '0 6px', fontSize: 12,
-                  background: b === branch ? 'var(--cth-lemon)' : 'var(--cth-cream-100)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                  color: 'var(--cth-ink-900)'
+                  background: b === branch ? 'var(--apex-lemon)' : 'var(--apex-cream-100)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                  color: 'var(--apex-ink-900)'
                 }}>{b}</span>
               ))}
               {branches.remote.map(b => (
                 <span key={`r-${b}`} style={{
                   padding: '0 6px', fontSize: 12,
-                  background: 'var(--cth-cream-100)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                  color: 'var(--cth-ink-500)',
+                  background: 'var(--apex-cream-100)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                  color: 'var(--apex-ink-500)',
                   display: 'inline-flex', alignItems: 'center', gap: 4
                 }}>
-                  <span style={{ width: 6, height: 6, background: 'var(--cth-lilac)' }} />
+                  <span style={{ width: 6, height: 6, background: 'var(--apex-lilac)' }} />
                   {b}
                 </span>
               ))}
@@ -194,7 +194,7 @@ export function GitTab({ cwd }: GitTabProps) {
         {/* Graph */}
         <Section title={t('gitTab.sectionLog')}>
           {log.length > 0 ? <CommitGraph commits={log} currentBranch={branch} /> : (
-            <div style={{ padding: 12, color: 'var(--cth-ink-500)', fontSize: 12 }}>{t('gitTab.noCommits')}</div>
+            <div style={{ padding: 12, color: 'var(--apex-ink-500)', fontSize: 12 }}>{t('gitTab.noCommits')}</div>
           )}
         </Section>
       </div>
@@ -206,12 +206,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div style={{ marginBottom: 4 }}>
       <div style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
+        fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
         textTransform: 'uppercase',
-        color: 'var(--cth-ink-700)',
+        color: 'var(--apex-ink-700)',
         padding: '8px 10px 4px',
-        background: 'var(--cth-cream-50)',
-        borderBottom: '1px solid var(--cth-ink-100)'
+        background: 'var(--apex-cream-50)',
+        borderBottom: '1px solid var(--apex-ink-100)'
       }}>{title}</div>
       {children}
     </div>
@@ -227,26 +227,26 @@ function StatusGroup({ label, entries }: {
   return (
     <div style={{ padding: '4px 0' }}>
       <div style={{
-        padding: '0 12px', fontSize: 11, color: 'var(--cth-ink-500)',
+        padding: '0 12px', fontSize: 11, color: 'var(--apex-ink-500)',
         textTransform: 'uppercase', letterSpacing: 0
       }}>{label}</div>
       {entries.map(e => (
         <div key={`${label}-${e.path}-${e.code}`} style={{
           display: 'flex', alignItems: 'center', gap: 6,
           padding: '2px 12px',
-          fontSize: 12, color: 'var(--cth-ink-900)'
+          fontSize: 12, color: 'var(--apex-ink-900)'
         }}>
           <span style={{
             display: 'inline-block', width: 14, textAlign: 'center',
-            fontFamily: 'var(--cth-font-mono)',
+            fontFamily: 'var(--apex-font-mono)',
             color: statusColor(e.code),
             fontWeight: 'bold' as any
           }}>{e.code === ' ' ? '·' : e.code}</span>
           <span style={{
             flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            fontFamily: 'var(--cth-font-mono)', fontSize: 13
+            fontFamily: 'var(--apex-font-mono)', fontSize: 13
           }} title={e.path}>{e.path}</span>
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
             {statusLabelKey(e.code) ? t(statusLabelKey(e.code)) : ''}
           </span>
           <button
@@ -254,7 +254,7 @@ function StatusGroup({ label, entries }: {
             title={t('gitTab.copyPath')}
             style={{
               padding: 0, background: 'transparent', border: 'none',
-              cursor: 'pointer', color: 'var(--cth-ink-500)'
+              cursor: 'pointer', color: 'var(--apex-ink-500)'
             }}
           >
             <Icon name="folder" />

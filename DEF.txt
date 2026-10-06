@@ -1,0 +1,25 @@
+src/main/config.ts:316:  tvShowOffices?: boolean;
+src/main/config.ts:318:   *  `tvShowOffices` is on; otherwise the office theme is used. Unbuilt show
+src/main/config.ts:320:  officeTheme?: 'office' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
+src/main/config.ts:455:  tvShowOffices: false,
+src/main/config.ts:456:  officeTheme: 'office',
+src/preload/index.ts:325:  tvShowOffices?: boolean;
+src/preload/index.ts:326:  /** Active office map/cast theme (honored only when tvShowOffices is on). */
+src/preload/index.ts:327:  officeTheme?: 'office' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
+// fallback note on switch, but the destructive switch flow still runs so the
+// whole pipeline (modal → delete cast → persist → re-seat) is exercisable now.
+interface ThemeMeta { id: ThemeId; label: string; blurb: string; built: boolean; swatch: string; }
+const THEME_META: ThemeMeta[] = [
+  { id: 'office',        label: 'The Office',         blurb: 'Dunder Mifflin — the original floor', built: true,  swatch: '#6b5a4a' },
+  { id: 'friends',       label: 'Friends',            blurb: 'Central Perk coffee house',           built: false, swatch: '#9a5a32' },
+  { id: 'brooklyn99',    label: 'Brooklyn Nine-Nine', blurb: 'The 99th precinct bullpen',           built: true,  swatch: '#3a5a7a' },
+  { id: 'siliconvalley', label: 'Silicon Valley',     blurb: 'The Hacker Hostel',                   built: false, swatch: '#4a6a4a' },
+  { id: 'got',           label: 'Game of Thrones',    blurb: 'The Red Keep throne room',            built: false, swatch: '#6a2630' },
+  { id: 'hogwarts',      label: 'Harry Potter',       blurb: 'Hogwarts great hall',                 built: false, swatch: '#39305a' },
+];
+
+/** Settings "Office Theme" section: an experimental flag toggle + a 6-card
+ *  theme picker with the destructive switch flow (report §E). Self-contained so
+ *  it stays out of SettingsModal's bulk. */
+export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
+  const { t } = useTranslation();

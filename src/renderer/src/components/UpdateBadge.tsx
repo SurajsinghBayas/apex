@@ -34,8 +34,8 @@ export function UpdateBadge() {
   useEffect(() => {
     // Subscribe first, then pull — main may have emitted before this window
     // finished loading (or before a reload), and `update:current` re-serves it.
-    const off = window.cth.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
-    void window.cth.updateCurrent?.().then((cur) => {
+    const off = window.apex.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
+    void window.apex.updateCurrent?.().then((cur) => {
       if (cur) setStatus((prev) => reduceStatus(prev, cur));
     }).catch(() => { /* older main without the handler — the push channel still works */ });
     return off;
@@ -56,24 +56,24 @@ export function UpdateBadge() {
     setBusy(true);
     try {
       if (view.action === 'check') {
-        const res = await window.cth.updateCheckNow();
+        const res = await window.apex.updateCheckNow();
         // A successful "already current" check has to say so out loud. runCheck
         // has settled lastStatus by the time this resolves, so read it back: a
         // no-update result flashes the acknowledgement; an available update is
         // already loud on its own (the chip changes) so it is left alone.
         if (res?.ok) {
-          const cur = await window.cth.updateCurrent?.();
+          const cur = await window.apex.updateCurrent?.();
           const st = cur?.state;
           if (!st || st === 'not-available' || st === 'idle' || st === 'just-updated') setCheckedOk(true);
         }
       }
-      else if (view.action === 'download') await window.cth.updateDownload();
-      else if (view.action === 'restart') await window.cth.updateRestartAndInstall();
+      else if (view.action === 'download') await window.apex.updateDownload();
+      else if (view.action === 'restart') await window.apex.updateRestartAndInstall();
       else if (view.action === 'manual' && status) {
         // The click IS the download. Auto-update lives in Settings.
-        const url = manualDownloadUrl(status, window.cth.platform, window.cth.arch);
+        const url = manualDownloadUrl(status, window.apex.platform, window.apex.arch);
         if (url) {
-          await window.cth.updateOpenRelease(url);
+          await window.apex.updateOpenRelease(url);
           setStarted(pendingVersion(status, __APP_VERSION__));
         }
       }
@@ -86,13 +86,13 @@ export function UpdateBadge() {
   // me), warn = amber (something went wrong), busy/idle stay in the titlebar's
   // own greys so a quiet app looks exactly like it did before.
   const chipBg =
-    view.tone === 'ready' ? 'var(--cth-mint-light, #d0f0e0)'
-      : view.tone === 'warn' ? 'var(--cth-amber-light, #f6e2b3)'
+    view.tone === 'ready' ? 'var(--apex-mint-light, #d0f0e0)'
+      : view.tone === 'warn' ? 'var(--apex-amber-light, #f6e2b3)'
         : 'transparent';
 
   const pending = pendingVersion(status, __APP_VERSION__);
-  const steps = manualInstallSteps(window.cth.platform ?? 'darwin');
-  const INK = 'var(--cth-ink-900)';
+  const steps = manualInstallSteps(window.apex.platform ?? 'darwin');
+  const INK = 'var(--apex-ink-900)';
 
   return (
     <span
@@ -101,7 +101,7 @@ export function UpdateBadge() {
       onMouseLeave={() => setHover(false)}
     >
     <button
-      className="cth-titlebar-nodrag"
+      className="apex-titlebar-nodrag"
       onClick={() => { void onClick(); }}
       disabled={!interactive}
       title={view.title}
@@ -113,20 +113,20 @@ export function UpdateBadge() {
         margin: 0,
         background: chipBg,
         border: 'none',
-        borderRadius: 2,
+        borderRadius: 'var(--apex-radius-lg)',
         // 'latest' is a quiet word after the version, not a chip asking for a click.
-        boxShadow: view.label && view.tone !== 'idle' ? 'inset 0 0 0 1px var(--cth-ink-300)' : 'none',
-        fontFamily: 'var(--cth-font-ui)',
+        boxShadow: view.label && view.tone !== 'idle' ? 'inset 0 0 0 1px var(--apex-ink-300)' : 'none',
+        fontFamily: 'var(--apex-font-ui)',
         fontSize: 13,
         lineHeight: '18px',
-        color: view.tone === 'idle' ? 'var(--cth-ink-500)' : 'var(--cth-ink-900)',
+        color: view.tone === 'idle' ? 'var(--apex-ink-500)' : 'var(--apex-ink-900)',
         cursor: interactive ? 'pointer' : 'default'
       }}
     >
       <span>v{__APP_VERSION__}</span>
       {view.label && (
         <>
-          <span aria-hidden style={{ color: 'var(--cth-ink-500)' }}>·</span>
+          <span aria-hidden style={{ color: 'var(--apex-ink-500)' }}>·</span>
           <span style={{ fontWeight: view.tone === 'idle' ? 400 : 600 }}>{view.label}</span>
         </>
       )}
@@ -136,26 +136,26 @@ export function UpdateBadge() {
     {view.action === 'manual' && hover && !started && (
       <div
         role="tooltip"
-        className="cth-titlebar-nodrag"
+        className="apex-titlebar-nodrag"
         style={{
           position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 400,
           width: 340, padding: '10px 12px',
-          background: 'var(--cth-paper-100)', color: INK,
-          border: `2px solid ${INK}`, boxShadow: `4px 4px 0 ${INK}`,
-          fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: 1.5, textAlign: 'left'
+          background: 'var(--apex-paper-100)', color: INK,
+          border: '1px solid var(--apex-cream-300)', boxShadow: 'var(--apex-shadow-lg)',
+          fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: 1.5, textAlign: 'left'
         }}
       >
-        <div style={{ fontFamily: 'var(--cth-font-mono, monospace)', fontWeight: 700, fontSize: 12.5 }}>
+        <div style={{ fontFamily: 'var(--apex-font-mono, monospace)', fontWeight: 700, fontSize: 12.5 }}>
           Click to download v{pending}
         </div>
-        <div style={{ marginTop: 4, color: 'var(--cth-ink-700)' }}>
+        <div style={{ marginTop: 4, color: 'var(--apex-ink-700)' }}>
           Download the latest version and replace the app you have. Prefer the app to update itself? Settings &rarr; Updates.
         </div>
         <div style={{
-          marginTop: 8, fontFamily: 'var(--cth-font-mono, monospace)', fontSize: 9,
-          letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--cth-ink-500)'
+          marginTop: 8, fontFamily: 'var(--apex-font-mono, monospace)', fontSize: 9,
+          letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--apex-ink-500)'
         }}>On {steps.os}</div>
-        <ol style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--cth-ink-700)' }}>
+        <ol style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--apex-ink-700)' }}>
           {steps.steps.map((t) => <li key={t}>{t}</li>)}
         </ol>
       </div>
@@ -166,23 +166,23 @@ export function UpdateBadge() {
       <div
         role="dialog"
         aria-label="Install the update"
-        className="cth-titlebar-nodrag"
+        className="apex-titlebar-nodrag"
         style={{
           position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 400,
           width: 380, padding: '12px 14px',
-          background: 'var(--cth-paper-100)', color: INK,
-          border: `2px solid ${INK}`, boxShadow: `4px 4px 0 ${INK}`,
-          fontFamily: 'var(--cth-font-ui)', fontSize: 12.5, lineHeight: 1.5, textAlign: 'left'
+          background: 'var(--apex-paper-100)', color: INK,
+          border: '1px solid var(--apex-cream-300)', boxShadow: 'var(--apex-shadow-lg)',
+          fontFamily: 'var(--apex-font-ui)', fontSize: 12.5, lineHeight: 1.5, textAlign: 'left'
         }}
       >
-        <div style={{ fontFamily: 'var(--cth-font-mono, monospace)', fontWeight: 700, fontSize: 13 }}>
+        <div style={{ fontFamily: 'var(--apex-font-mono, monospace)', fontWeight: 700, fontSize: 13 }}>
           v{started} is downloading in your browser.
         </div>
-        <div style={{ marginTop: 6, color: 'var(--cth-ink-700)' }}>
+        <div style={{ marginTop: 6, color: 'var(--apex-ink-700)' }}>
           When it lands, quit this app and install the new version over the current one. Open it and
           pick the same project. Your agents, memory and settings stay where they are.
         </div>
-        <ol style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--cth-ink-700)' }}>
+        <ol style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--apex-ink-700)' }}>
           {steps.steps.map((t) => <li key={t}>{t}</li>)}
         </ol>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
@@ -197,24 +197,24 @@ export function UpdateBadge() {
       <div
         role="status"
         aria-live="polite"
-        className="cth-titlebar-nodrag"
+        className="apex-titlebar-nodrag"
         style={{
           position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 400,
           width: 300, padding: '10px 12px',
-          background: 'var(--cth-paper-100)', color: INK,
-          border: `2px solid ${INK}`, boxShadow: `4px 4px 0 ${INK}`,
-          fontFamily: 'var(--cth-font-ui)', fontSize: 12.5, lineHeight: 1.5, textAlign: 'left'
+          background: 'var(--apex-paper-100)', color: INK,
+          border: '1px solid var(--apex-cream-300)', boxShadow: 'var(--apex-shadow-lg)',
+          fontFamily: 'var(--apex-font-ui)', fontSize: 12.5, lineHeight: 1.5, textAlign: 'left'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--cth-font-mono, monospace)', fontWeight: 700, fontSize: 13 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--apex-font-mono, monospace)', fontWeight: 700, fontSize: 13 }}>
           <span aria-hidden style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 18, height: 18, borderRadius: 999,
-            background: 'var(--cth-mint-light, #d0f0e0)', color: 'var(--cth-ink-900)', fontSize: 12
+            background: 'var(--apex-mint-light, #d0f0e0)', color: 'var(--apex-ink-900)', fontSize: 12
           }}>&#10003;</span>
           You are on the latest version.
         </div>
-        <div style={{ marginTop: 4, color: 'var(--cth-ink-700)' }}>
+        <div style={{ marginTop: 4, color: 'var(--apex-ink-700)' }}>
           v{__APP_VERSION__} is the newest release. Checked just now.
         </div>
       </div>

@@ -1,4 +1,4 @@
-# Munder Difflin — Spec
+# Apex — Spec
 
 A desktop control room for the Claude Code agents you already run in terminals. Each agent is a Sims-style avatar in a shared 2D workspace; you can watch them work, send them commands, and configure their goals/skills/MCP from one place.
 
@@ -50,7 +50,7 @@ This is the load-bearing design decision. Everything else follows from it.
 
 ### Terminal Plane (raw pty)
 - Powered by **tmux**. Each registered agent = one tmux `{session}:{window}.{pane}` triple.
-- **Read** terminal output: `tmux pipe-pane -O -t <pane> 'cat >> /tmp/cth/<id>.log'` (or stream via an open file watcher).
+- **Read** terminal output: `tmux pipe-pane -O -t <pane> 'cat >> /tmp/apex/<id>.log'` (or stream via an open file watcher).
 - **Send input**: `tmux send-keys -t <pane> "..." Enter`.
 - The xterm.js view in the app tails the log; user typing in the command bar becomes `send-keys`.
 
@@ -63,7 +63,7 @@ This is the load-bearing design decision. Everything else follows from it.
   - `Notification` → avatar waves; toast in the UI
   - `Stop` → avatar idle at desk; badge if there's unread output
   - `SubagentStop` → spawns/despawns child avatar (v2)
-- Each hook runs a tiny shim: `cth-hook` (a Node CLI we ship). It reads the hook's JSON from stdin, tags it with the session id, and POSTs to a Unix domain socket at `~/.cth/events.sock` that the Electron main process owns.
+- Each hook runs a tiny shim: `apex-hook` (a Node CLI we ship). It reads the hook's JSON from stdin, tags it with the session id, and POSTs to a Unix domain socket at `~/.apex/events.sock` that the Electron main process owns.
 
 **Why both planes?** Hooks alone don't give you the raw stream the user expects to see. The tmux pipe alone doesn't tell you which tool is running without fragile output parsing. Together: the canvas is event-driven; the terminal view is byte-for-byte authentic.
 
@@ -79,7 +79,7 @@ How an avatar comes to exist.
 3. App shows candidate panes (filtered to those running `claude` or `node`).
 4. User picks one, names it, picks a sprite/color.
 5. App:
-   - Writes a per-project hook config to `<cwd>/.claude/settings.local.json` merging in the `cth-hook` shims.
+   - Writes a per-project hook config to `<cwd>/.claude/settings.local.json` merging in the `apex-hook` shims.
    - Starts `pipe-pane` on the tmux pane.
    - Reads existing scrollback with `tmux capture-pane -p -S -1000`.
    - Avatar appears on the floor.
@@ -191,7 +191,7 @@ Edge cases:
 | Avatar canvas | **Pixi.js** | Sprite scene, 60fps, easy lerp/tweening. Phaser is overkill. |
 | Terminal view | **xterm.js** | Tails pipe-pane log; supports ANSI properly |
 | Process control | shelling out to **tmux** | No node-pty needed since we attach |
-| Event ingest | **Unix domain socket** at `~/.cth/events.sock` | Node `net.createServer`; hook shim is a tiny CLI that writes JSON+newline |
+| Event ingest | **Unix domain socket** at `~/.apex/events.sock` | Node `net.createServer`; hook shim is a tiny CLI that writes JSON+newline |
 | Persistence | **SQLite** via better-sqlite3 | Agents, layouts, command history, goals |
 | Sprites | Custom or itch.io asset pack | 8 directions × idle/walk/work animations |
 | Packaging | electron-builder | `.dmg` for Mac, defer Linux/Windows |

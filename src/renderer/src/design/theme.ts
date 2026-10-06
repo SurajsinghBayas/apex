@@ -2,8 +2,8 @@
  * App-wide theme (v0.3.4) — ONE light/dark switch for the whole UI, not just
  * the terminal.
  *
- * The entire renderer is styled through the `--cth-*` tokens, so dark mode is
- * a token swap: this module stamps `data-cth-theme` on <html> and tokens.css
+ * The entire renderer is styled through the `--apex-*` tokens, so dark mode is
+ * a token swap: this module stamps `data-apex-theme` on <html> and tokens.css
  * carries the dark overrides. The xterm palette (PtyTerminalView) and the
  * per-agent Claude session theme (config.terminalTheme, applied on spawn)
  * follow the same state, so terminals and TUIs match the chrome.
@@ -15,9 +15,9 @@ import { useSyncExternalStore } from 'react';
 
 export type AppTheme = 'light' | 'dark';
 
-const LS_KEY = 'cth.theme';
+const LS_KEY = 'apex.theme';
 /** Pre-0.3.4 the terminal had its own theme key — honor it once as the seed. */
-const LEGACY_LS_KEY = 'cth.ptyTheme';
+const LEGACY_LS_KEY = 'apex.ptyTheme';
 
 function load(): AppTheme {
   try {
@@ -31,7 +31,7 @@ let theme: AppTheme = load();
 const subscribers = new Set<() => void>();
 
 function apply(): void {
-  try { document.documentElement.dataset.cthTheme = theme; } catch { /* SSR/tests */ }
+  try { document.documentElement.dataset.apexTheme = theme; } catch { /* SSR/tests */ }
 }
 apply();
 

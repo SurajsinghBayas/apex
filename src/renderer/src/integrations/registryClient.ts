@@ -5,7 +5,7 @@
 // CANONICAL ones from `@shared/integrations` (Jim's src/shared/integrations.ts),
 // and the client maps 1:1 to the §6 IPC surface — whose handlers already exist in
 // src/main/index.ts (integrations:list / templates / upsert / setSecret / remove /
-// test). The real path calls window.cth.* (Jim's preload bridge).
+// test). The real path calls window.apex.* (Jim's preload bridge).
 //
 // ⚠️ The preload bridge is NOT landed yet (Jim owns it — god relays when it's in).
 // Until then this falls back to an in-memory mock so the UI is fully usable in dev.
@@ -69,7 +69,7 @@ interface IntegrationsBridge {
 
 function liveBridge(): IntegrationsBridge | undefined {
   if (typeof window === 'undefined') return undefined;
-  const b = (window as unknown as { cth?: Partial<IntegrationsBridge> }).cth;
+  const b = (window as unknown as { apex?: Partial<IntegrationsBridge> }).apex;
   return b && typeof b.integrationsList === 'function' ? (b as IntegrationsBridge) : undefined;
 }
 

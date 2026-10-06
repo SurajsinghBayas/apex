@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 export interface SidebarSplitterProps {
-  /** Current sidebar width in px. */
   width: number;
-  /** Called with the new width (already clamped externally). */
   onChange: (px: number) => void;
-  /** Containing viewport width — used to clamp delta to a sane max. */
   viewportWidth: number;
   min?: number;
   max?: number;
 }
 
-/**
- * Vertical drag handle. Sits between the floor canvas (left) and the sidebar
- * (right). Drag left → wider sidebar. Cursor + pixel-stripe affordance.
- */
 export function SidebarSplitter({
   width, onChange, viewportWidth, min = 320, max = 1200
 }: SidebarSplitterProps) {
@@ -24,7 +17,7 @@ export function SidebarSplitter({
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       if (!startRef.current) return;
-      const delta = startRef.current.clientX - e.clientX; // left drag = positive delta → grow sidebar
+      const delta = startRef.current.clientX - e.clientX;
       const clampMax = Math.min(max, Math.max(min, viewportWidth - 360));
       const next = Math.min(clampMax, Math.max(min, startRef.current.width + delta));
       onChange(next);
@@ -57,29 +50,36 @@ export function SidebarSplitter({
       onDoubleClick={() => onChange(420)}
       title="Drag to resize · double-click to reset"
       style={{
-        width: 10,
+        width: 8,
         cursor: 'ew-resize',
         flexShrink: 0,
         position: 'relative',
-        background: active ? 'var(--cth-cream-300)' : 'transparent'
+        background: 'transparent',
+        transition: 'background 120ms ease'
       }}
     >
-      {/* The visible 2px stripe with hash marks in the middle */}
+      {/* Hairline divider */}
       <div style={{
         position: 'absolute',
-        top: 0, bottom: 0, left: 4,
-        width: 2,
-        background: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-300)'
+        top: 0, bottom: 0, left: 3,
+        width: 1,
+        background: active ? 'var(--apex-lemon)' : 'var(--apex-cream-300)',
+        transition: 'background 120ms ease'
       }} />
+      {/* Drag dots */}
       <div style={{
         position: 'absolute',
-        top: '50%', left: 2, transform: 'translateY(-50%)',
-        width: 6, height: 24,
-        display: 'flex', flexDirection: 'column', justifyContent: 'space-between'
+        top: '50%', left: 1, transform: 'translateY(-50%)',
+        width: 6,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3
       }}>
-        <span style={{ height: 2, background: 'var(--cth-ink-900)' }} />
-        <span style={{ height: 2, background: 'var(--cth-ink-900)' }} />
-        <span style={{ height: 2, background: 'var(--cth-ink-900)' }} />
+        {[0,1,2].map(i => (
+          <span key={i} style={{
+            width: 3, height: 3, borderRadius: '50%',
+            background: active ? 'var(--apex-lemon)' : 'var(--apex-ink-300)',
+            transition: 'background 120ms ease'
+          }} />
+        ))}
       </div>
     </div>
   );

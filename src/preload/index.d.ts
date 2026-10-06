@@ -1,8 +1,8 @@
-import type { CthApi } from './index';
+import type { ApexApi } from './index';
 
 declare global {
   interface Window {
-    cth: CthApi;
+    apex: ApexApi;
   }
 }
 

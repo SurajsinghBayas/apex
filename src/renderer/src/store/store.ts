@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { AccentColorName } from '@/design/tokens';
-import type { OfficeCharacterName } from '@/scene/office/cast';
+import type { AgentCharacterName } from '@/scene/office/cast';
 import type { ThemeId } from '@/scene/office/themeRegistry';
 import type { StatusKind } from '@/components/PixelBadge';
 import type { AgentProvider } from '@shared/agentProvider';
@@ -42,7 +42,7 @@ export interface Agent {
   id: string;
   name: string;
   /** which Office character represents this agent on the floor */
-  character: OfficeCharacterName;
+  character: AgentCharacterName;
   accent: AccentColorName;
   /** persistent job / hire one-liner — same string as hive registry `role`.
    *  Live status belongs on `status` / `action`, never here. */
@@ -82,12 +82,12 @@ export interface Agent {
   /** the last prompt the user submitted to this agent in Claude Code —
    *  shown on the floor as a card above the seated avatar */
   lastPrompt?: string;
-  /** the orchestrator ("god") agent — seated in Michael's room, runs the floor */
+  /** the orchestrator ("god") agent — seated in Legend's room, runs the floor */
   isGod?: boolean;
-  /** Michael's prep assistant — send-only; enriches prompts and forwards them to
+  /** Legend's prep assistant — send-only; enriches prompts and forwards them to
    *  the god. Excluded from broadcast fan-out and from the restorable-dead sweep. */
   isAssistant?: boolean;
-  /** The human has this agent 1:1 and Michael has been told to leave it alone.
+  /** The human has this agent 1:1 and Legend has been told to leave it alone.
    *  Mirrors `RegistryAgent.onHold`; main owns the record, this is the copy the
    *  title bar renders from. */
   onHold?: boolean;
@@ -161,10 +161,10 @@ export interface QueuedMessage {
 // v0.3.4: at-a-glance branch/status/log without opening the IDE.
 export type SidebarTab = 'terminal' | 'messages' | 'traces' | 'git';
 
-/** Lifecycle of the god agent ("Michael") bootstrap on launch.
+/** Lifecycle of the god agent ("Legend") bootstrap on launch.
  *  'booting' until his PTY is confirmed live, then 'ready' (or 'failed' if the
  *  spawn errored). The empty-floor UI shows a loader while 'booting' so users
- *  don't see the "add agent" prompt before Michael has clocked in. */
+ *  don't see the "add agent" prompt before Legend has clocked in. */
 export type GodStatus = 'booting' | 'ready' | 'failed';
 
 interface State {
@@ -271,9 +271,9 @@ interface State {
   hasGroqKey: boolean;
   setHasGroqKey: (has: boolean) => void;
   /** Mirror of BYOK OpenAI key presence (boolean only — the key lives in the main
-   *  secret broker, never the store). Gates the Realtime Michael voice toggle the
+   *  secret broker, never the store). Gates the Realtime Legend voice toggle the
    *  way hasGroqKey gates the Free Flow mic. Set by App on load via
-   *  window.cth.realtimeHasOpenAiKey(). */
+   *  window.apex.realtimeHasOpenAiKey(). */
   hasOpenAiKey: boolean;
   setHasOpenAiKey: (has: boolean) => void;
   /** Mirror of the active office theme (set by App on config load + by Settings
@@ -342,16 +342,16 @@ interface State {
   reconcileWithLivePtys: (livePtyIds: string[]) => void;
 }
 
-const LS_SIDEBAR_WIDTH = 'cth.sidebarWidth';
-const LS_SIDEBAR_TAB = 'cth.sidebarTab';
-const LS_AGENTS = 'cth.agents';
-const LS_ARCHIVED = 'cth.archivedAgents';
-const LS_RESTORABLE = 'cth.restorableAgents';
-const LS_SELECTED = 'cth.selectedId';
-const LS_QUEUES = 'cth.messageQueues';
+const LS_SIDEBAR_WIDTH = 'apex.sidebarWidth';
+const LS_SIDEBAR_TAB = 'apex.sidebarTab';
+const LS_AGENTS = 'apex.agents';
+const LS_ARCHIVED = 'apex.archivedAgents';
+const LS_RESTORABLE = 'apex.restorableAgents';
+const LS_SELECTED = 'apex.selectedId';
+const LS_QUEUES = 'apex.messageQueues';
 /** Which hive this origin's roster keys were last written for. See rosterSource.ts. */
-const LS_ROSTER_HOME = 'cth.rosterHome';
-const LS_FOCUS_MODE = 'cth.prefersFocusMode';
+const LS_ROSTER_HOME = 'apex.rosterHome';
+const LS_FOCUS_MODE = 'apex.prefersFocusMode';
 
 // Fields that are large or transient — not worth persisting across reloads.
 // contextTokens/contextLimit describe a LIVE session; persisting them showed a
@@ -372,14 +372,14 @@ type PersistedAgent = Omit<Agent, 'recentAssistantText' | 'recentTextTs' | 'bloc
 // fallback when there is no file yet, and a standing backup afterwards. Main
 // keeps every previous version of the file under roster-backups/.
 const fileRoster = (() => {
-  try { return window.cth?.rosterReadSync?.() ?? null; } catch { return null; }
+  try { return window.apex?.rosterReadSync?.() ?? null; } catch { return null; }
 })();
 
 /** Which hive we are opening, and which one this origin's localStorage was last
  *  written for. Both read synchronously, for the same reason the roster is: the
  *  store is built at module load, so an async answer would arrive too late. */
 const currentHome = (() => {
-  try { return window.cth?.harnessHomeSync?.() ?? null; } catch { return null; }
+  try { return window.apex?.harnessHomeSync?.() ?? null; } catch { return null; }
 })();
 const storedHome = (() => {
   try { return window.localStorage.getItem(LS_ROSTER_HOME); } catch { return null; }
@@ -416,7 +416,7 @@ let rosterFlush: ReturnType<typeof setTimeout> | null = null;
 function flushRosterNow(): void {
   if (rosterFlush) { clearTimeout(rosterFlush); rosterFlush = null; }
   try {
-    void window.cth?.rosterWrite?.({
+    void window.apex?.rosterWrite?.({
       version: 1,
       savedAt: new Date().toISOString(),
       agents: rosterMirror.agents,
@@ -733,7 +733,7 @@ export const useStore = create<State>((set, get) => ({
     }),
   renameAgent: async (id, name) => {
     try {
-      const result = await window.cth.hiveRenameAgent(id, name);
+      const result = await window.apex.hiveRenameAgent(id, name);
       if (!result.ok || !result.name) return { ok: false, error: result.error ?? 'Could not rename agent' };
       const nextName = result.name;
 
@@ -768,7 +768,7 @@ export const useStore = create<State>((set, get) => ({
       // addAgent for the same id — never render a duplicate card. The first writer
       // (richer local record) wins; the broadcast is a no-op for it.
       if (s.agents.some((a) => a.id === agent.id)) return s;
-      // GOD enters at the HEAD, everyone else at the tail. Michael's position was
+      // GOD enters at the HEAD, everyone else at the tail. Legend's position was
       // otherwise decided by a race he usually lost: useHive's bootstrap removes
       // the restored god entry, then spawns him asynchronously (a setTimeout, a
       // listPtys round-trip, and a --resume that seeds a transcript first), while
@@ -880,7 +880,7 @@ export const useStore = create<State>((set, get) => ({
   setHasGroqKey: (has) => set({ hasGroqKey: has }),
   hasOpenAiKey: false,
   setHasOpenAiKey: (has) => set({ hasOpenAiKey: has }),
-  officeTheme: 'office',
+  officeTheme: 'forest',
   setOfficeTheme: (theme) => set({ officeTheme: theme }),
   webhookTriggers: [],
   setWebhookTriggers: (list) => set({ webhookTriggers: list }),

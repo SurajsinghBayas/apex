@@ -42,7 +42,7 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
   });
 
   const loadDir = useCallback(async (rel: string) => {
-    const res = await window.cth.listDir(root, rel);
+    const res = await window.apex.listDir(root, rel);
     if (!res.ok) return { error: res.error };
     const filtered = res.entries.filter(e => !HIDE_PATTERNS.some(re => re.test(e.name)));
     return { children: filtered.map((e: DirEntry): NodeState => ({
@@ -108,8 +108,8 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
       return (
         <div>
           {node.children?.map(c => renderNode(c, 0))}
-          {node.loading && <div style={{ padding: 8, fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('fileTree.loading')}</div>}
-          {node.error && <div style={{ padding: 8, fontSize: 12, color: 'var(--cth-coral)' }}>{node.error}</div>}
+          {node.loading && <div style={{ padding: 8, fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('fileTree.loading')}</div>}
+          {node.error && <div style={{ padding: 8, fontSize: 12, color: 'var(--apex-coral)' }}>{node.error}</div>}
         </div>
       );
     }
@@ -122,18 +122,18 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
             display: 'flex', alignItems: 'center', gap: 4,
             padding: '2px 6px',
             paddingLeft: 6 + depth * 14,
-            background: isActive ? 'var(--cth-lemon-light)' : 'transparent',
+            background: isActive ? 'var(--apex-lemon-light)' : 'transparent',
             cursor: 'pointer',
-            fontFamily: 'var(--cth-font-ui)',
+            fontFamily: 'var(--apex-font-ui)',
             fontSize: 12,
-            color: 'var(--cth-ink-900)',
+            color: 'var(--apex-ink-900)',
             userSelect: 'none'
           }}
         >
           {node.isDir ? (
             <span style={{
               width: 10, display: 'inline-block', textAlign: 'center',
-              fontFamily: 'var(--cth-font-mono)', color: 'var(--cth-ink-700)'
+              fontFamily: 'var(--apex-font-mono)', color: 'var(--apex-ink-700)'
             }}>
               {node.expanded ? '▾' : '▸'}
             </span>
@@ -150,8 +150,8 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
             style={{
               padding: '0 4px',
               fontSize: 10,
-              fontFamily: 'var(--cth-font-ui)',
-              color: 'var(--cth-ink-500)',
+              fontFamily: 'var(--apex-font-ui)',
+              color: 'var(--apex-ink-500)',
               background: 'transparent', border: 'none', cursor: 'pointer'
             }}
           >{t('common.copy')}</button>
@@ -159,12 +159,12 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
         {node.isDir && node.expanded && (
           <div>
             {node.loading && (
-              <div style={{ padding: '2px 6px', paddingLeft: 24 + depth * 14, fontSize: 12, color: 'var(--cth-ink-500)' }}>
+              <div style={{ padding: '2px 6px', paddingLeft: 24 + depth * 14, fontSize: 12, color: 'var(--apex-ink-500)' }}>
                 {t('fileTree.loading')}
               </div>
             )}
             {node.error && (
-              <div style={{ padding: '2px 6px', paddingLeft: 24 + depth * 14, fontSize: 12, color: 'var(--cth-coral)' }}>
+              <div style={{ padding: '2px 6px', paddingLeft: 24 + depth * 14, fontSize: 12, color: 'var(--apex-coral)' }}>
                 {node.error}
               </div>
             )}
@@ -178,7 +178,7 @@ export function FileTree({ root, activeRel, onOpenFile, onCopyPath }: FileTreePr
   return (
     <div style={{
       overflow: 'auto', height: '100%',
-      background: 'var(--cth-cream-50)',
+      background: 'var(--apex-cream-50)',
       paddingTop: 4
     }}>
       {renderNode(tree, 0)}

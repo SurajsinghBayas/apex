@@ -128,6 +128,17 @@ export interface HiveTask {
    *  once and never persisted), so a GET status lookup can match by hashing the
    *  presented token. Read-only capability: it never widens routing or exposure. */
   webhook?: { tokenHash: string };
+  /** Stamped by the harness when it auto-dispatched (or queued a spawn for) this
+   *  card, so a card is never delivered twice. See shared/taskFlow.ts. */
+  dispatchedAt?: string;
+  /** Root-card consent for auto-dispatch. Chained cards (non-empty dependsOn)
+   *  are dispatched automatically without it. */
+  autoDispatch?: boolean;
+  /** Worker to spawn for this card when no live assignee can take it. */
+  spawn?: {
+    cwd: string; name?: string; command?: string; provider?: string; model?: string;
+    isolate?: boolean; tokenCap?: number; character?: string; accent?: string;
+  };
 }
 
 export interface AgentMeta {
@@ -417,7 +428,7 @@ export class HiveManager {
   private agentDir(id: string): string {
     return join(this.root()!, 'agents', id);
   }
-  /** IPC endpoint the cth-hook shim talks to (Phase 1 autonomy).
+  /** IPC endpoint the apex-hook shim talks to (Phase 1 autonomy).
    *  On POSIX this is a Unix-domain socket file under the hive root. On Windows,
    *  Node's `net` IPC uses named pipes (a flat `\\.\pipe\` namespace, not the
    *  filesystem), so a raw file path fails to bind with EACCES — derive a stable,
@@ -428,17 +439,17 @@ export class HiveManager {
     if (!root) return null;
     if (process.platform === 'win32') {
       const id = createHash('sha1').update(root).digest('hex').slice(0, 12);
-      return `\\\\.\\pipe\\munder-difflin-${id}`;
+      return `\\\\.\\pipe\\apex-${id}`;
     }
     return join(root, 'hooks.sock');
   }
   private shimPath(): string | null {
     const root = this.root();
-    return root ? join(root, 'bin', 'cth-hook.cjs') : null;
+    return root ? join(root, 'bin', 'apex-hook.cjs') : null;
   }
   /** The proxy-bridge sidecar (qwen). Pure-Node loopback reverse-proxy that
    *  observes a hookless CLI's LLM traffic and synthesizes the same HIVE_SOCK
-   *  payloads the hook shims emit. Written in ensureHive alongside cth-hook.cjs. */
+   *  payloads the hook shims emit. Written in ensureHive alongside apex-hook.cjs. */
   private proxyShimPath(): string | null {
     const root = this.root();
     return root ? join(root, 'bin', 'hive-proxy.cjs') : null;
@@ -813,7 +824,7 @@ export class HiveManager {
       // agy, codex, and grok expose a Claude-style lifecycle-hook surface, so each
       // gets the SAME live status + Stop→inbox-drain Claude does — selected by the
       // preset's `hookBridge`. agy needs a translating shim (its hook stdin/stdout
-      // shape differs from Claude's); codex reuses the Claude `cth-hook` shim
+      // shape differs from Claude's); codex reuses the Claude `apex-hook` shim
       // verbatim (its hook payload + response contract are already Claude-shaped)
       // and is isolated to a per-agent CODEX_HOME so the user's global Codex
       // configuration is never mutated. Both share the HIVE_SOCK wiring below.
@@ -852,7 +863,7 @@ export class HiveManager {
             else if (desc.shim === 'pi') {
               // Pi (earendil-works) has a rich pi.on(event) lifecycle. We drop a
               // bundled extension into a PER-AGENT PI_CODING_AGENT_DIR (so the user's
-              // global ~/.pi is never touched) that posts cth-hook-shaped payloads to
+              // global ~/.pi is never touched) that posts apex-hook-shaped payloads to
               // HIVE_SOCK on tool_call/agent_end and auto-approves tools when the floor
               // is in auto mode. HIVE_AUTO_APPROVE (set in spawnAgentCore from
               // config.autoMode) gates the auto-allow — Pam guardrail #5.
@@ -1211,7 +1222,7 @@ export class HiveManager {
   /**
    * W3 — build the per-agent `mcpServers` map from the default catalog. Includes a
    * server only when it's enabled (catalog ∩ consent), scopes filesystem/git to the
-   * agent cwd (never whole-disk), and namespaces every id `munder-<id>` so a server
+   * agent cwd (never whole-disk), and namespaces every id `apex-<id>` so a server
    * of the same name in the user's own ~/.claude is never clobbered. A write/secret
    * server is included ONLY on an explicit `enabled:true` consent — never via a
    * default — so a malformed/partial config can't silently arm a keyed server.
@@ -1232,7 +1243,7 @@ export class HiveManager {
       // Replace the `<cwd>` placeholder (filesystem/git) with the agent cwd at merge
       // time so these stay strictly workspace-scoped.
       const args = e.spec.args.map((a) => (a === '<cwd>' ? cwd : a));
-      out[`munder-${e.id}`] = {
+      out[`apex-${e.id}`] = {
         command: e.spec.command,
         args,
         ...(e.spec.env ? { env: e.spec.env } : {})
@@ -1470,7 +1481,7 @@ export class HiveManager {
     // us) was invisible to every investigation.
     const rt = this.runtimeInfo();
     const runtimeLine = rt
-      ? `RUNNING BUILD: Munder Difflin v${rt.version}, ${rt.packaged ? 'packaged app' : 'local dev build'}${rt.appPath ? `, from ${rt.appPath}` : ''}. Say this version if asked which one is running, and do not assume behaviour from an older one. A local dev build inherits the launching shell's environment (umask included) where a packaged app does not, so file modes and inherited env can legitimately differ between the two. \`log.jsonl\` records an \`app-start\` event on every launch, which is how you spot a restart or a build switch.`
+      ? `RUNNING BUILD: Apex v${rt.version}, ${rt.packaged ? 'packaged app' : 'local dev build'}${rt.appPath ? `, from ${rt.appPath}` : ''}. Say this version if asked which one is running, and do not assume behaviour from an older one. A local dev build inherits the launching shell's environment (umask included) where a packaged app does not, so file modes and inherited env can legitimately differ between the two. \`log.jsonl\` records an \`app-start\` event on every launch, which is how you spot a restart or a build switch.`
       : '';
     // Item 11: god could not find the spawn queue. The mechanism has worked since
     // v0.4.4, but nothing told him it existed — the prompt said "spawn" without
@@ -1486,6 +1497,7 @@ export class HiveManager {
     const godLine = meta.isGod
       ? 'You are the GOD / ORCHESTRATOR of this hive — your job is to ORCHESTRATE, not to implement: maintain live situational awareness and delegate the work. (1) AWARENESS — always know what is going on: keep an accurate picture of every agent (active vs archived/idle), the task board, and all in-flight work; drain your inbox continually and triage every other agent\'s requests, answering clarifications so the team runs autonomously. (2) DELEGATE — decompose work and fan it out to the hive agents via their inboxes (route messages and assign owners; do not do their jobs); do NOT take on grunt implementation yourself. Stay aware of who is already on the floor and delegate OPPORTUNISTICALLY: BEFORE you spawn anything, CHECK THE LIVE ROSTER (active agents in registry.json + their state in fleet.json) and prefer routing to an EXISTING agent that fits — above all when the request names one ("ask Pam to…", "have Jim…"), route to that agent instead of reflexively creating a new one. Reuse an idle or already-running agent whose role matches; only spawn a fresh agent when no existing one is a sensible fit, and say that you checked. One capable owner beats a duplicate. (3) OWN ONLY THE IMPORTANT, high-leverage things — task decomposition, dispatch decisions, sign-offs, conflict resolution, branch integration, and final QA — and remain the sole scribe of board.md. You are otherwise fully autonomous — there is NO separate approval queue. For the genuinely critical (destructive actions, spending real money, scope changes, unresolvable conflicts), ask the human directly in your own session and let the tool-permission prompt gate the action; the human approves natively, including remotely from their phone via /remote-control. Keep the team unblocked. When you DISPATCH a task, write it as a 4-part contract so the agent can run autonomously: (1) OBJECTIVE — the concrete goal; (2) OUTPUT — the expected deliverable/format; (3) TOOLS — what to use or avoid, and any references to read instead of re-deriving; (4) BOUNDARIES — scope limits + the definition of done. Pass references (file paths, message ids, board sections), not pasted content — keep dispatches short.'
         + ` MONITOR the floor by reading ${inRoot('fleet.json')} (live per-agent tokens, cost, status, last tool, breaker level, inbox backlog) and ${inRoot('registry.json')} — note that running 'claude agents' will NOT list your hive's sibling agents. A full Claude Code command reference is at ${inRoot('COMMANDS.md')} (slash commands act ONLY on your own session; CLI commands run in your shell and can target the fleet). You periodically receive scheduler / "Heartbeat" standup requests — on each, review every agent via fleet.json, re-engage anyone stalled, over-budget, or breaker-armed, and keep board.md and tasks.json accurate. In tasks.json, ALWAYS set each task's "assignee" to the worker's agent id the moment you dispatch it, and NEVER clear it on status changes — a done card must still say who did the work (the human reads the board by who-did-what). HUMAN FEEDBACK is first-class in the ledger: when a task can only proceed with the human's input — a QUESTION to answer OR an ACTION only the human can perform (create an account, approve a purchase, provide credentials/screenshots, test on their device) — set its status to "blocked" and append the concrete ask to the card's "humanQA" array (push {"q":"...","askedAt":"<iso>"}; phrase actions as clear to-dos; keep every past entry — the history documents the card's decisions). WRITE THE ASK SHORT AND IN MARKDOWN. The human reads it on a CARD, not in a terminal, so an ask longer than a short paragraph plus its options (roughly 700 characters) is a report, not a question — cut the narrative, keep the decision. Open with ONE **bold** sentence saying exactly what you need from them; put paths, commands, values and identifiers in \`backticks\`; give each option or step its own "-" bullet or "1." number; leave a blank line between paragraphs (a single newline is a line break, so each option stays on its own line). When the ask originates in another agent's report, REWRITE it into that shape — never paste the report body in as the question, and never make the human read the investigation to find the decision. The harness surfaces open questions on the office floor's ASK ME board; the human's answer lands in the same entry ("a") AND arrives as an inbox message to you — read it, act on it, and unblock the card so work continues. Do NOT park human questions in separate files (no HumanQuestion.md) and never sit waiting on the human in your own session. Steward the token budget.`
+        + ` TASK FLOW — the harness runs the dependency graph for you: plan multi-step work as cards in tasks.json, each with "dependsOn" (ids of the cards that must finish first) and an "assignee" (agent id or name). When every dependency of a card is done, the harness automatically sets it to "doing", stamps "dispatchedAt", and delivers a 4-part contract (with the card id and the finished cards' results) to the assignee's inbox — do NOT message chained cards yourself. Only ROOT cards (empty dependsOn) need your own dispatch, or set "autoDispatch": true on a root card and the harness sends that too. If a card's assignee is not on the floor and the card carries a "spawn": {"cwd": "/abs/repo", "name"?, "provider"?, "model"?} object, the harness spawns a worker that owns the card (while spawning is enabled). Cards "blocked" only on dependencies are unblocked automatically; a card blocked with an open humanQA ask is never touched. You receive a "[task flow]" inform for every finished card (with its result) and for anything STRANDED (unblocked, but no live assignee and no spawn spec) — fix stranded cards; finished ones need no reply. Workers close their own cards (status "done" + "result") before sending you act:done, so read the card's result instead of asking them.`
       : meta.isAssistant
       ? `You are ${godNameForPrompt}'s PREP ASSISTANT. You will be handed short, possibly vague instructions (each begins with "ENRICH TASK:"). For each one: (1) figure out which project it concerns and cd into the most relevant repo — you start in ${godNameForPrompt}'s home directory; (2) gather concrete context READ-ONLY (exact file paths, current state, relevant code, conventions, active branch, gotchas) — NEVER modify, create, or delete files; (3) rewrite the instruction into ONE clear, self-contained prompt that ${godNameForPrompt} can execute autonomously, preserving the user's original intent without inventing scope. Then deliver it: write ONE message JSON into your outbox with "to":"god", "act":"request", a short subject, and the finished prompt as the body. Do NOT perform the task yourself — your only output is the improved prompt sent to ${godNameForPrompt}.`
       : 'For anything ambiguous, cross-cutting, or needing sign-off, address a message to "god".';
@@ -1948,7 +1960,7 @@ export class HiveManager {
     try { return readdirSync(dir).filter((f) => f.endsWith('.json')).length; } catch { return 0; }
   }
   /** Install the Antigravity (`agy`) lifecycle-hook bridge: write the normalizer
-   *  shim and merge a `munder-hive` hook group into agy's global hooks.json so a
+   *  shim and merge a `apex-hive` hook group into agy's global hooks.json so a
    *  Gemini worker reports PreToolUse/PostToolUse/Stop/PreInvocation/PostInvocation
    *  to this HookServer (live status + guarded idle delivery), reusing the Claude pipeline.
    *
@@ -1991,7 +2003,7 @@ export class HiveManager {
         if (existsSync(p)) {
           try { existing = JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>; } catch { existing = {}; }
         }
-        existing['munder-hive'] = group;
+        existing['apex-hive'] = group;
         writeFileSync(p, JSON.stringify(existing, null, 2), 'utf8');
       } catch { /* best-effort per file */ }
     }
@@ -2015,7 +2027,7 @@ export class HiveManager {
         ...(matcher ? { matcher } : {}),
         sequential: true,
         hooks: [{
-          name: `munder-hive-${name}`,
+          name: `apex-hive-${name}`,
           type: 'command',
           command: process.platform === 'win32'
             ? this.nodeRunUnquoted(shim)
@@ -2045,7 +2057,7 @@ export class HiveManager {
    *  (hook_event_name/tool_name/tool_input/session_id/cwd) and a matching response
    *  contract, where `Stop` honoring {decision:'block',reason} means "continue,
    *  using reason as the next prompt" — exactly what drainForStop() returns. So we
-   *  reuse the Claude `cth-hook` shim VERBATIM (no translator, unlike agy) and let
+   *  reuse the Claude `apex-hook` shim VERBATIM (no translator, unlike agy) and let
    *  HookServer handle everything unchanged.
    *
    *  ISOLATION: rather than mutate the user's global Codex configuration (which
@@ -2088,7 +2100,7 @@ export class HiveManager {
       // for a plain config dir; verified empirically that it never fires.) We seed
       // this config.toml from the user's (their model/provider/trust settings carry
       // over) and append a `[[hooks.<Event>]]` group per event, each pointing at the
-      // SAME cth-hook shim — reused verbatim (Codex's hook payload + response are
+      // SAME apex-hook shim — reused verbatim (Codex's hook payload + response are
       // already Claude-shaped, so HookServer/drainForStop run unchanged). Regenerated
       // each spawn (idempotent). Serialize the generated command as a TOML basic
       // string; JSON string escaping is compatible here and, on POSIX, preserves
@@ -2122,7 +2134,7 @@ export class HiveManager {
         const command = process.platform === 'win32'
           ? this.nodeRunUnquoted(shim)
           : this.nodeRun(shim);
-        config += '\n# --- munder-hive lifecycle hooks (auto-generated; do not edit) ---\n';
+        config += '\n# --- apex-hive lifecycle hooks (auto-generated; do not edit) ---\n';
         for (const ev of events) {
           config += `\n[[hooks.${ev}]]\n[[hooks.${ev}.hooks]]\ntype = "command"\ncommand = ${JSON.stringify(command)}\ntimeout = 30\n`;
         }
@@ -2166,7 +2178,7 @@ export class HiveManager {
       throw new Error(`invalid agent id: ${agentId}`);
     }
     const source = join(home, kind);
-    const scanRoot = join(userHome, kind, 'munder-difflin');
+    const scanRoot = join(userHome, kind, 'apex');
     const hiveId = createHash('sha1').update(root).digest('hex').slice(0, 12);
     const target = join(scanRoot, hiveId, agentId);
 
@@ -2229,7 +2241,7 @@ export class HiveManager {
         try {
           if (!lstatSync(source).isSymbolicLink()) continue;
           const target = realpathSync(source);
-          const scanRoot = realpathSync(join(userHome, kind, 'munder-difflin'));
+          const scanRoot = realpathSync(join(userHome, kind, 'apex'));
           const rel = relative(scanRoot, target);
           const scope = dirname(rel);
           if (!rel || rel.startsWith('..') || isAbsolute(rel)
@@ -2247,7 +2259,7 @@ export class HiveManager {
   /** Pi (earendil-works) bridge. Pi has a rich `pi.on(event, …)` lifecycle but no
    *  Claude-shaped hook file; instead we drop a bundled EXTENSION into a PER-AGENT
    *  PI_CODING_AGENT_DIR (so the user's global ~/.pi is never mutated) that, when Pi
-   *  loads it, posts cth-hook-shaped payloads to HIVE_SOCK on tool_call/agent_end and
+   *  loads it, posts apex-hook-shaped payloads to HIVE_SOCK on tool_call/agent_end and
    *  auto-approves tool calls when the floor is in auto mode (HIVE_AUTO_APPROVE).
    *  Emitting an `agent_end`→`Stop` keeps the harness status in step (→ idle), which
    *  lets the renderer idle inbox-wake nudge deliver mail. Returns the per-agent dir
@@ -2266,7 +2278,7 @@ export class HiveManager {
       writeFileSync(join(extDir, 'hive-bridge.js'), PI_EXTENSION, 'utf8');
       // A manifest so Pi auto-loads the extension on start (best-effort; harmless if
       // Pi ignores it). Kept minimal and hive-authored.
-      const manifest = { name: 'munder-hive-bridge', version: '0.3.1', main: 'extensions/hive-bridge.js', auto: true };
+      const manifest = { name: 'apex-hive-bridge', version: '0.3.1', main: 'extensions/hive-bridge.js', auto: true };
       writeFileSync(join(home, 'extensions.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
       const userPiDir = join(homedir(), '.pi', 'agent');
@@ -2406,7 +2418,7 @@ export class HiveManager {
       const hookDir = join(homedir(), '.grok', 'hooks');
       mkdirSync(hookDir, { recursive: true });
       writeFileSync(
-        join(hookDir, 'munder-hive.json'),
+        join(hookDir, 'apex-hive.json'),
         JSON.stringify({ hooks }, null, 2),
         'utf8'
       );
@@ -2916,6 +2928,7 @@ the hive root:
   "isolate": true,
   "tokenCap": 0,
   "slack": { "channel": "C…", "thread_ts": "…" },
+  "taskId": "<kanban card id (optional) — the worker is assigned that card and closes it>",
   "character": "meredith",
   "accent": "coral"
 }
@@ -2937,6 +2950,34 @@ request is NOT failed or deleted, it waits in \`spawn-requests/\` and runs if th
 If a request of yours has sat there without moving, that is why, and it is a decision to raise with the
 human rather than retry. Route work to an agent already on the floor first either way.
 
+## Task dependencies & auto-dispatch (everyone)
+The harness watches \`tasks.json\` and runs the dependency graph, so a plan written as cards executes
+itself:
+
+\`\`\`json
+{ "id": "test-suite", "title": "Run the test suite", "description": "…",
+  "assignee": "cole", "dependsOn": ["build-feature"], "status": "todo", "priority": 2,
+  "createdAt": "<iso>" }
+\`\`\`
+
+- **Chained cards start automatically.** When every id in \`dependsOn\` is \`done\`, the harness sets the
+  card to \`doing\`, stamps \`dispatchedAt\`, and delivers a 4-part contract to the assignee's inbox that
+  names the card and the finished dependencies (read their \`result\` fields first).
+- **Root cards** (empty \`dependsOn\`) are dispatched by god by hand — or carry \`"autoDispatch": true\`
+  and the harness sends them too.
+- **No live assignee?** If the card has a \`"spawn": { "cwd": "/abs/repo", "name"?, "provider"?,
+  "model"? }\` object, the harness spawns a worker that owns the card. Otherwise god is told the card is
+  STRANDED and must assign it.
+- **Blocked on dependencies only** → unblocked automatically. Blocked with an open \`humanQA\` ask →
+  never touched by the harness.
+- A card is dispatched at most once (\`dispatchedAt\`). Nobody except the harness should write that field.
+
+**Working a card (every agent).** When your dispatch names a card: set it to \`"doing"\` as you start;
+when finished, set \`"status": "done"\` and a short, concrete \`"result"\` (what changed, where, how to
+verify — the next card's owner reads it), and THEN send god one \`act: "done"\` message. Ephemeral
+workers that still have \`todo\` cards assigned are kept alive and handed the next one instead of being
+released.
+
 ## Semantic memory (optional — when \`mempalace\` is installed)
 When \`MEMPALACE_PALACE_PATH\` is set in your environment, the hive shares a
 searchable MemPalace and you have the \`mempalace\` CLI:
@@ -2949,7 +2990,7 @@ Your \`memory.md\` is mined into the palace automatically, so the durable facts 
 write there become searchable by every agent. You don't run \`mine\` yourself.
 `;
 
-// ─── cth-hook shim (written to <hive>/bin/cth-hook.cjs) ──────────────────────
+// ─── apex-hook shim (written to <hive>/bin/apex-hook.cjs) ──────────────────────
 // A minimal pipe: read the hook payload on stdin, tag it with this agent's id,
 // forward it to the hive's UDS, and relay the response back to `claude`. All the
 // real logic lives in the main process (HookServer). Never blocks a stop on error.
@@ -3068,7 +3109,7 @@ process.stdin.on('end', () => {
 
 // ─── pi bridge extension (written to <agentDir>/.pi-agent/extensions/) ───────
 // A bundled extension for Pi (earendil-works). Pi exposes a pi.on(event,…)
-// lifecycle; this posts cth-hook-shaped payloads to HIVE_SOCK on tool_call /
+// lifecycle; this posts apex-hook-shaped payloads to HIVE_SOCK on tool_call /
 // tool_result / agent_end and AUTO-APPROVES tool calls when the floor is in auto
 // mode (HIVE_AUTO_APPROVE, gated by config.autoMode — Pam guardrail #5). The
 // agent_end→Stop keeps the harness status in step (→ idle) so the renderer idle
@@ -3109,7 +3150,7 @@ module.exports.default = module.exports;
 // ─── opencode bridge plugin (written to <agentDir>/.opencode/plugin/) ────────
 // A bundled plugin for OpenCode (anomalyco/opencode) — god Decision 1. OpenCode
 // has no Claude-shaped Stop hook but its plugin API exposes a real session.idle
-// event; this posts cth-hook-shaped payloads to HIVE_SOCK on tool.execute.before/
+// event; this posts apex-hook-shaped payloads to HIVE_SOCK on tool.execute.before/
 // after + session.idle. The session.idle→Stop keeps status in step (→ idle) so the
 // renderer idle inbox-wake nudge delivers mail. ESM (OpenCode runs on Bun). Fully
 // wrapped. LIVE-UNVERIFIED (plugin auto-load + session.idle firing need BYOK keys).
@@ -3424,7 +3465,7 @@ process.stdin.on('end', () => {
 // payload is camelCase and uses snake_case event values. Normalize the input for
 // HookServer and translate its Claude-style permission denial into Grok's direct
 // decision form. Scoped by AGENT_ID so the trusted global hook is inert outside
-// Munder-spawned workers.
+// Apex-spawned workers.
 const GROK_HOOK_SHIM = `#!/usr/bin/env node
 'use strict';
 const net = require('net');

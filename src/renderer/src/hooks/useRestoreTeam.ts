@@ -122,14 +122,14 @@ export function useRestoreTeam(config?: HarnessConfig | null): RestoreTeamState 
           let cwd = a.cwd;
           let worktreeGone = false;
           if (a.worktreePath) {
-            if (await window.cth.gitIsRepo(a.worktreePath)) {
+            if (await window.apex.gitIsRepo(a.worktreePath)) {
               cwd = a.worktreePath;
             } else {
               worktreeGone = true;
               console.warn(`[restore] worktree gone for ${a.id} (${a.worktreePath}); falling back to base repo ${a.cwd}`);
             }
           }
-          const res = await window.cth.spawnPty({
+          const res = await window.apex.spawnPty({
             id: ptyId,
             cwd,
             command: exe,

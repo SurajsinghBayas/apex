@@ -30,12 +30,12 @@ const zoomBtnStyle: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  fontFamily: 'var(--cth-font-ui)',
+  fontFamily: 'var(--apex-font-ui)',
   fontSize: 12,
   lineHeight: 1,
-  color: 'var(--cth-ink-700)',
-  background: 'var(--cth-paper-100)',
-  border: '1px solid var(--cth-ink-300)',
+  color: 'var(--apex-ink-700)',
+  background: 'var(--apex-paper-100)',
+  border: '1px solid var(--apex-ink-300)',
   cursor: 'pointer',
   padding: 0
 };
@@ -51,11 +51,11 @@ const zoomBtnStyle: CSSProperties = {
 // green/yellow are kept deep enough to read as text on cream (the brighter
 // variants are the lighter shades, per terminal convention).
 const lightTheme = {
-  background: '#FCFAF0',
-  foreground: '#1A1320',
-  cursor: '#D96A62',
-  cursorAccent: '#FCFAF0',
-  selectionBackground: '#FFEC99',
+  background: '#FFFFFF',
+  foreground: '#09090B',
+  cursor: '#6366F1',
+  cursorAccent: '#FFFFFF',
+  selectionBackground: '#E0E7FF',
   selectionForeground: '#1A1320',
   black:        '#1A1320',
   red:          '#D1453B',
@@ -76,7 +76,7 @@ const lightTheme = {
 };
 
 // Dark theme — mirrors the app's dark surface ramp (tokens.css
-// data-cth-theme='dark'). xterm takes literal colours and cannot read CSS
+// data-apex-theme='dark'). xterm takes literal colours and cannot read CSS
 // custom properties, so these values are RE-STATED rather than referenced, and
 // drift the moment the tokens move: this set was still on the pre-readability
 // ramp (background #1D1C21, the old paper-100) after tokens.css dropped to
@@ -84,8 +84,8 @@ const lightTheme = {
 // apart from the panel holding it. Muted-professional ANSI: recognizable hues, no
 // fluorescing on the dark ground; brights are one legible step up, not pastels.
 const darkTheme = {
-  background: '#1A1A1F',        // = --cth-paper-100
-  foreground: '#DEDBD6',        // = --cth-ink-900
+  background: '#1A1A1F',        // = --apex-paper-100
+  foreground: '#DEDBD6',        // = --apex-ink-900
   cursor: '#E08C82',
   cursorAccent: '#1A1A1F',
   selectionBackground: '#37363F',
@@ -93,7 +93,7 @@ const darkTheme = {
   black:        '#222229',
   red:          '#E08C82',
   green:        '#74C096',
-  yellow:       '#CFAA57',
+  yellow:       '#7CC0F2',
   blue:         '#6FB3C4',
   magenta:      '#A896E3',
   cyan:         '#6FB3C4',
@@ -178,7 +178,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
         // 60ms, 240ms, font-load) used to stack the boot banner three times
         // before the user ever typed anything.
         if (entry.term.cols !== before.cols || entry.term.rows !== before.rows) {
-          window.cth.resizePty(ptyId, entry.term.cols, entry.term.rows);
+          window.apex.resizePty(ptyId, entry.term.cols, entry.term.rows);
         }
         entry.term.refresh(0, Math.max(0, entry.term.rows - 1));
         initialFitDone = true;
@@ -213,7 +213,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready
         .then(() => {
-          // xterm measures the character cell ONCE at open(); if VT323 hadn't
+          // xterm measures the character cell ONCE at open(); if IBM Plex Mono hadn't
           // loaded yet, that cached cell is the fallback font's size, so every
           // fit() proposes the wrong column count and the WebGL glyph atlas is
           // rastered at the wrong metrics — the banner renders oversized until a
@@ -284,7 +284,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
     entry.term.options.fontSize = fontSize;
     try {
       entry.fit.fit();
-      window.cth.resizePty(ptyId, entry.term.cols, entry.term.rows);
+      window.apex.resizePty(ptyId, entry.term.cols, entry.term.rows);
     } catch { /* host may not be sized yet */ }
   }, [fontSize, ptyId]);
 
@@ -306,7 +306,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
     if (files.length === 0) return; // not a file drop — let xterm handle it
     e.preventDefault();
     const paths = files
-      .map((f) => window.cth.pathForFile(f))
+      .map((f) => window.apex.pathForFile(f))
       .filter(Boolean)
       // SECURITY: a dropped filename is attacker-controllable; inject it as an
       // INERT single shell token in the NATIVE backslash-escaped style (what macOS
@@ -331,7 +331,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
       });
     if (paths.length === 0) return;
     // Trailing space separates consecutive drops and lets the user keep typing.
-    void window.cth.writePty(ptyId, paths.join(' ') + ' ');
+    void window.apex.writePty(ptyId, paths.join(' ') + ' ');
   };
 
   const zoom = (delta: number) => setTerminalFontSize(getTerminalFontSize() + delta);
@@ -351,8 +351,8 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
 
   return (
     <div style={{
-      background: 'var(--cth-paper-100)',
-      boxShadow: embedded ? 'none' : 'var(--cth-panel-border-terminal)',
+      background: 'var(--apex-paper-100)',
+      boxShadow: embedded ? 'none' : 'var(--apex-panel-border-terminal)',
       padding: embedded ? 0 : 8,
       height: '100%',
       width: '100%',
@@ -362,10 +362,10 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', gap: 6,
-        fontFamily: 'var(--cth-font-ui)',
+        fontFamily: 'var(--apex-font-ui)',
         fontSize: 12,
-        color: 'var(--cth-ink-500)',
-        borderBottom: '1px dashed var(--cth-ink-300)',
+        color: 'var(--apex-ink-500)',
+        borderBottom: '1px dashed var(--apex-ink-300)',
         paddingBottom: 4,
         marginBottom: 4,
         paddingLeft: embedded ? 8 : 0,
@@ -373,9 +373,9 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
         paddingTop: embedded ? 6 : 0
       }}>
         <span style={{
-          width: 8, height: 8, background: 'var(--cth-mint)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-          animation: 'cth-pulse 1200ms steps(2, end) infinite'
+          width: 8, height: 8, background: 'var(--apex-mint)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+          animation: 'apex-pulse 1200ms steps(2, end) infinite'
         }} />
         live · pty {ptyId}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>

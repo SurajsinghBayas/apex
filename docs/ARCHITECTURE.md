@@ -16,7 +16,7 @@ Two data planes feed one renderer:
 │   └─────────▲────────┘    └────────────▲─────────────────┘    │
 │             │ avatar state             │ pty bytes / fs / git  │
 └─────────────┼──────────────────────────┼───────────────────────┘
-              │ IPC (contextBridge: window.cth)
+              │ IPC (contextBridge: window.apex)
        ┌──────┴──────────┐        ┌──────┴─────────────┐
        │  Event Plane    │        │  Terminal Plane    │
        │  hooks / hive   │        │  node-pty PTYs     │
@@ -31,10 +31,10 @@ Two data planes feed one renderer:
 
 - **Terminal plane.** The main process owns a `PtyManager` that spawns each agent as a `node-pty`
   process and streams output over per-id IPC (`pty:data:<id>`). The renderer talks only through a
-  typed `window.cth` bridge ([`src/preload/index.ts`](../src/preload/index.ts)), which also exposes
+  typed `window.apex` bridge ([`src/preload/index.ts`](../src/preload/index.ts)), which also exposes
   sandboxed filesystem and git helpers.
 - **Hive / event plane.** `hive.ts` is the on-disk multi-agent layer; `hooks.ts` runs the hook
-  server that provider bridges POST lifecycle payloads to (`cth-hook` for Claude Code, `agy-hook`
+  server that provider bridges POST lifecycle payloads to (`apex-hook` for Claude Code, `agy-hook`
   for Antigravity). `memory.ts` wraps the semantic memory CLI. The router delivers messages, drains
   provider outboxes, the GOD agent adjudicates, and idle/inbox wakeups keep workers draining mail.
 
@@ -46,7 +46,7 @@ src/
     index.ts                 window, IPC handlers, quit guard
     pty.ts                   node-pty manager (spawn/write/resize/kill/stream)
     hive.ts                  on-disk multi-agent layer (memory, mailboxes, router)
-    hooks.ts                 hook server + provider hook shims (`cth-hook`, `agy-hook`)
+    hooks.ts                 hook server + provider hook shims (`apex-hook`, `agy-hook`)
     memory.ts                semantic memory layer (CLI wrapper, degrade-to-noop)
     config.ts                harness config persistence + home setup
     transcript.ts            reads ~/.claude/projects/ JSONL transcripts for real token/cost telemetry
@@ -58,7 +58,7 @@ src/
     github.ts                GitHub issue + CI run ingestion via the gh CLI
     shellEnv.ts              resolve PATH and shell env for child processes
     fs.ts / git.ts           sandboxed filesystem + git bridges
-  preload/                   contextBridge → typed window.cth API
+  preload/                   contextBridge → typed window.apex API
   renderer/src/
     App.tsx                  top-level layout + wiring
     design/                  tokens.css / tokens.ts / global.css (design source of truth)
@@ -78,12 +78,12 @@ HIVE.md · SPEC.md · DESIGN.md   multi-agent · terminal/event · visual design
 docs/message-queue.md        who may type into an agent's terminal, and when
 ```
 
-<div align="right">(<a href="#munder-difflin">↑ back to top</a>)</div>
+<div align="right">(<a href="#apex">↑ back to top</a>)</div>
 
 ## Design system
 
 The aesthetic is **Animal Crossing × Earthbound × SNES menu UI** — pixel-snapped, chunky, friendly.
-[`DESIGN.md`](../DESIGN.md) is canonical; every component derives from its tokens. The Munder Difflin
+[`DESIGN.md`](../DESIGN.md) is canonical; every component derives from its tokens. The Apex
 brand layers a **Dunder-Mifflin maroon** (`#6E1423`) and **gold** (`#F4D35E`) on top for logo and
 chrome. The 15 avatars are the cast of *The Office*, differentiated by hair/skin/shirt recipes.
 

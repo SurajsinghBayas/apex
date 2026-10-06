@@ -66,7 +66,7 @@ function walk(dir, out = []) {
 /** Sweep every config an installer wrote for commands that invoke one of our
  *  shims. Path-agnostic on purpose, so a new installer cannot be missed. */
 function hookCommandsUnder(home) {
-  const shim = /(cth-hook\.cjs|agy-hook\.cjs|grok-hook\.cjs|gemini-hook\.cjs)/;
+  const shim = /(apex-hook\.cjs|agy-hook\.cjs|grok-hook\.cjs|gemini-hook\.cjs)/;
   const found = [];
   for (const file of walk(home)) {
     let text;
@@ -190,7 +190,7 @@ test('Codex hook commands survive a hive path containing spaces', { skip: !POSIX
 
   assert.equal(commands.length, 8, 'every Codex lifecycle hook must be generated');
   const launcher = launcherIn(harness);
-  const shim = path.join(harness, 'hive', 'bin', 'cth-hook.cjs');
+  const shim = path.join(harness, 'hive', 'bin', 'apex-hook.cjs');
   const sock = path.join(harness, 'hive', 'hooks.sock');
   const env = { PATH: STRIPPED_PATH, HIVE_SOCK: sock, AGENT_ID: 'a1', HOME: home };
 
@@ -301,7 +301,7 @@ test('Codex rollouts remain isolated and are visible under the standard scan roo
       `${kind} must stay reachable from the isolated CODEX_HOME`);
     targets[kind] = fs.realpathSync(isolated);
     assert.equal(targets[kind].startsWith(
-      path.join(fs.realpathSync(home), '.codex', kind, 'munder-difflin') + path.sep
+      path.join(fs.realpathSync(home), '.codex', kind, 'apex') + path.sep
     ), true, `${targets[kind]} is outside the standard Codex scan root under ${home}`);
     assert.equal(fs.readFileSync(path.join(isolated, relative), 'utf8'), `${kind}\n`,
       `existing ${kind} data was lost during exposure`);
@@ -331,7 +331,7 @@ test('bootstrap exposes archived Codex agents without respawning them', (t) => {
   assert.equal(fs.lstatSync(sessions).isSymbolicLink(), true,
     'an archived agent is never respawned, so bootstrap must expose its rollouts');
   assert.equal(fs.realpathSync(sessions).startsWith(
-    path.join(fs.realpathSync(home), '.codex', 'sessions', 'munder-difflin') + path.sep
+    path.join(fs.realpathSync(home), '.codex', 'sessions', 'apex') + path.sep
   ), true);
   assert.equal(fs.readFileSync(path.join(sessions, 'rollout-old.jsonl'), 'utf8'), 'old\n');
 });
@@ -342,7 +342,7 @@ test('a missing exposed directory is repaired on the next spawn', (t) => {
   hive.ensureHive();
   const agentDir = path.join(harness, 'hive', 'agents', 'a1');
   const sessions = path.join(agentDir, '.codex', 'sessions');
-  const staleTarget = path.join(home, '.codex', 'sessions', 'munder-difflin', 'stale', 'a1');
+  const staleTarget = path.join(home, '.codex', 'sessions', 'apex', 'stale', 'a1');
   fs.mkdirSync(staleTarget, { recursive: true });
   fs.mkdirSync(path.dirname(sessions), { recursive: true });
   fs.symlinkSync(staleTarget, sessions, process.platform === 'win32' ? 'junction' : 'dir');
@@ -354,7 +354,7 @@ test('a missing exposed directory is repaired on the next spawn', (t) => {
   assert.equal(fs.statSync(sessions).isDirectory(), true, 'the stale link still has no writable target');
 });
 
-test('an unsafe agent id cannot escape the Munder scan namespace', (t) => {
+test('an unsafe agent id cannot escape the Apex scan namespace', (t) => {
   const { home, harness } = isolatedHomes(t);
   const hive = new HiveManager(() => harness);
   hive.ensureHive();
@@ -367,17 +367,17 @@ test('an unsafe agent id cannot escape the Munder scan namespace', (t) => {
     codexHome, path.join(home, '.codex'), '../outside', 'sessions'
   ), /invalid agent id/);
   assert.equal(fs.readFileSync(path.join(sessions, 'rollout.jsonl'), 'utf8'), 'safe\n');
-  assert.equal(fs.existsSync(path.join(home, '.codex', 'sessions', 'munder-difflin', 'outside')), false);
+  assert.equal(fs.existsSync(path.join(home, '.codex', 'sessions', 'apex', 'outside')), false);
 });
 
-test('reset cleanup removes only exposed Munder rollouts', (t) => {
+test('reset cleanup removes only exposed Apex rollouts', (t) => {
   const { home, harness } = isolatedHomes(t);
   const hive = new HiveManager(() => harness);
   hive.ensureHive();
   const agentDir = path.join(harness, 'hive', 'agents', 'a1');
   const isolated = path.join(agentDir, '.codex', 'sessions');
   fs.mkdirSync(isolated, { recursive: true });
-  fs.writeFileSync(path.join(isolated, 'rollout-munder.jsonl'), 'munder\n', 'utf8');
+  fs.writeFileSync(path.join(isolated, 'rollout-apex.jsonl'), 'apex\n', 'utf8');
   const personal = path.join(home, '.codex', 'sessions', '2026', '08', '21', 'rollout-personal.jsonl');
   fs.mkdirSync(path.dirname(personal), { recursive: true });
   fs.writeFileSync(personal, 'personal\n', 'utf8');
@@ -386,7 +386,7 @@ test('reset cleanup removes only exposed Munder rollouts', (t) => {
 
   hive.removeExposedCodexData();
 
-  assert.equal(fs.existsSync(exposed), false, 'reset left Munder rollout data behind');
+  assert.equal(fs.existsSync(exposed), false, 'reset left Apex rollout data behind');
   assert.equal(fs.readFileSync(personal, 'utf8'), 'personal\n', 'reset touched a personal Codex session');
 });
 
@@ -440,7 +440,7 @@ test('a hook fires with NO node on PATH, and its payload reaches HIVE_SOCK', { s
   t.after(() => server.close());
 
   const env = { PATH: STRIPPED_PATH, HIVE_SOCK: sock, AGENT_ID: 'a1', HOME: home };
-  const shim = path.join(home, 'hive/bin/cth-hook.cjs');
+  const shim = path.join(home, 'hive/bin/apex-hook.cjs');
 
   // Control: the command shape used before the fix. Only meaningful if node is
   // genuinely absent from the stripped PATH (it is on a dev machine using nvm,

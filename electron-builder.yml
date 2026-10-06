@@ -1,5 +1,5 @@
-appId: in.munderdiffl.app
-productName: Munder Difflin
+appId: in.apex.app
+productName: Apex
 copyright: Copyright © 2026 Chaitanya Giri
 
 # Where electron-updater looks for new versions (latest*.yml + assets on GitHub
@@ -9,7 +9,7 @@ copyright: Copyright © 2026 Chaitanya Giri
 publish:
   provider: github
   owner: chaitanyagiri
-  repo: munder-difflin
+  repo: apex
 
 # Bake the update toast's "What's new" list straight into latest*.yml.
 #
@@ -35,12 +35,12 @@ releaseInfo:
 # (the hook no-ops otherwise, so contributor builds still work). Root-level hook.
 afterSign: build/notarize.cjs
 
-# Register the munderdifflin:// URL scheme (shareable-hires deep link) in the
+# Register the apex:// URL scheme (shareable-hires deep link) in the
 # packaged app: CFBundleURLTypes on macOS, registry entries via NSIS on Windows.
 protocols:
-  - name: Munder Difflin
+  - name: Apex
     schemes:
-      - munderdifflin
+      - apex
 
 # electron-vite emits the app into out/; package exactly that plus what the
 # runtime needs. node-pty is native, so keep it out of the asar.
@@ -58,10 +58,10 @@ files:
 
 # Ship the standalone Slack reply helper as a plain file under the app's
 # resources dir (process.resourcesPath). It runs under `node`, NOT inside the
-# asar, so the office worker can invoke `node <resources>/md-slack-reply.cjs`.
+# asar, so the office worker can invoke `node <resources>/apex-slack-reply.cjs`.
 extraResources:
-  - from: resources/md-slack-reply.cjs
-    to: md-slack-reply.cjs
+  - from: resources/apex-slack-reply.cjs
+    to: apex-slack-reply.cjs
   # Knowledge Graph agent CLI + its pure-JS core. Agents invoke `node
   # <resources>/kg.cjs` out-of-process; kg-core.cjs ships beside it so the CLI's
   # `require('./kg-core.cjs')` resolves outside the asar.
@@ -92,15 +92,15 @@ mac:
   # the privacy prompt and, for a signed app, remembers the grant — so the user
   # is asked ONCE instead of on every agent action.
   extendInfo:
-    NSDocumentsFolderUsageDescription: "Munder Difflin runs your Claude Code agents, which read and write files in the project folders you point them at."
-    NSDesktopFolderUsageDescription: "Munder Difflin's agents may work on projects located on your Desktop."
-    NSDownloadsFolderUsageDescription: "Munder Difflin's agents may work on projects located in your Downloads."
-    NSRemovableVolumesUsageDescription: "Munder Difflin's agents may work on projects located on external volumes."
-    NSNetworkVolumesUsageDescription: "Munder Difflin's agents may work on projects located on network volumes."
+    NSDocumentsFolderUsageDescription: "Apex runs your Claude Code agents, which read and write files in the project folders you point them at."
+    NSDesktopFolderUsageDescription: "Apex's agents may work on projects located on your Desktop."
+    NSDownloadsFolderUsageDescription: "Apex's agents may work on projects located in your Downloads."
+    NSRemovableVolumesUsageDescription: "Apex's agents may work on projects located on external volumes."
+    NSNetworkVolumesUsageDescription: "Apex's agents may work on projects located on network volumes."
     # The microphone is used by two opt-in, off-by-default voice features: Free
-    # Flow dictation (Groq transcription) and Realtime Michael (live voice chat
+    # Flow dictation (Groq transcription) and Realtime voice (live voice chat
     # with the orchestrator via OpenAI). Mic access only happens while one is on.
-    NSMicrophoneUsageDescription: "Munder Difflin uses your microphone only for its opt-in voice features: Free Flow dictation (transcribed by Groq into the message queue) and talking to Michael in real time (streamed to OpenAI). The mic is off unless you turn one of these on."
+    NSMicrophoneUsageDescription: "Apex uses your microphone only for its opt-in voice features: Free Flow dictation (transcribed by Groq into the message queue) and talking to your voice assistant in real time (streamed to OpenAI). The mic is off unless you turn one of these on."
   # Hardened runtime + entitlements so the spawned `claude` agents inherit this
   # app's TCC responsibility (one grant covers them all) and node-pty can load.
   hardenedRuntime: true
@@ -130,10 +130,10 @@ mac:
       arch: [universal]
     - target: zip
       arch: [universal]
-  artifactName: Munder-Difflin-${version}-mac-${arch}.${ext}
+  artifactName: Apex-${version}-mac-${arch}.${ext}
 
 dmg:
-  title: Munder Difflin ${version}
+  title: Apex ${version}
 
 # ---- Windows ----
 win:
@@ -148,11 +148,11 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  artifactName: Munder-Difflin-${version}-win-x64-setup.exe
-  shortcutName: Munder Difflin
+  artifactName: Apex-${version}-win-x64-setup.exe
+  shortcutName: Apex
 
 portable:
-  artifactName: Munder-Difflin-${version}-win-x64-portable.exe
+  artifactName: Apex-${version}-win-x64-portable.exe
 
 # ---- Linux ----
 linux:
@@ -161,4 +161,4 @@ linux:
   target:
     - target: AppImage
       arch: [x64]
-  artifactName: Munder-Difflin-${version}-linux-x86_64.AppImage
+  artifactName: Apex-${version}-linux-x86_64.AppImage

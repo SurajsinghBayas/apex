@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
-import { setupMonaco, CTH_MONACO_THEME, languageForPath } from './monaco';
+import { setupMonaco, APEX_MONACO_THEME, languageForPath } from './monaco';
 
 // Pin @monaco-editor/react to the bundled monaco + register themes at module load,
 // before any <Editor/> mounts (avoids a CDN fetch / unthemed first paint).
@@ -30,15 +30,15 @@ export function MonacoEditor({ path, value, onChange, onSave, readOnly }: Monaco
 
   return (
     <Editor
-      theme={CTH_MONACO_THEME}
+      theme={APEX_MONACO_THEME}
       language={languageForPath(path)}
       value={value}
       onChange={(v) => onChange(v ?? '')}
       onMount={handleMount}
-      loading={<div style={{ padding: 12, color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-ui)' }}>loading editor…</div>}
+      loading={<div style={{ padding: 12, color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-ui)' }}>loading editor…</div>}
       options={{
         readOnly,
-        fontFamily: '"JetBrains Mono", "SF Mono", Menlo, monospace',
+        fontFamily: '"IBM Plex Mono", "SF Mono", Menlo, monospace',
         fontSize: 12,
         lineHeight: 20,
         minimap: { enabled: false },

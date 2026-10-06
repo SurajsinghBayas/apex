@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * md-slack-reply.cjs — post a message back into the Slack thread that triggered
+ * apex-slack-reply.cjs — post a message back into the Slack thread that triggered
  * an office run, WITHOUT ever handling the bot token.
  *
- * The Munder Difflin main process runs a loopback-only HTTP endpoint (bound to
+ * The Apex main process runs a loopback-only HTTP endpoint (bound to
  * 127.0.0.1, never tunneled) and writes its `{ port, token }` to a small
  * discovery file under the app's userData dir. This helper reads that file and
  * POSTs the reply to the endpoint, which holds the bot token and forwards to
@@ -11,7 +11,7 @@
  * any transcript.
  *
  * Usage:
- *   node md-slack-reply.cjs --channel C123 --thread 1700000000.000100 --text "..."
+ *   node apex-slack-reply.cjs --channel C123 --thread 1700000000.000100 --text "..."
  *   (optional) --config /abs/path/to/slack-reply.json
  *
  * The discovery file is located via, in order: --config, then the
@@ -39,7 +39,7 @@ function parseArgs(argv) {
 }
 
 function fail(msg) {
-  process.stderr.write(`md-slack-reply: ${msg}\n`);
+  process.stderr.write(`apex-slack-reply: ${msg}\n`);
   process.exit(1);
 }
 

@@ -10,7 +10,7 @@
  * tool actually buys you.
  *
  * The primary action delegates rather than executes: installing software touches
- * the user's machine and can need a password, so the button SEEDS Michael's
+ * the user's machine and can need a password, so the button SEEDS Legend's
  * dispatch box with an exact, verified-by-him contract instead of shelling out
  * from the renderer. The user still presses dispatch. That keeps a real
  * confirmation step in front of anything that writes outside the app.
@@ -33,11 +33,11 @@ function StatusChip({ tool }: { tool: ToolStatus }) {
   const ready = tool.found;
   return (
     <span style={{
-      fontFamily: 'var(--cth-font-display)', fontSize: 9, letterSpacing: 0.5,
+      fontFamily: 'var(--apex-font-display)', fontSize: 9, letterSpacing: 0.5,
       padding: '2px 6px', flexShrink: 0, whiteSpace: 'nowrap',
-      background: ready ? 'var(--cth-mint-light)' : 'var(--cth-cream-200)',
-      boxShadow: `inset 0 0 0 1px ${ready ? 'var(--cth-mint)' : 'var(--cth-ink-300)'}`,
-      color: 'var(--cth-ink-900)'
+      background: ready ? 'var(--apex-mint-light)' : 'var(--apex-cream-200)',
+      boxShadow: `inset 0 0 0 1px ${ready ? 'var(--apex-mint)' : 'var(--apex-ink-300)'}`,
+      color: 'var(--apex-ink-900)'
     }}>
       {ready ? t('setupPanel.statusReady') : tool.essential ? t('setupPanel.statusMissing') : t('setupPanel.statusNotSetUp')}
     </span>
@@ -56,24 +56,24 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
   return (
     <div style={{
       padding: 10, display: 'flex', flexDirection: 'column', gap: 6,
-      background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+      background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
+        <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
           {tool.label.toUpperCase()}
         </span>
         {tool.essential && !tool.found && (
-          <span style={{ fontSize: 10, color: 'var(--cth-ink-500)', flexShrink: 0 }}>{t('setupPanel.recommended')}</span>
+          <span style={{ fontSize: 10, color: 'var(--apex-ink-500)', flexShrink: 0 }}>{t('setupPanel.recommended')}</span>
         )}
         <StatusChip tool={tool} />
       </div>
 
-      <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.5 }}>{tool.why}</div>
+      <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.5 }}>{tool.why}</div>
 
       {/* Found: show WHERE, so a "ready" claim is verifiable rather than trusted. */}
       {tool.found && tool.path && (
         <div style={{
-          fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)',
+          fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)',
           wordBreak: 'break-all'
         }}>
           {tool.path}{tool.detail ? ` · ${tool.detail}` : ''}
@@ -84,30 +84,30 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
       {!tool.found && tool.installCommand && (
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
           <code style={{
-            flex: 1, minWidth: 0, fontFamily: 'var(--cth-font-mono)', fontSize: 11,
-            padding: '4px 6px', background: 'var(--cth-cream-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            color: 'var(--cth-ink-900)', overflowX: 'auto', whiteSpace: 'pre'
+            flex: 1, minWidth: 0, fontFamily: 'var(--apex-font-mono)', fontSize: 11,
+            padding: '4px 6px', background: 'var(--apex-cream-100)',
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+            color: 'var(--apex-ink-900)', overflowX: 'auto', whiteSpace: 'pre'
           }}>{tool.installCommand}</code>
           <button
             onClick={copy}
             style={{
-              flexShrink: 0, fontFamily: 'var(--cth-font-ui)', fontSize: 11, padding: '0 8px',
-              background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-              border: 'none', cursor: 'pointer', color: 'var(--cth-ink-900)'
+              flexShrink: 0, fontFamily: 'var(--apex-font-ui)', fontSize: 11, padding: '0 8px',
+              background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+              border: 'none', cursor: 'pointer', color: 'var(--apex-ink-900)'
             }}
           >{copied ? t('common.copy') + ' ✓' : t('common.copy')}</button>
         </div>
       )}
 
       {(tool.note || tool.docsUrl) && (
-        <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {tool.note && <span>{tool.note}</span>}
           {tool.docsUrl && (
             <a
               href={tool.docsUrl}
-              onClick={(e) => { e.preventDefault(); void window.cth.openExternal(tool.docsUrl!); }}
-              style={{ color: 'var(--cth-ink-700)' }}
+              onClick={(e) => { e.preventDefault(); void window.apex.openExternal(tool.docsUrl!); }}
+              style={{ color: 'var(--apex-ink-700)' }}
             >{t('setupPanel.docs')}</a>
           )}
         </div>
@@ -125,13 +125,13 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
 
   const refresh = useCallback(async () => {
     setBusy(true);
-    try { setTools(await window.cth.toolsStatus()); }
+    try { setTools(await window.apex.toolsStatus()); }
     catch { setTools([]); }
     finally { setBusy(false); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  // Only ESSENTIALS are handed to Michael. Installing all eight engine CLIs
+  // Only ESSENTIALS are handed to Legend. Installing all eight engine CLIs
   // because they happen to be listed would be a wild overreach of one click.
   const missingEssential = useMemo(
     () => (tools ?? []).filter((t) => !t.found && t.essential),
@@ -139,7 +139,7 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
   );
   const readyCount = (tools ?? []).filter((t) => t.found).length;
 
-  const askMichael = () => {
+  const askLegend = () => {
     if (missingEssential.length === 0) return;
     requestDispatchSeed(setupPrompt(missingEssential));
     requestCommandCenterTab('floor'); // the dispatch box lives on the monitor tab
@@ -152,8 +152,8 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 12 }}>{t('setupPanel.title')}</div>
-          <div style={{ fontSize: 12, color: 'var(--cth-ink-500)', marginTop: 2 }}>
+          <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 12 }}>{t('setupPanel.title')}</div>
+          <div style={{ fontSize: 12, color: 'var(--apex-ink-500)', marginTop: 2 }}>
             {tools === null
               ? t('setupPanel.checking')
               : t('setupPanel.summary', { ready: readyCount, total: tools.length, missing: missingEssential.length })}
@@ -168,10 +168,10 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
           page reads the same either way rather than the button vanishing. */}
       <div style={{
         padding: 10, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
-        background: missingEssential.length ? 'var(--cth-lemon-light)' : 'var(--cth-cream-100)',
-        boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+        background: missingEssential.length ? 'var(--apex-lemon-light)' : 'var(--apex-cream-100)',
+        boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
       }}>
-        <div style={{ flex: 1, minWidth: 220, fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.5 }}>
+        <div style={{ flex: 1, minWidth: 220, fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.5 }}>
           {missingEssential.length
             ? t('setupPanel.askDesc', { count: missingEssential.length })
             : t('setupPanel.allReady')}
@@ -179,11 +179,11 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
         <PixelButton
           variant="primary"
           size="md"
-          onClick={askMichael}
+          onClick={askLegend}
           disabled={missingEssential.length === 0}
         >
           <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-            <Icon name="sparkle" /> {t('setupPanel.askMichael')}
+            <Icon name="sparkle" /> {t('setupPanel.askLegend')}
           </span>
         </PixelButton>
       </div>
@@ -194,10 +194,10 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
         return (
           <div key={section.kind} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{
-              fontFamily: 'var(--cth-font-display)', fontSize: 10, letterSpacing: 0.5,
-              color: 'var(--cth-ink-500)', textTransform: 'uppercase'
+              fontFamily: 'var(--apex-font-display)', fontSize: 10, letterSpacing: 0.5,
+              color: 'var(--apex-ink-500)', textTransform: 'uppercase'
             }}>{t(section.titleKey)}</div>
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', marginTop: -2 }}>{t(section.blurbKey)}</div>
+            <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', marginTop: -2 }}>{t(section.blurbKey)}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {rows.map((t) => <ToolRow key={t.id} tool={t} />)}
             </div>

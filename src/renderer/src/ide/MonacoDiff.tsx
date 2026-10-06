@@ -1,5 +1,5 @@
 import { DiffEditor } from '@monaco-editor/react';
-import { setupMonaco, CTH_MONACO_THEME, languageForPath } from './monaco';
+import { setupMonaco, APEX_MONACO_THEME, languageForPath } from './monaco';
 
 setupMonaco();
 
@@ -17,15 +17,15 @@ export interface MonacoDiffProps {
 export function MonacoDiff({ path, original, modified }: MonacoDiffProps) {
   return (
     <DiffEditor
-      theme={CTH_MONACO_THEME}
+      theme={APEX_MONACO_THEME}
       language={languageForPath(path)}
       original={original}
       modified={modified}
-      loading={<div style={{ padding: 12, color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-ui)' }}>loading diff…</div>}
+      loading={<div style={{ padding: 12, color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-ui)' }}>loading diff…</div>}
       options={{
         readOnly: true,
         renderSideBySide: true,
-        fontFamily: '"JetBrains Mono", "SF Mono", Menlo, monospace',
+        fontFamily: '"IBM Plex Mono", "SF Mono", Menlo, monospace',
         fontSize: 12,
         lineHeight: 20,
         minimap: { enabled: false },

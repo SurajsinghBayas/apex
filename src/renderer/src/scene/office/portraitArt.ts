@@ -1,4 +1,4 @@
-// Procedural portraits for The Office cast.
+// Procedural portraits for the Apex agent cast.
 //
 // These are fully custom-drawn busts (NOT recolored LimeZu sprites): each
 // character is an explicit recipe layering skin → clothing → face → facial hair
@@ -7,7 +7,7 @@
 // the specific show character. The in-scene walking sprites still use the LimeZu
 // recolor in cast.ts; this module only powers the static portraits in the UI.
 
-import type { OfficeCharacterName } from './cast';
+import type { AgentCharacterName } from './cast';
 
 export const PORTRAIT_W = 18;
 export const PORTRAIT_H = 28;
@@ -490,22 +490,24 @@ function drawHeavyFace(buf: Buf, skin: string): void {
   set(buf, 7, 17, s.sh); set(buf, 10, 17, s.sh); // crease shadow between chin + roll
 }
 
-const RECIPES: Record<OfficeCharacterName, Recipe> = {
-  michael:  { skin: 'light', hairc: [58, 42, 28],   hair: 'styleShort',  hairargs: { part: 'L' }, cloth: 'suit', c1: [58, 63, 74], tie: [170, 58, 58], brow: 'flat', mouth: 'smile' },
-  jim:      { skin: 'light', hairc: [92, 60, 34],   hair: 'styleFloppy', cloth: 'dressshirt', c1: [172, 196, 224], tie: [120, 130, 150], brow: 'flat', mouth: 'smile' },
-  pam:      { skin: 'light', hairc: [120, 76, 42],  hair: 'styleFrame',  hairargs: { length: 18, vol: 2 }, cloth: 'cardigan', c1: [236, 174, 192], c2: [244, 242, 238], brow: 'soft', mouth: 'smile', blush: true, lashes: true },
-  dwight:   { skin: 'light', hairc: [64, 48, 28],   hair: 'styleShort',  hairargs: { part: 'L', recede: 1 }, cloth: 'dressshirt', c1: [184, 155, 62], tie: [120, 82, 46], glasses: true, brow: 'angry', mouth: 'neutral' },
-  kevin:    { skin: 'light', hairc: [58, 44, 30],   hair: 'styleBald',   cloth: 'polo', c1: [110, 140, 180], c2: [90, 120, 160], brow: 'flat', mouth: 'neutral', heavy: true },
-  angela:   { skin: 'light', hairc: [186, 154, 90], hair: 'styleBun',    cloth: 'cardigan', c1: [150, 146, 170], c2: [235, 233, 226], brow: 'angry', mouth: 'frown', lashes: true },
-  oscar:    { skin: 'tan',   hairc: [28, 22, 18],   hair: 'styleShort',  hairargs: { part: 'L' }, cloth: 'sweater', c1: [122, 60, 74], brow: 'flat', mouth: 'smile' },
-  stanley:  { skin: 'dark',  hairc: [60, 54, 48],   hair: 'styleRecede', cloth: 'dressshirt', c1: [150, 120, 86], tie: [120, 78, 52], glasses: true, facial: 'mustache', brow: 'flat', mouth: 'neutral', heavy: true },
-  phyllis:  { skin: 'light', hairc: [196, 162, 110], hair: 'styleCurly', cloth: 'blouse', c1: [202, 160, 192], glasses: true, brow: 'soft', mouth: 'smile', lashes: true, heavy: true },
-  andy:     { skin: 'light', hairc: [74, 51, 32],   hair: 'styleShort',  hairargs: { part: 'R' }, cloth: 'polo', c1: [176, 65, 58], c2: [150, 50, 46], brow: 'raised', mouth: 'smile' },
-  kelly:    { skin: 'tan',   hairc: [24, 18, 22],   hair: 'styleFrame',  hairargs: { length: 20, vol: 1 }, cloth: 'blouse', c1: [212, 90, 158], brow: 'soft', mouth: 'smile', blush: true, lashes: true },
-  ryan:     { skin: 'light', hairc: [42, 32, 24],   hair: 'styleSpiky',  cloth: 'suit', c1: [58, 58, 68], tie: [40, 40, 50], brow: 'flat', mouth: 'neutral' },
-  toby:     { skin: 'light', hairc: [106, 90, 66],  hair: 'styleShort',  hairargs: { part: 'L', recede: 1 }, cloth: 'dressshirt', c1: [150, 150, 120], facial: 'mustacheSm', brow: 'soft', mouth: 'frown' },
-  creed:    { skin: 'light', hairc: [170, 166, 156], hair: 'styleBald',   cloth: 'dressshirt', c1: [126, 130, 96], facial: 'stubble', brow: 'flat', mouth: 'neutral' },
-  meredith: { skin: 'light', hairc: [154, 82, 46],  hair: 'styleMessy',  hairargs: { length: 15 }, cloth: 'blouse', c1: [176, 86, 74], brow: 'raised', mouth: 'smile', lashes: true },
+const RECIPES: Record<AgentCharacterName, Recipe> = {
+  // Forest-camp casual: polos and blouses, no ties. Faces, hair and glasses
+  // stay identical so everyone is still recognizable.
+  legend:  { skin: 'light', hairc: [58, 42, 28],   hair: 'styleShort',  hairargs: { part: 'L' }, cloth: 'polo', c1: [46, 110, 70], brow: 'flat', mouth: 'smile' },
+  jim:      { skin: 'light', hairc: [92, 60, 34],   hair: 'styleFloppy', cloth: 'polo', c1: [110, 175, 225], brow: 'flat', mouth: 'smile' },
+  pam:      { skin: 'light', hairc: [120, 76, 42],  hair: 'styleFrame',  hairargs: { length: 18, vol: 2 }, cloth: 'blouse', c1: [235, 135, 145], brow: 'soft', mouth: 'smile', blush: true, lashes: true },
+  dwight:   { skin: 'light', hairc: [64, 48, 28],   hair: 'styleShort',  hairargs: { part: 'L', recede: 1 }, cloth: 'polo', c1: [205, 165, 65], glasses: true, brow: 'angry', mouth: 'neutral' },
+  kevin:    { skin: 'light', hairc: [58, 44, 30],   hair: 'styleBald',   cloth: 'polo', c1: [70, 160, 160], c2: [90, 120, 160], brow: 'flat', mouth: 'neutral', heavy: true },
+  angela:   { skin: 'light', hairc: [186, 154, 90], hair: 'styleBun',    cloth: 'blouse', c1: [165, 155, 195], brow: 'angry', mouth: 'frown', lashes: true },
+  oscar:    { skin: 'tan',   hairc: [28, 22, 18],   hair: 'styleShort',  hairargs: { part: 'L' }, cloth: 'polo', c1: [185, 95, 70], brow: 'flat', mouth: 'smile' },
+  stanley:  { skin: 'dark',  hairc: [60, 54, 48],   hair: 'styleRecede', cloth: 'polo', c1: [130, 160, 120], glasses: true, facial: 'mustache', brow: 'flat', mouth: 'neutral', heavy: true },
+  phyllis:  { skin: 'light', hairc: [196, 162, 110], hair: 'styleCurly', cloth: 'blouse', c1: [215, 150, 175], glasses: true, brow: 'soft', mouth: 'smile', lashes: true, heavy: true },
+  andy:     { skin: 'light', hairc: [74, 51, 32],   hair: 'styleShort',  hairargs: { part: 'R' }, cloth: 'polo', c1: [200, 80, 70], c2: [150, 50, 46], brow: 'raised', mouth: 'smile' },
+  kelly:    { skin: 'tan',   hairc: [24, 18, 22],   hair: 'styleFrame',  hairargs: { length: 20, vol: 1 }, cloth: 'blouse', c1: [225, 110, 170], brow: 'soft', mouth: 'smile', blush: true, lashes: true },
+  ryan:     { skin: 'light', hairc: [42, 32, 24],   hair: 'styleSpiky',  cloth: 'polo', c1: [80, 85, 95], brow: 'flat', mouth: 'neutral' },
+  toby:     { skin: 'light', hairc: [106, 90, 66],  hair: 'styleShort',  hairargs: { part: 'L', recede: 1 }, cloth: 'polo', c1: [150, 150, 110], facial: 'mustacheSm', brow: 'soft', mouth: 'frown' },
+  creed:    { skin: 'light', hairc: [170, 166, 156], hair: 'styleBald',   cloth: 'polo', c1: [130, 140, 95], facial: 'stubble', brow: 'flat', mouth: 'neutral' },
+  meredith: { skin: 'light', hairc: [154, 82, 46],  hair: 'styleMessy',  hairargs: { length: 15 }, cloth: 'blouse', c1: [210, 120, 80], brow: 'raised', mouth: 'smile', lashes: true },
 };
 
 /** The face/hair group (head → face → facial hair → hair → glasses), no clothing. */
@@ -547,10 +549,10 @@ function composeScene(r: Recipe, phase: number, back: boolean): Buf {
 }
 
 // ─── public render ───────────────────────────────────────────────────────────
-const bufCache = new Map<OfficeCharacterName, Buf>();
-const sceneCache = new Map<OfficeCharacterName, SceneFrames>();
+const bufCache = new Map<AgentCharacterName, Buf>();
+const sceneCache = new Map<AgentCharacterName, SceneFrames>();
 
-function getBuf(name: OfficeCharacterName): Buf {
+function getBuf(name: AgentCharacterName): Buf {
   let buf = bufCache.get(name);
   if (!buf) {
     buf = compose(RECIPES[name] ?? RECIPES.jim);
@@ -562,7 +564,7 @@ function getBuf(name: OfficeCharacterName): Buf {
 export interface SceneFrames { front: Buf[]; back: Buf[]; }
 
 /** Walk-phase frames (stand, step-L, step-R) for the in-scene sprite, front + back. */
-export function sceneFrameBufs(name: OfficeCharacterName): SceneFrames {
+export function sceneFrameBufs(name: AgentCharacterName): SceneFrames {
   let frames = sceneCache.get(name);
   if (!frames) {
     const r = RECIPES[name] ?? RECIPES.jim;
@@ -576,7 +578,7 @@ export function sceneFrameBufs(name: OfficeCharacterName): SceneFrames {
 }
 
 /** Paint a character's procedural portrait onto `ctx`, nearest-neighbor at `scale`. */
-export function paintPortrait(ctx: CanvasRenderingContext2D, name: OfficeCharacterName, scale = 2): void {
+export function paintPortrait(ctx: CanvasRenderingContext2D, name: AgentCharacterName, scale = 2): void {
   const buf = getBuf(name);
   // Stage at 1× on an offscreen canvas, then blit scaled with smoothing off.
   const stage = document.createElement('canvas');

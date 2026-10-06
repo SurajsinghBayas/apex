@@ -13,13 +13,13 @@ import { yaml } from '@codemirror/lang-yaml';
 import { Icon } from './Icon';
 import { PixelButton } from './PixelButton';
 
-// ─── Theme matching CTH palette ─────────────────────────────────────────────
-const cthEditorTheme = EditorView.theme({
+// ─── Theme matching APEX palette ─────────────────────────────────────────────
+const apexEditorTheme = EditorView.theme({
   '&': {
     background: '#FCFAF0',
     color: '#1A1320',
     height: '100%',
-    fontFamily: 'VT323, "JetBrains Mono", monospace',
+    fontFamily: '"IBM Plex Mono", monospace',
     fontSize: '16px'
   },
   '.cm-content': { caretColor: '#FF6B6B', padding: '8px 0' },
@@ -37,7 +37,7 @@ const cthEditorTheme = EditorView.theme({
   '.cm-searchMatch.cm-searchMatch-selected': { background: '#FFD93D' }
 }, { dark: false });
 
-const cthSyntax = HighlightStyle.define([
+const apexSyntax = HighlightStyle.define([
   { tag: tags.keyword,        color: '#B197FC' },
   { tag: tags.operator,       color: '#6B5878' },
   { tag: [tags.string, tags.regexp], color: '#6BCF7F' },
@@ -95,7 +95,7 @@ export function CodeEditor({
     }
     setLoading(true);
     setError(undefined);
-    window.cth.readFile(root, filePath).then(res => {
+    window.apex.readFile(root, filePath).then(res => {
       if (cancelled) return;
       setLoading(false);
       if (res.ok) {
@@ -117,7 +117,7 @@ export function CodeEditor({
   const save = useCallback(async () => {
     if (!filePath || !dirty) return;
     setSaveState('saving');
-    const res = await window.cth.writeFile(root, filePath, content);
+    const res = await window.apex.writeFile(root, filePath, content);
     if (res.ok) {
       setOriginalContent(content);
       setSaveState('saved');
@@ -142,7 +142,7 @@ export function CodeEditor({
   }, [save]);
 
   const extensions = useMemo(
-    () => [cthEditorTheme, syntaxHighlighting(cthSyntax), ...(filePath ? extensionsFor(filePath) : [])],
+    () => [apexEditorTheme, syntaxHighlighting(apexSyntax), ...(filePath ? extensionsFor(filePath) : [])],
     [filePath]
   );
 
@@ -151,22 +151,22 @@ export function CodeEditor({
       <div style={{
         height: '100%', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', gap: 12,
-        background: 'var(--cth-paper-200)',
+        background: 'var(--apex-paper-200)',
         textAlign: 'center'
       }}>
         <div style={{ opacity: 0.5 }}>
           <Icon name="code" size={2} />
         </div>
         <div style={{
-          fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '14px',
+          fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '14px',
           textTransform: 'uppercase', letterSpacing: 1,
-          color: 'var(--cth-ink-700)'
+          color: 'var(--apex-ink-700)'
         }}>
           No file open
         </div>
         <div style={{
-          fontFamily: 'var(--cth-font-ui)', fontSize: 13,
-          color: 'var(--cth-ink-500)'
+          fontFamily: 'var(--apex-font-ui)', fontSize: 13,
+          color: 'var(--apex-ink-500)'
         }}>
           Pick a file from the tree to view it here.
         </div>
@@ -178,16 +178,16 @@ export function CodeEditor({
     <div style={{
       height: '100%',
       display: 'flex', flexDirection: 'column',
-      background: 'var(--cth-paper-100)'
+      background: 'var(--apex-paper-100)'
     }}>
       {/* Mini header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '4px 8px',
-        background: 'var(--cth-cream-200)',
-        borderBottom: '1px solid var(--cth-ink-700)',
-        fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-        color: 'var(--cth-ink-700)'
+        background: 'var(--apex-cream-200)',
+        borderBottom: '1px solid var(--apex-ink-700)',
+        fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+        color: 'var(--apex-ink-700)'
       }}>
         <Icon name="code" />
         <span style={{
@@ -223,9 +223,9 @@ export function CodeEditor({
       {/* Body */}
       <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ padding: 12, color: 'var(--cth-ink-500)' }}>loading…</div>
+          <div style={{ padding: 12, color: 'var(--apex-ink-500)' }}>loading…</div>
         ) : error ? (
-          <div style={{ padding: 12, color: 'var(--cth-coral)' }}>{error}</div>
+          <div style={{ padding: 12, color: 'var(--apex-coral)' }}>{error}</div>
         ) : (
           <CodeMirror
             value={content}
@@ -248,11 +248,11 @@ export function CodeEditor({
 
 const editorBtn: React.CSSProperties = {
   padding: '0 6px', height: 22,
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-  color: 'var(--cth-ink-900)',
-  background: 'var(--cth-cream-100)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+  color: 'var(--apex-ink-900)',
+  background: 'var(--apex-cream-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
   cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 4
 };

@@ -6,7 +6,7 @@ import { SpritePortrait } from './SpritePortrait';
 import { Icon } from './Icon';
 import { ProviderLogo } from './ProviderLogo';
 import { useStore, type Agent } from '@/store/store';
-import { OFFICE_CAST, DEFAULT_CHARACTER, type OfficeCharacterName } from '@/scene/office/cast';
+import { AGENT_CAST, DEFAULT_CHARACTER, type AgentCharacterName } from '@/scene/office/cast';
 import { type AccentColorName } from '@/design/tokens';
 import type { HireManifest } from '@shared/hire';
 import { hireQueueProgress } from '@shared/hireQueue';
@@ -36,16 +36,16 @@ const ACCENTS: AccentColorName[] = ['coral', 'mint', 'sky', 'lemon', 'lilac', 'p
 // OSS quick-pick chip styling (ondev-c) — mirrors the model-picker chips.
 const ossChip = (active: boolean, accent: AccentColorName): CSSProperties => ({
   padding: '3px 8px 1px',
-  background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
-  boxShadow: active ? 'inset 0 0 0 1.5px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-  color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none'
+  background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
+  boxShadow: active ? 'inset 0 0 0 1.5px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+  color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none'
 });
 const ossGroupHead: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 4
+  fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+  color: 'var(--apex-ink-500)', textTransform: 'uppercase', marginBottom: 4
 };
-const ossLink: CSSProperties = { color: 'var(--cth-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
+const ossLink: CSSProperties = { color: 'var(--apex-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
 
 // One-click briefing templates — fill Description + Goal with a sharp, ready-to-run
 // role so a user isn't staring at a blank field (item 7). The template BRIEFINGS
@@ -83,15 +83,15 @@ const DESCRIPTION_TEMPLATES: { labelKey: string; description: string; goal: stri
 // the exact JSON shape the importer accepts and ends with a fill-in section so the
 // user adds their own details (item 7). Kept in sync with the HireManifest schema
 // (src/shared/hire.ts) — provider allowlist is claude | codex | antigravity | cursor.
-const HIRE_PROMPT = `You are designing a "hire" — a ready-to-spawn AI agent for Munder Difflin, an app that runs a team of CLI coding agents. Output ONE JSON object (a hire manifest) and nothing else.
+const HIRE_PROMPT = `You are designing a "hire" — a ready-to-spawn AI agent for Apex, an app that runs a team of CLI coding agents. Output ONE JSON object (a hire manifest) and nothing else.
 
 Make the agent genuinely useful: give it a sharp role, a concrete standing goal, and a description that makes it behave like an expert operator of its CLI engine (Claude Code, Codex, or Antigravity/Gemini). It should know how to use the terminal, read and edit files, run and inspect commands, lean on available skills and MCP tools, keep notes in memory, and work autonomously toward its goal without hand-holding.
 
 Return EXACTLY this shape (omit optional fields you don't need; keep the spec string verbatim):
 
 {
-  "spec": "munder-difflin/hire@1",
-  "name": "Jim",
+  "spec": "apex/hire@1",
+  "name": "Alex",
   "description": "one-line role — what this agent is for",
   "goal": "standing directive injected on every prompt — specific and outcome-oriented",
   "provider": "claude",
@@ -154,8 +154,8 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
   const pendingHire = hireQueue.pending[0];
   const reviewProgress = hireQueueProgress(hireQueue);
 
-  const knownCharacter = (c?: string): OfficeCharacterName =>
-    (OFFICE_CAST.some(m => m.name === c) ? (c as OfficeCharacterName) : DEFAULT_CHARACTER);
+  const knownCharacter = (c?: string): AgentCharacterName =>
+    (AGENT_CAST.some(m => m.name === c) ? (c as AgentCharacterName) : DEFAULT_CHARACTER);
   const knownAccent = (a?: string): AccentColorName =>
     (ACCENTS.includes(a as AccentColorName) ? (a as AccentColorName) : 'sky');
   /** The cast member a typed name refers to, if any.
@@ -168,10 +168,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
    *
    *  Returns null on no match, and the caller leaves the avatar alone, so a
    *  deliberate pick is never overwritten by continuing to type. */
-  const characterForName = (n: string): OfficeCharacterName | null => {
+  const characterForName = (n: string): AgentCharacterName | null => {
     const q = n.trim().toLowerCase();
     if (!q) return null;
-    const hit = OFFICE_CAST.find(c => c.displayName.toLowerCase() === q || c.name === q);
+    const hit = AGENT_CAST.find(c => c.displayName.toLowerCase() === q || c.name === q);
     return hit ? hit.name : null;
   };
   /** The locally-built spawn command for a manifest: provider preset + model
@@ -188,8 +188,8 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
   const initialProvider = inferAgentProvider(config.defaultCommand);
   const initialModel = isClaudeProvider(initialProvider) ? config.defaultModel : undefined;
 
-  const [name, setName] = useState(pendingHire?.name ?? 'Jim');
-  const [character, setCharacter] = useState<OfficeCharacterName>(knownCharacter(pendingHire?.character));
+  const [name, setName] = useState(pendingHire?.name ?? 'Alex');
+  const [character, setCharacter] = useState<AgentCharacterName>(knownCharacter(pendingHire?.character));
   const [accent, setAccent] = useState<AccentColorName>(knownAccent(pendingHire?.accent));
   const [cwd, setCwd] = useState<string>(config.registeredRepos[0] ?? '');
   // Local mirror of the registered projects so one added from here shows as a
@@ -277,14 +277,14 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
   const resolveFolderFromSession = async () => {
     const sid = resumeSessionId.trim();
     if (!sid) { setFolderNote(undefined); return; }
-    const resolved = await window.cth.resolveSessionCwd(sid);
+    const resolved = await window.apex.resolveSessionCwd(sid);
     if (resolved) { setCwd(resolved); setFolderNote(tr('addAgent.folderFromSession', { path: resolved })); }
     else setFolderNote(undefined);
   };
 
   const pickFolder = async () => {
     setError(undefined);
-    const res = await window.cth.chooseFolder();
+    const res = await window.apex.chooseFolder();
     if (res.ok) setCwd(res.path);
     else if (res.error !== 'cancelled') setError(res.error);
   };
@@ -298,7 +298,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     setRepos(next);
     setCwd(p);
     try {
-      const updated = await window.cth.updateConfig({ registeredRepos: next });
+      const updated = await window.apex.updateConfig({ registeredRepos: next });
       // Main expands `~` when it persists registeredRepos, so adopt the stored
       // (absolute) list — otherwise a typed "~/dev/foo" stays literal in this
       // modal's state and rides along into the spawn.
@@ -318,7 +318,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     const next = repos.filter((r) => r !== path);
     setRepos(next);
     try {
-      const updated = await window.cth.updateConfig({ registeredRepos: next });
+      const updated = await window.apex.updateConfig({ registeredRepos: next });
       setRepos(updated.registeredRepos ?? next);
       onConfigChange?.(updated);
     } catch { /* best-effort persist */ }
@@ -327,7 +327,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
   /** Pick a brand-new folder and register it as a project in one step. */
   const addProject = async () => {
     setError(undefined);
-    const res = await window.cth.chooseFolder();
+    const res = await window.apex.chooseFolder();
     if (res.ok) await registerProject(res.path);
     else if (res.error !== 'cancelled') setError(res.error);
   };
@@ -372,7 +372,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
 
   const importHire = async () => {
     setError(undefined);
-    const res = await window.cth.importHireFiles();
+    const res = await window.apex.importHireFiles();
     if (res.manifests.length > 0) enqueuePendingHires(res.manifests);
     if (res.errors.length > 0) {
       const noun = res.errors.length === 1 ? 'file' : 'files';
@@ -403,7 +403,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     // Quote-aware so an agy model label like "Gemini 3.1 Pro (High)" — or any
     // auto-mode flags appended to the command — stays one argument.
     const [exe, ...args] = tokenizeCommand(command.trim());
-    const spawnRes = await window.cth.spawnPty({
+    const spawnRes = await window.apex.spawnPty({
       id: ptyId,
       cwd,
       command: exe,
@@ -483,7 +483,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     if (projectCwd && repos[0] !== projectCwd) {
       const nextRepos = [projectCwd, ...repos.filter((r) => r !== projectCwd && r !== cwd)];
       try {
-        const updated = await window.cth.updateConfig({ registeredRepos: nextRepos });
+        const updated = await window.apex.updateConfig({ registeredRepos: nextRepos });
         onConfigChange?.(updated);
       } catch { /* best-effort */ }
     }
@@ -492,7 +492,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     // next hire reuses this mounted modal and must not race a stale config write.
     if (hireMeta?.tokenCap) {
       try {
-        const updated = await window.cth.setAgentTokenCap(id, hireMeta.tokenCap);
+        const updated = await window.apex.setAgentTokenCap(id, hireMeta.tokenCap);
         onConfigChange?.(updated);
       } catch { /* best-effort */ }
     }
@@ -533,10 +533,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
             {hireMeta && (
               <div style={{
                 padding: '6px 10px',
-                background: 'var(--cth-lemon-light, #fdf3cf)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+                background: 'var(--apex-lemon-light, #fdf3cf)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
                 fontSize: 12,
-                color: 'var(--cth-ink-900)',
+                color: 'var(--apex-ink-900)',
                 display: 'flex', flexDirection: 'column', gap: 2
               }}>
                 <span>
@@ -552,12 +552,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                       <code
                         key={`${f}-${i}`}
                         style={{
-                          fontFamily: 'var(--cth-font-mono)',
+                          fontFamily: 'var(--apex-font-mono)',
                           fontSize: 12,
                           padding: '0 4px',
-                          background: 'var(--cth-paprika-light, #f6d3c4)',
-                          boxShadow: 'inset 0 0 0 1px var(--cth-paprika-700, #b3502e)',
-                          color: 'var(--cth-ink-900)'
+                          background: 'var(--apex-paprika-light, #f6d3c4)',
+                          boxShadow: 'inset 0 0 0 1px var(--apex-paprika-700, #b3502e)',
+                          color: 'var(--apex-ink-900)'
                         }}
                       >
                         {f}
@@ -572,12 +572,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                       <code
                         key={s}
                         style={{
-                          fontFamily: 'var(--cth-font-mono)',
+                          fontFamily: 'var(--apex-font-mono)',
                           fontSize: 12,
                           padding: '0 4px',
-                          background: 'var(--cth-mint-light, #d0f0e0)',
-                          boxShadow: 'inset 0 0 0 1px var(--cth-mint-700, #1f7a4d)',
-                          color: 'var(--cth-ink-900)'
+                          background: 'var(--apex-mint-light, #d0f0e0)',
+                          boxShadow: 'inset 0 0 0 1px var(--apex-mint-700, #1f7a4d)',
+                          color: 'var(--apex-ink-900)'
                         }}
                       >
                         {s}
@@ -599,10 +599,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           <span style={{ fontSize: 12 }}>{tr('addAgent.mcpSafe')}:</span>
                           {safe.map((id) => (
                             <code key={id} style={{
-                              fontFamily: 'var(--cth-font-mono)', fontSize: 12, padding: '0 4px',
-                              background: 'var(--cth-sky-light, #d0e8f8)',
-                              boxShadow: 'inset 0 0 0 1px var(--cth-sky-700, #1f5a8a)',
-                              color: 'var(--cth-ink-900)'
+                              fontFamily: 'var(--apex-font-mono)', fontSize: 12, padding: '0 4px',
+                              background: 'var(--apex-sky-light, #d0e8f8)',
+                              boxShadow: 'inset 0 0 0 1px var(--apex-sky-700, #1f5a8a)',
+                              color: 'var(--apex-ink-900)'
                             }}>{id}</code>
                           ))}
                         </span>
@@ -612,13 +612,13 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           <span style={{ fontSize: 12 }}>{tr('addAgent.mcpConsent')}:</span>
                           {consent.map((id) => (
                             <code key={id} style={{
-                              fontFamily: 'var(--cth-font-mono)', fontSize: 12, padding: '0 4px',
-                              background: 'var(--cth-paprika-light, #f6d3c4)',
-                              boxShadow: 'inset 0 0 0 1px var(--cth-paprika-700, #b3502e)',
-                              color: 'var(--cth-ink-900)'
+                              fontFamily: 'var(--apex-font-mono)', fontSize: 12, padding: '0 4px',
+                              background: 'var(--apex-paprika-light, #f6d3c4)',
+                              boxShadow: 'inset 0 0 0 1px var(--apex-paprika-700, #b3502e)',
+                              color: 'var(--apex-ink-900)'
                             }}>{id}</code>
                           ))}
-                          <span style={{ fontSize: 11, color: 'var(--cth-ink-700)' }}>
+                          <span style={{ fontSize: 11, color: 'var(--apex-ink-700)' }}>
                             {tr('addAgent.mcpEnableInSettings')}
                           </span>
                         </span>
@@ -642,22 +642,22 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                       onClick={() => setSection(s.key)}
                       style={{
                         textAlign: 'left', padding: '6px 9px 5px', border: 'none', cursor: 'pointer',
-                        background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                        background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                         boxShadow: active
-                          ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                          : 'inset 0 0 0 1px var(--cth-ink-100)',
+                          ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                          : 'inset 0 0 0 1px var(--apex-ink-100)',
                         display: 'flex', flexDirection: 'column', gap: 1
                       }}
                     >
                       <span style={{
-                        fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '13px',
-                        color: 'var(--cth-ink-900)', textTransform: 'uppercase',
+                        fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '13px',
+                        color: 'var(--apex-ink-900)', textTransform: 'uppercase',
                         display: 'flex', alignItems: 'baseline', gap: 6
                       }}>
-                        <span style={{ color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)' }}>{i + 1}</span>
+                        <span style={{ color: active ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)' }}>{i + 1}</span>
                         {tr(s.labelKey)}
                       </span>
-                      <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                      <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                         {tr(s.hintKey)}
                       </span>
                     </button>
@@ -685,17 +685,17 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
 
                     <Row label={tr('addAgent.character')}>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        {OFFICE_CAST.map(c => (
+                        {AGENT_CAST.map(c => (
                           <button
                             key={c.name}
                             onClick={() => { setCharacter(c.name); setName(c.displayName); }}
                             title={c.blurb}
                             style={{
                               padding: 4,
-                              background: character === c.name ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                              background: character === c.name ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                               boxShadow: character === c.name
-                                ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                                : 'inset 0 0 0 1px var(--cth-ink-100)',
+                                ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                                : 'inset 0 0 0 1px var(--apex-ink-100)',
                               cursor: 'pointer',
                               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
                               border: 'none', width: 56
@@ -704,7 +704,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                             <div style={{ width: 44, height: 56, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden' }}>
                               <SpritePortrait character={c.name} scale={2} />
                             </div>
-                            <span style={{ fontSize: 11, color: 'var(--cth-ink-700)' }}>{c.displayName}</span>
+                            <span style={{ fontSize: 11, color: 'var(--apex-ink-700)' }}>{c.displayName}</span>
                           </button>
                         ))}
                       </div>
@@ -718,10 +718,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                             onClick={() => setAccent(a)}
                             style={{
                               width: 32, height: 32,
-                              background: `var(--cth-${a})`,
+                              background: `var(--apex-${a})`,
                               boxShadow: accent === a
-                                ? 'inset 0 0 0 1.5px var(--cth-ink-500), 0 0 0 2px var(--cth-ink-900)'
-                                : 'inset 0 0 0 1px var(--cth-ink-300)',
+                                ? 'inset 0 0 0 1.5px var(--apex-ink-500), 0 0 0 2px var(--apex-ink-900)'
+                                : 'inset 0 0 0 1px var(--apex-ink-300)',
                               cursor: 'pointer',
                               border: 'none'
                             }}
@@ -737,7 +737,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                   <>
                     <Row label={tr('addAgent.project')}>
                       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-                        <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                        <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
                           {repos.length > 0 ? tr('addAgent.pickProject') : tr('addAgent.noProjects')}
                         </span>
                         <button
@@ -745,8 +745,8 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           title={tr('addAgent.addProjectTitle')}
                           style={{
                             flexShrink: 0, padding: '2px 8px 1px', border: 'none', cursor: 'pointer',
-                            background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                            fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
+                            background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                            fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)',
                             display: 'inline-flex', alignItems: 'center', gap: 4
                           }}
                         >
@@ -765,10 +765,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'stretch',
-                                background: cwd === r ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                                background: cwd === r ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                                 boxShadow: cwd === r
-                                  ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                                  : 'inset 0 0 0 1px var(--cth-ink-100)'
+                                  ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                                  : 'inset 0 0 0 1px var(--apex-ink-100)'
                               }}
                             >
                               <button
@@ -777,7 +777,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                                 style={{
                                   padding: '3px 4px 1px 8px',
                                   background: 'transparent',
-                                  fontFamily: 'var(--cth-font-ui)',
+                                  fontFamily: 'var(--apex-font-ui)',
                                   fontSize: 12,
                                   cursor: 'pointer',
                                   border: 'none'
@@ -792,10 +792,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                                 style={{
                                   padding: '3px 6px 1px 2px',
                                   background: 'transparent',
-                                  fontFamily: 'var(--cth-font-ui)',
+                                  fontFamily: 'var(--apex-font-ui)',
                                   fontSize: 12,
                                   lineHeight: 1,
-                                  color: 'var(--cth-ink-500)',
+                                  color: 'var(--apex-ink-500)',
                                   cursor: 'pointer',
                                   border: 'none'
                                 }}
@@ -811,7 +811,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           value={cwd}
                           onChange={(e) => setCwd(e.target.value)}
                           placeholder={tr('addAgent.projectPlaceholder')}
-                          style={{ ...inputStyle, flex: 1, fontFamily: 'var(--cth-font-mono)', fontSize: 13 }}
+                          style={{ ...inputStyle, flex: 1, fontFamily: 'var(--apex-font-mono)', fontSize: 13 }}
                         />
                         <PixelButton variant="secondary" size="md" onClick={pickFolder}>
                           <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
@@ -826,8 +826,8 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           style={{
                             alignSelf: 'flex-start', marginTop: 2,
                             padding: '2px 8px 1px', border: 'none', cursor: 'pointer',
-                            background: 'var(--cth-mint-light)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                            fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
+                            background: 'var(--apex-mint-light)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                            fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)',
                             display: 'inline-flex', alignItems: 'center', gap: 4
                           }}
                         >
@@ -844,7 +844,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                         onChange={(e) => setIsolate(e.target.checked)}
                         style={{ width: 16, height: 16, cursor: resuming ? 'not-allowed' : 'pointer' }}
                       />
-                      <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 13, color: 'var(--cth-ink-900)' }}>
+                      <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 13, color: 'var(--apex-ink-900)' }}>
                         {tr('addAgent.gitIsolation')}
                       </span>
                     </label>
@@ -855,15 +855,15 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                         onChange={(e) => { setResumeSessionId(e.target.value); setFolderNote(undefined); }}
                         onBlur={resolveFolderFromSession}
                         placeholder={tr('addAgent.resumePlaceholder')}
-                        style={{ ...inputStyle, fontFamily: 'var(--cth-font-mono)', fontSize: 13 }}
+                        style={{ ...inputStyle, fontFamily: 'var(--apex-font-mono)', fontSize: 13 }}
                       />
                       {folderNote && (
-                        <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-mint, var(--cth-ink-700))' }}>
+                        <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-mint, var(--apex-ink-700))' }}>
                           {folderNote}
                         </span>
                       )}
                       {resuming && (
-                        <span style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-700)' }}>
+                        <span style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-700)' }}>
                           {tr('addAgent.resumeNote')}
                         </span>
                       )}
@@ -892,12 +892,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                               }
                               style={{
                                 padding: '3px 8px 1px',
-                                background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                                background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                                 boxShadow: active
-                                  ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                                  : 'inset 0 0 0 1px var(--cth-ink-100)',
-                                fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-                                color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none',
+                                  ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                                  : 'inset 0 0 0 1px var(--apex-ink-100)',
+                                fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+                                color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none',
                                 display: 'inline-flex', alignItems: 'center', gap: 6
                               }}
                             >
@@ -929,12 +929,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                               title={m.id ?? tr('addAgent.cliDefaultModel')}
                               style={{
                                 padding: '3px 8px 1px',
-                                background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                                background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                                 boxShadow: active
-                                  ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                                  : 'inset 0 0 0 1px var(--cth-ink-100)',
-                                fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-                                color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none'
+                                  ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                                  : 'inset 0 0 0 1px var(--apex-ink-100)',
+                                fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+                                color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none'
                               }}
                             >
                               {m.label}
@@ -994,18 +994,18 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                     )}
 
                     {(provider === 'opencode' || provider === 'crush' || provider === 'pi' || provider === 'qwen') && (
-                      <div style={{ fontSize: 12, color: 'var(--cth-ink-500)', lineHeight: '16px', margin: '2px 0 6px' }}>
+                      <div style={{ fontSize: 12, color: 'var(--apex-ink-500)', lineHeight: '16px', margin: '2px 0 6px' }}>
                         {tr('addAgent.byokNote')}
                         {' '}
                         <a
                           href={OSS_BLOG_LINKS.openModels}
-                          onClick={(e) => { e.preventDefault(); void window.cth.openExternal(OSS_BLOG_LINKS.openModels); }}
+                          onClick={(e) => { e.preventDefault(); void window.apex.openExternal(OSS_BLOG_LINKS.openModels); }}
                           style={ossLink}
                         >{tr('addAgent.runOnOpenModels')}</a>
                         {' '}
                         <a
                           href={OSS_BLOG_LINKS.macMini}
-                          onClick={(e) => { e.preventDefault(); void window.cth.openExternal(OSS_BLOG_LINKS.macMini); }}
+                          onClick={(e) => { e.preventDefault(); void window.apex.openExternal(OSS_BLOG_LINKS.macMini); }}
                           style={ossLink}
                         >{tr('addAgent.setUpMacMini')}</a>.
                       </div>
@@ -1024,7 +1024,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                                 ? 'your-agent-cli'
                                 : 'claude'
                         }
-                        style={{ ...inputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                        style={{ ...inputStyle, fontFamily: 'var(--apex-font-mono)' }}
                       />
                     </Row>
                   </>
@@ -1041,10 +1041,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                             title={t.goal}
                             style={{
                               padding: '3px 8px 1px',
-                              background: 'var(--cth-cream-100)',
-                              boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                              fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-                              color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none'
+                              background: 'var(--apex-cream-100)',
+                              boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                              fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+                              color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none'
                             }}
                           >
                             {tr(t.labelKey)}
@@ -1069,7 +1069,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                         onChange={(e) => setGoal(e.target.value)}
                         placeholder={tr('addAgent.goalPlaceholder')}
                         rows={2}
-                        style={{ ...inputStyle, fontFamily: 'var(--cth-font-ui)', resize: 'none' }}
+                        style={{ ...inputStyle, fontFamily: 'var(--apex-font-ui)', resize: 'none' }}
                       />
                     </Row>
                   </>
@@ -1080,10 +1080,10 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
             {error && (
               <div style={{
                 padding: '6px 10px',
-                background: 'var(--cth-coral-light)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-coral)',
+                background: 'var(--apex-coral-light)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-coral)',
                 fontSize: 13,
-                color: 'var(--cth-ink-900)'
+                color: 'var(--apex-ink-900)'
               }}>
                 {error}
               </div>
@@ -1092,12 +1092,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
             {/* Import-hire explainer + AI prompt generator (item 7) */}
             <div style={{
               padding: '8px 10px',
-              background: 'var(--cth-cream-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: 'var(--apex-cream-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               display: 'flex', flexDirection: 'column', gap: 6
             }}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '17px' }}>
+                <span style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '17px' }}>
                   {tr('addAgent.importHireDesc')}
                 </span>
                 <button
@@ -1105,9 +1105,9 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                   style={{
                     flexShrink: 0,
                     padding: '2px 8px 1px', border: 'none', cursor: 'pointer',
-                    background: showHirePrompt ? 'var(--cth-lemon-light)' : 'var(--cth-cream-200)',
-                    boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                    fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+                    background: showHirePrompt ? 'var(--apex-lemon-light)' : 'var(--apex-cream-200)',
+                    boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                    fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
                   }}
                 >
                   {showHirePrompt ? tr('addAgent.hideAIPrompt') : tr('addAgent.generateWithAI')}
@@ -1115,7 +1115,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
               </div>
               {showHirePrompt && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span style={{ fontSize: 12, color: 'var(--cth-ink-500)', lineHeight: '16px' }}>
+                  <span style={{ fontSize: 12, color: 'var(--apex-ink-500)', lineHeight: '16px' }}>
                     {tr('addAgent.aiPromptHint')}
                   </span>
                   <textarea
@@ -1126,8 +1126,8 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                     style={{
                       ...inputStyle,
                       width: '100%',
-                      fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '16px',
-                      resize: 'vertical', background: 'var(--cth-paper-100)'
+                      fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '16px',
+                      resize: 'vertical', background: 'var(--apex-paper-100)'
                     }}
                   />
                   <div>
@@ -1168,12 +1168,12 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '6px 8px 4px',
-  background: 'var(--cth-paper-100)',
+  background: 'var(--apex-paper-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)',
   fontSize: 16,
-  color: 'var(--cth-ink-900)',
+  color: 'var(--apex-ink-900)',
   outline: 'none'
 };
 
@@ -1181,9 +1181,9 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={{
-        fontFamily: 'var(--cth-font-display)',
+        fontFamily: 'var(--apex-font-display)',
         fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-700)',
+        color: 'var(--apex-ink-700)',
         textTransform: 'uppercase'
       }}>{label}</span>
       {children}

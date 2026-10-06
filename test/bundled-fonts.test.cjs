@@ -16,9 +16,16 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const FONT_DIR = 'src/renderer/src/assets/fonts';
 const FILES = [
-  'press-start-2p-latin-400.woff2',
-  'inter-latin-var.woff2',
-  'jetbrains-mono-latin-var.woff2'
+  'rajdhani-latin-500.woff2',
+  'rajdhani-latin-600.woff2',
+  'rajdhani-latin-700.woff2',
+  'barlow-latin-400.woff2',
+  'barlow-latin-500.woff2',
+  'barlow-latin-600.woff2',
+  'barlow-latin-700.woff2',
+  'ibm-plex-mono-latin-400.woff2',
+  'ibm-plex-mono-latin-500.woff2',
+  'ibm-plex-mono-latin-700.woff2'
 ];
 
 test('the three faces are real woff2 files inside the repo', () => {
@@ -40,14 +47,14 @@ test('bundling stays small: no CJK face was quietly added', () => {
 test('the OFL license and attribution ship with the fonts', () => {
   const lic = read(`${FONT_DIR}/LICENSE.txt`);
   assert.match(lic, /SIL OPEN FONT LICENSE Version 1\.1/);
-  for (const name of ['Press Start 2P', 'Inter', 'JetBrains Mono']) {
+  for (const name of ['Rajdhani', 'Barlow', 'IBM Plex Mono']) {
     assert.ok(lic.includes(name), `${name} has no attribution`);
   }
 });
 
 test('@font-face points at the bundled files, not a URL', () => {
   const css = read('src/renderer/src/design/fonts.css');
-  assert.equal((css.match(/@font-face/g) || []).length, 3);
+  assert.equal((css.match(/@font-face/g) || []).length, 10);
   for (const f of FILES) assert.ok(css.includes(f), `fonts.css does not reference ${f}`);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /https?:/);
 });
@@ -83,9 +90,9 @@ function stacks() {
     return m[1];
   };
   return {
-    cssDisplay: pick(css, /--cth-font-display:\s*(.+);/),
-    cssUi: pick(css, /--cth-font-ui:\s*(.+);/),
-    cssMono: pick(css, /--cth-font-mono:\s*(.+);/),
+    cssDisplay: pick(css, /--apex-font-display:\s*(.+);/),
+    cssUi: pick(css, /--apex-font-ui:\s*(.+);/),
+    cssMono: pick(css, /--apex-font-mono:\s*(.+);/),
     tsDisplay: pick(ts, /display: '(.+)',/),
     tsUi: pick(ts, /ui: '(.+)',/),
     tsMono: pick(ts, /mono: '(.+)'/)

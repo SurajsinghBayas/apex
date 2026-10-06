@@ -35,10 +35,10 @@ export function CommandBar({ accent, busy, blocked, onSend }: CommandBarProps) {
   };
 
   const inputBorder = blocked
-    ? 'var(--cth-coral)'
+    ? 'var(--apex-coral)'
     : busy
-    ? 'var(--cth-lemon)'
-    : 'var(--cth-ink-700)';
+    ? 'var(--apex-lemon)'
+    : 'var(--apex-ink-700)';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -50,12 +50,12 @@ export function CommandBar({ accent, busy, blocked, onSend }: CommandBarProps) {
             style={{
               padding: '4px 10px 2px',
               border: 'none',
-              background: mode === m ? `var(--cth-${accent})` : 'var(--cth-cream-200)',
-              color: 'var(--cth-ink-900)',
+              background: mode === m ? `var(--apex-${accent})` : 'var(--apex-cream-200)',
+              color: 'var(--apex-ink-900)',
               boxShadow: mode === m
-                ? 'inset 0 0 0 1px var(--cth-ink-300), 0 -2px 0 var(--cth-ink-900) inset'
-                : 'inset 0 0 0 1px var(--cth-ink-100)',
-              fontFamily: 'var(--cth-font-ui)',
+                ? 'inset 0 0 0 1px var(--apex-ink-300), 0 -2px 0 var(--apex-ink-900) inset'
+                : 'inset 0 0 0 1px var(--apex-ink-100)',
+              fontFamily: 'var(--apex-font-ui)',
               fontSize: 13,
               cursor: 'pointer'
             }}
@@ -67,9 +67,9 @@ export function CommandBar({ accent, busy, blocked, onSend }: CommandBarProps) {
       <PixelPanel variant="inset" noPadding style={{ padding: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{
-            fontFamily: 'var(--cth-font-mono)',
+            fontFamily: 'var(--apex-font-mono)',
             fontSize: 18,
-            color: `var(--cth-${accent})`,
+            color: `var(--apex-${accent})`,
             lineHeight: '20px',
             paddingLeft: 2
           }}>{'>'}</span>
@@ -81,13 +81,13 @@ export function CommandBar({ accent, busy, blocked, onSend }: CommandBarProps) {
             style={{
               flex: 1,
               padding: '4px 6px 2px',
-              background: 'var(--cth-paper-100)',
+              background: 'var(--apex-paper-100)',
               border: 'none',
               boxShadow: `inset 0 0 0 1px ${inputBorder}`,
-              fontFamily: 'var(--cth-font-mono)',
+              fontFamily: 'var(--apex-font-mono)',
               fontSize: 18,
               lineHeight: '20px',
-              color: 'var(--cth-ink-900)',
+              color: 'var(--apex-ink-900)',
               outline: 'none'
             }}
           />
@@ -98,8 +98,8 @@ export function CommandBar({ accent, busy, blocked, onSend }: CommandBarProps) {
           </PixelButton>
         </div>
       </PixelPanel>
-      {busy && <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('commandBar.busyNote')}</span>}
-      {blocked && <span style={{ fontSize: 12, color: 'var(--cth-coral)' }}>{t('commandBar.blockedNote')}</span>}
+      {busy && <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('commandBar.busyNote')}</span>}
+      {blocked && <span style={{ fontSize: 12, color: 'var(--apex-coral)' }}>{t('commandBar.blockedNote')}</span>}
     </div>
   );
 }

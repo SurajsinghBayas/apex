@@ -51,11 +51,11 @@ import TsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker'
 
 let themesDefined = false;
 
-/** Register the CTH light/dark Monaco themes (idempotent). */
+/** Register the APEX light/dark Monaco themes (idempotent). */
 function defineThemes(m: typeof monaco): void {
   if (themesDefined) return;
   themesDefined = true;
-  m.editor.defineTheme('cth-light', {
+  m.editor.defineTheme('apex-light', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -100,7 +100,7 @@ export function setupMonaco(): typeof monaco {
   return monaco;
 }
 
-export const CTH_MONACO_THEME = 'cth-light';
+export const APEX_MONACO_THEME = 'apex-light';
 
 /** Map a filename to a Monaco language id (used to set the model language). */
 export function languageForPath(path: string): string {

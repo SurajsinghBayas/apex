@@ -19,20 +19,23 @@ import {
   getCastFrames,
   DEFAULT_CHARACTER,
   type CastMember,
-  type OfficeCharacterName,
+  type AgentCharacterName,
 } from './cast';
 
 import officeTilesetUrl from '@/assets/tilesets/office-tileset.png?url';
 import a5FloorsWallsUrl from '@/assets/tilesets/a5-office-floors-walls.png?url';
 import interiorsUrl from '@/assets/tilesets/interiors.png?url';
+import forestTilesetUrl from '@/assets/tilesets/forest-tileset.png?url';
 // .tmj is Tiled JSON; imported as raw text and parsed by the loader.
 import officeMapRaw from '@/assets/maps/office.tmj?raw';
 import brooklyn99MapRaw from '@/assets/maps/brooklyn99.tmj?raw';
+import forestMapRaw from '@/assets/maps/forest.tmj?raw';
 
-/** Theme identifiers. Only `office` exists in Phase 0; the five TV-show themes
- *  (friends, brooklyn99, siliconvalley, got, hogwarts) land in later phases. */
+/** Theme identifiers. `forest` is the work-from-forest floor (same geometry as
+ *  the office, reskinned: grass/dirt underfoot, trees for walls, desks kept). */
 export type ThemeId =
   | 'office'
+  | 'forest'
   | 'friends'
   | 'brooklyn99'
   | 'siliconvalley'
@@ -206,14 +209,69 @@ export const OFFICE_THEME: ThemeConfig = {
     ],
   },
   palette: {
-    background: colors.ink[900],
+    background: colors.cream[200],
     noteColors: { todo: 0xf2df8a, doing: 0x9ecbf0, blocked: 0xf0a3a3, done: 0xa8e0b0 },
   },
   cast: {
     byName: CAST_BY_NAME as Record<string, CastMember>,
-    getFrames: (name: string) => getCastFrames(name as OfficeCharacterName),
+    getFrames: (name: string) => getCastFrames(name as AgentCharacterName),
     defaultCharacter: DEFAULT_CHARACTER,
   },
+};
+
+export const AGENT_CAST_THEME = OFFICE_THEME;
+
+/** Forest camp — work from the forest. A brand-new 34×22 camp layout: open
+ *  glade with a campfire clearing (the standup circle), three desk groves,
+ *  ranger station, cookhouse and dirt trails. Only the ranger block, the
+ *  kitchen block and the desk stamp carry over — everything else is new. */
+export const FOREST_THEME: ThemeConfig = {
+  id: 'forest',
+  mapRaw: forestMapRaw,
+  tilesets: [
+    // office-tileset.png — embedded in the map (firstgid 1); keep the map's copy.
+    { url: officeTilesetUrl, embedded: true },
+    { url: a5FloorsWallsUrl, firstgid: 513, image: 'a5', imagewidth: 256, imageheight: 512, tilewidth: 16, tileheight: 16, columns: 16, tilecount: 512 },
+    { url: interiorsUrl, firstgid: 1025, image: 'interiors', imagewidth: 256, imageheight: 1424, tilewidth: 16, tileheight: 16, columns: 16, tilecount: 1424 },
+    // forest-tileset.png — grass, dirt, pines/oaks/birches (firstgid 2449).
+    { url: forestTilesetUrl, firstgid: 2449, image: 'forest', imagewidth: 128, imageheight: 32, tilewidth: 16, tileheight: 16, columns: 8, tilecount: 16 },
+  ],
+  primarySeatNames: [...OFFICE_THEME.primarySeatNames],
+  cafeSeatNames: [...OFFICE_THEME.cafeSeatNames],
+  cafeStands: [...OFFICE_THEME.cafeStands],
+  coffee: { ...OFFICE_THEME.coffee },
+  anchors: {
+    calendar: { x: 28, y: 10 },  // notice board, right column → TRIGGERS
+    boards: { x: 11, y: 6 },     // campfire clearing edge → TASKS
+    clock: { x: 26, y: 10 },     // notice board, left column → CLOSING TIME
+  },
+  errandSpots: [
+    // meadow saplings (droplets ride on the character via startWatering)
+    { kind: 'water', stand: { x: 2, y: 20 }, facing: 'left', fx: { x: 1, y: 20 }, duration: 4.5 },
+    { kind: 'water', stand: { x: 22, y: 20 }, facing: 'right', fx: { x: 23, y: 20 }, duration: 4.5 },
+    { kind: 'water', stand: { x: 30, y: 20 }, facing: 'right', fx: { x: 31, y: 20 }, duration: 4.5 },
+    // the ranger station is the god's domain: its sapling, and smoke at the pines.
+    { kind: 'water', stand: { x: 6, y: 4 }, facing: 'up', fx: { x: 6, y: 3 }, duration: 4.5, godOnly: true },
+    { kind: 'smoke', stand: { x: 2, y: 3 }, facing: 'up', fx: { x: 2, y: 1 }, duration: 18, godOnly: true },
+    // clearing-rim sapling
+    { kind: 'water', stand: { x: 20, y: 3 }, facing: 'up', fx: { x: 20, y: 2 }, duration: 4.5 },
+    // water pump by the notice board + the cookhouse one
+    { kind: 'dispenser', stand: { x: 24, y: 11 }, facing: 'down', fx: { x: 24, y: 10 }, duration: 3.5 },
+    { kind: 'dispenser', stand: { x: 31, y: 10 }, facing: 'up', fx: { x: 31, y: 9 }, duration: 3.5 },
+    // the cookhouse icebox (door light spills out) + the shelf beside it
+    { kind: 'fridge', stand: { x: 29, y: 20 }, facing: 'up', fx: { x: 29, y: 19 }, duration: 3.2 },
+    { kind: 'shelf', stand: { x: 30, y: 20 }, facing: 'up', fx: { x: 30, y: 18 }, duration: 4 },
+    // compost bins (trailhead + cookhouse) — a paper ball arcs in
+    { kind: 'bin', stand: { x: 18, y: 20 }, facing: 'left', fx: { x: 17, y: 20 }, duration: 2.6 },
+    { kind: 'bin', stand: { x: 31, y: 16 }, facing: 'right', fx: { x: 32, y: 16 }, duration: 2.6 },
+  ],
+  // Same desk stamp as the office map (monitors kept) — same gids resolve.
+  monitor: OFFICE_THEME.monitor,
+  palette: {
+    background: 0xe8f5e9,
+    noteColors: { todo: 0xf2df8a, doing: 0x9ecbf0, blocked: 0xf0a3a3, done: 0xa8e0b0 },
+  },
+  cast: OFFICE_THEME.cast,
 };
 
 /** Brooklyn Nine-Nine — the 99th precinct (TV-show offices Phase 2, structure).
@@ -285,10 +343,10 @@ export const BROOKLYN99_THEME: ThemeConfig = {
   cast: OFFICE_THEME.cast,
 };
 
-/** All registered themes. Phase 0 ships only the office; show themes register
- *  here as their content lands (Phase 2). */
+/** All registered themes. */
 export const THEMES: Partial<Record<ThemeId, ThemeConfig>> = {
   office: OFFICE_THEME,
+  forest: FOREST_THEME,
   brooklyn99: BROOKLYN99_THEME,
 };
 

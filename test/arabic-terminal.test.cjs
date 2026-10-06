@@ -116,7 +116,7 @@ test('nothing Arabic is wired into a terminal unless the setting says so', () =>
   // every call to it is behind isArabicTerminalEnabled().
   const fn = src.slice(src.indexOf('function enableArabicRendering'));
   const body = fn.slice(0, fn.indexOf('\n}\n'));
-  for (const call of ['registerCharacterJoiner(', 'attachArabicSpacingFix(entry.host)', "classList.add('cth-bidi')"]) {
+  for (const call of ['registerCharacterJoiner(', 'attachArabicSpacingFix(entry.host)', "classList.add('apex-bidi')"]) {
     assert.ok(body.includes(call), `${call} is not in enableArabicRendering`);
     const occurrences = src.split(call).length - 1
       - (call === 'registerCharacterJoiner(' ? src.split('deregisterCharacterJoiner(').length - 1 : 0);
@@ -138,7 +138,7 @@ test('turning it off is a real undo, not a terminal rebuild', () => {
   const off = src.slice(src.indexOf('function disableArabicRendering'));
   const body = off.slice(0, off.indexOf('\n}\n'));
   assert.match(body, /deregisterCharacterJoiner/, 'the joiner is never removed');
-  assert.match(body, /classList\.remove\('cth-bidi'\)/, 'the bidi class is never removed');
+  assert.match(body, /classList\.remove\('apex-bidi'\)/, 'the bidi class is never removed');
   assert.match(body, /detachSpacing\(\)/, 'the spacing observer is never detached');
   const sweep = src.slice(src.indexOf('export function notifyArabicTerminalChangeAll'));
   assert.doesNotMatch(sweep.slice(0, sweep.indexOf('\n}\n')), /\bterm\.dispose\b|acquireTerminal/,
@@ -153,16 +153,16 @@ test('the bidi CSS is scoped, so it cannot reach a terminal that never opted in'
   const rules = css.split('\n').filter((l) => l.includes('.xterm-rows > div'));
   assert.ok(rules.length > 0, 'the bidi rules vanished');
   for (const r of rules) {
-    assert.ok(r.includes('.cth-bidi'),
+    assert.ok(r.includes('.apex-bidi'),
       `an unscoped .xterm-rows rule reshapes every DOM-renderer terminal: ${r.trim()}`);
   }
 });
 
 test('the markdown direction rules use logical properties, a no-op in LTR', () => {
-  // Only the .cth-md-preview rules. The separate .cth-md-card surface still
+  // Only the .apex-md-preview rules. The separate .apex-md-card surface still
   // uses physical properties; it belongs to the RTL UI half, which is held.
   const md = read('src/renderer/src/design/global.css')
-    .split('\n').filter((l) => l.trim().startsWith('.cth-md-preview') || l.includes('inline-start'))
+    .split('\n').filter((l) => l.trim().startsWith('.apex-md-preview') || l.includes('inline-start'))
     .join('\n');
   assert.doesNotMatch(md, /padding-left:|border-left:|margin-right:/,
     'a physical property here renders differently once dir=rtl');

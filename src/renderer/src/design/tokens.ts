@@ -3,52 +3,46 @@
 
 export const colors = {
   cream: {
-    50: 0xfffdf5,
-    100: 0xfff8e7,
-    200: 0xf4e9c7,
-    300: 0xe8d9a0
+    50:  0xfafafa,  // app ground (zinc-50)
+    100: 0xffffff,  // panels, cards
+    200: 0xf4f4f5,  // inset surfaces (zinc-100)
+    300: 0xe4e4e7   // hover, dividers (zinc-200)
   },
   paper: {
-    100: 0xfcfaf0,
-    200: 0xf0ead2
+    100: 0xffffff,  // terminals, editors
+    200: 0xfafafa
   },
   ink: {
-    900: 0x1a1320,
-    700: 0x3d2e4a,
-    500: 0x6b5878,
-    300: 0xa899b5,
-    100: 0xd9cfe0
+    900: 0x09090b,  // primary text (zinc-950)
+    700: 0x3f3f46,  // secondary text (zinc-700)
+    500: 0x71717a,  // tertiary (zinc-500)
+    300: 0xd4d4d8,  // borders (zinc-300)
+    100: 0xf4f4f5   // faint dividers (zinc-100)
   },
-  // v0.3.4 recalibration: same hues, professional saturation (mirrors tokens.css)
   accent: {
-    coral: 0xd96a62,
-    coralLight: 0xf3d3cd,
-    mint: 0x5ca97a,
-    mintLight: 0xd2e7da,
-    sky: 0x4f9faf,
-    skyLight: 0xcfe5e9,
-    lemon: 0xdcab3c,
-    lemonLight: 0xf3e4bc,
-    lilac: 0x9482d3,
-    lilacLight: 0xe0daf2,
-    peach: 0xd99168,
-    peachLight: 0xf3daca
+    coral:      0xef4444,  coralLight: 0xfee2e2,
+    mint:       0x10b981,  mintLight:  0xd1fae5,
+    sky:        0x3b82f6,  skyLight:   0xdbeafe,
+    lemon:      0x6366f1,  lemonLight: 0xe0e7ff,  // brand primary = indigo
+    lilac:      0xa855f7,  lilacLight: 0xf3e8ff,
+    peach:      0xf59e0b,  peachLight: 0xfef3c7
   },
   status: {
-    idle: 0xa199ab,
-    thinking: 0x4f9faf,
-    working: 0xdcab3c,
-    blocked: 0xd96a62,
-    success: 0x5ca97a,
-    ghost: 0xd9d3de
+    idle:       0xa1a1aa,
+    thinking:   0x3b82f6,
+    working:    0x6366f1,
+    blocked:    0xef4444,
+    success:    0x10b981,
+    ghost:      0xe4e4e7
   },
   world: {
-    grassLight: 0xd4eab0,
-    grassDark: 0xb5d589,
-    woodLight: 0xe5c896,
-    woodDark: 0xc9a66b,
-    path: 0xe8d8b0,
-    wall: 0x8b6f47
+    // Floor tiles — soft neutral palette for the redesigned canvas
+    grassLight: 0xf0fdf4,
+    grassDark:  0xdcfce7,
+    woodLight:  0xfef9f0,
+    woodDark:   0xfef3c7,
+    path:       0xf8fafc,
+    wall:       0xe2e8f0
   }
 } as const;
 
@@ -56,10 +50,15 @@ export const space = {
   0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64
 } as const;
 
+export const radius = {
+  sm: 4, md: 6, lg: 8, xl: 12
+} as const;
+
+// Mirrors tokens.css — update both together (test/bundled-fonts.test.cjs enforces it).
 export const type = {
-  display: '"Press Start 2P", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI Historic", monospace',
-  ui: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI Historic", sans-serif',
-  mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", "Microsoft YaHei", "Noto Sans Mono CJK SC", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI Historic", monospace'
+  display: '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", sans-serif',
+  ui: '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", sans-serif',
+  mono: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", "Microsoft YaHei", "Noto Sans Mono CJK SC", "Geeza Pro", "Noto Naskh Arabic", monospace'
 } as const;
 
 export const tileSize = 32; // px — the world is built from 32×32 tiles

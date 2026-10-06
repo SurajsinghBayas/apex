@@ -1,7 +1,7 @@
 /**
- * Realtime Michael — voice ACTION tools (card rt-5, Phase 2).
+ * Realtime Legend — voice ACTION tools (card rt-5, Phase 2).
  *
- * The write-side function-tools that turn voice-Michael into an orchestrator: ping
+ * The write-side function-tools that turn voice-Legend into an orchestrator: ping
  * / dispatch / steer / task CRUD / spawn-hire / kill / pause / halt / edit-schedule.
  * These are THIN — every tool just forwards a {verb, ...args} to the main process
  * (src/main/realtimeActions.ts), which owns the entire safety spine: the soft-vs-
@@ -31,12 +31,12 @@ const str = (x: unknown): string => (typeof x === 'string' ? x : '');
 async function act(verb: string, input: unknown): Promise<string> {
   // Graceful guard: if the preload bridge is missing (e.g. a dev hot-reload left the
   // renderer ahead of a stale preload), say so instead of throwing an opaque error.
-  if (typeof window.cth?.realtimeAction !== 'function') {
-    console.error('[realtime-action] window.cth.realtimeAction is not available — restart the app to load the rt-5 preload.', { verb });
+  if (typeof window.apex?.realtimeAction !== 'function') {
+    console.error('[realtime-action] window.apex.realtimeAction is not available — restart the app to load the rt-5 preload.', { verb });
     return 'Voice actions are not available in this build yet — try restarting the app.';
   }
   try {
-    const res = await window.cth.realtimeAction({ verb, ...obj(input) });
+    const res = await window.apex.realtimeAction({ verb, ...obj(input) });
     if (!res?.ok) console.warn('[realtime-action] verb=%s rejected: %s', verb, res?.spoken, { input });
     return res?.spoken || 'Done.';
   } catch (e) {
@@ -166,7 +166,7 @@ export function realtimeActionTools(): ReturnType<typeof tool>[] {
           const taskId = str(a.taskId);
           if (!taskId) return 'I need a task id to wait on.';
           const secs = typeof a.timeoutSeconds === 'number' && a.timeoutSeconds > 0 ? Math.min(a.timeoutSeconds, 600) : 120;
-          const res = await window.cth.realtimeWaitFor(taskId, secs * 1000);
+          const res = await window.apex.realtimeWaitFor(taskId, secs * 1000);
           if (res && 'timedOut' in res && res.timedOut) {
             return `That one's still running after the wait — I'll let you know the moment it finishes.`;
           }
@@ -385,12 +385,12 @@ export function realtimeActionTools(): ReturnType<typeof tool>[] {
         additionalProperties: false
       },
       execute: async (input) => {
-        if (typeof window.cth?.realtimeActionConfirm !== 'function') {
-          console.error('[realtime-action] window.cth.realtimeActionConfirm is not available — restart the app.');
+        if (typeof window.apex?.realtimeActionConfirm !== 'function') {
+          console.error('[realtime-action] window.apex.realtimeActionConfirm is not available — restart the app.');
           return 'Voice actions are not available in this build yet — try restarting the app.';
         }
         try {
-          const res = await window.cth.realtimeActionConfirm({ phrase: str(obj(input).phrase) });
+          const res = await window.apex.realtimeActionConfirm({ phrase: str(obj(input).phrase) });
           if (!res?.ok) console.warn('[realtime-action] confirm rejected: %s', res?.spoken, { input });
           return res?.spoken || 'Done.';
         } catch (e) {
@@ -406,7 +406,7 @@ export function realtimeActionTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: async () => {
         try {
-          const res = await window.cth?.realtimeActionCancel?.();
+          const res = await window.apex?.realtimeActionCancel?.();
           return res?.spoken || 'Cancelled.';
         } catch (e) {
           console.error('[realtime-action] cancel threw:', e);

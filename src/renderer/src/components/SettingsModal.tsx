@@ -44,7 +44,7 @@ export interface SettingsModalProps {
 
 /**
  * The triggers IPC surface. `src/preload/index.ts` is owned by another lane and
- * these methods are landing there in parallel, so `CthApi` doesn't declare them
+ * these methods are landing there in parallel, so `ApexApi` doesn't declare them
  * yet — read them off a narrow local view instead of widening the preload
  * contract from the renderer. Every call site wraps them in try/catch, which also
  * covers the window in which a method is still missing at runtime.
@@ -58,7 +58,7 @@ interface TriggersApi {
   getOrgTrigger: () => Promise<OrgTriggerConfig>;
   setOrgTrigger: (cfg: OrgTriggerConfig) => Promise<{ ok: boolean; error?: string }>;
 }
-const triggersApi = (): TriggersApi => window.cth as unknown as TriggersApi;
+const triggersApi = (): TriggersApi => window.apex as unknown as TriggersApi;
 
 /** Process-unique id for a new webhook — it is the path segment callers POST to,
  *  so it must be stable and collision-free across renames. */
@@ -70,30 +70,30 @@ function newWebhookId(): string {
 const slackInputStyle: CSSProperties = {
   width: '100%',
   padding: '6px 8px 4px',
-  background: 'var(--cth-paper-100)',
+  background: 'var(--apex-paper-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)',
   fontSize: 13,
-  color: 'var(--cth-ink-900)',
+  color: 'var(--apex-ink-900)',
   outline: 'none'
 };
 
 const slackLabelStyle: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
+  fontFamily: 'var(--apex-font-display)',
   fontSize: 8,
   lineHeight: '12px',
-  color: 'var(--cth-ink-700)',
+  color: 'var(--apex-ink-700)',
   textTransform: 'uppercase'
 };
 
 /** The exact connect walkthrough shown behind the i icon. Steps 6 & 7 spell out
  *  the both-lists requirement: subscribe to message.channels / message.groups in
  *  BOTH "Subscribe to bot events" AND "Subscribe to events on behalf of users". */
-const SLACK_CONNECT_STEPS = `Connect Munder Difflin to Slack
+const SLACK_CONNECT_STEPS = `Connect Apex to Slack
 
 1. api.slack.com/apps -> Create New App -> From scratch. Name it
-   "Munder Difflin" and pick your workspace.
+   "Apex" and pick your workspace.
 2. Basic Information -> Signing Secret -> copy it into the
    "Signing secret" field here.
 3. OAuth & Permissions -> Bot Token Scopes: add
@@ -115,7 +115,7 @@ const SLACK_CONNECT_STEPS = `Connect Munder Difflin to Slack
      message.channels
      message.groups
 8. Save Changes, reinstall if Slack prompts, then invite the bot
-   to your channel:  /invite @MunderDifflin`;
+   to your channel:  /invite @Apex`;
 
 /** The request/response contract shown behind the webhook i icon. Every webhook
  *  shares one server and one tunnel and is told apart by its id in the path, so
@@ -156,7 +156,7 @@ function clearLocalState(): void {
     const keys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const k = window.localStorage.key(i);
-      if (k && k.startsWith('cth.')) keys.push(k);
+      if (k && k.startsWith('apex.')) keys.push(k);
     }
     for (const k of keys) window.localStorage.removeItem(k);
   } catch { /* noop */ }
@@ -169,15 +169,15 @@ function clearLocalState(): void {
    seventeen times, in three slightly different forms, which is how a tab ends
    up looking subtly unlike its neighbours. */
 const sectionHead = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 10
+  fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+  color: 'var(--apex-ink-500)', textTransform: 'uppercase', marginBottom: 10
 } as const;
 /** Same heading, tight under a section that supplies its own spacing. */
 const sectionHeadTight = { ...sectionHead, marginBottom: 2 } as const;
 /** Same heading with no bottom margin at all. */
 const sectionHeadFlush = { ...sectionHead, marginBottom: 0 } as const;
 /** The 2px rule between Settings sections. */
-const sectionRule = { height: 2, background: 'var(--cth-ink-300)' } as const;
+const sectionRule = { height: 2, background: 'var(--apex-ink-300)' } as const;
 
 export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Connections' | 'Voice' | 'Memory & Knowledge';
 const NAV_SECTIONS: Section[] = ['General', 'Prerequisites', 'Agents & Models', 'Autonomy & Budgets', 'Connections', 'Voice', 'Memory & Knowledge'];
@@ -216,7 +216,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const toggleNotifications = async () => {
     const next = !notifications;
     setNotifications(next); // optimistic
-    try { await window.cth.setNotifications(next); }
+    try { await window.apex.setNotifications(next); }
     catch { setNotifications(!next); /* revert on failure */ }
   };
 
@@ -358,12 +358,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
       if (autoCompactPending !== null) {
         // Read-modify-write against disk, not against a stale copy: another
         // window (or main) may have edited a different mission meanwhile.
-        const cfg = await window.cth.getConfig();
+        const cfg = await window.apex.getConfig();
         patch.missions = (cfg.missions ?? []).map((m) =>
           m.id === 'compact-maintenance' ? { ...m, enabled: autoCompactPending } : m
         );
       }
-      await window.cth.updateConfig(patch);
+      await window.apex.updateConfig(patch);
       setPending({});
       setAutoCompactPending(null);
       setSaveNote(t('settings.saved'));
@@ -440,7 +440,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const [kgNote, setKgNote] = useState('');
 
   const refreshKgStatus = async () => {
-    try { const s = await window.cth.kgStatus(); setKgDocCount(s.docCount); }
+    try { const s = await window.apex.kgStatus(); setKgDocCount(s.docCount); }
     catch { /* status unavailable */ }
   };
 
@@ -456,7 +456,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const addKgFiles = async () => {
     setKgBusy(true); setKgNote('');
     try {
-      const res = await window.cth.kgAddFiles();
+      const res = await window.apex.kgAddFiles();
       if (!res.ok) { setKgNote(res.error === 'cancelled' ? '' : (res.error ?? 'failed')); return; }
       const added = res.results.filter((r) => r.ok).length;
       const failed = res.results.length - added;
@@ -499,8 +499,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   // --- Free Flow (voice dictation → message queue) ---
   const setFreeflowEnabledStore = useStore((s) => s.setFreeflowEnabled);
   const setHasGroqKeyStore = useStore((s) => s.setHasGroqKey);
-  // Talk (Realtime Michael) is gated on the OpenAI key — read the live presence
-  // boolean so the Realtime Michael section can show its enabled/disabled status.
+  // Talk (Realtime Legend) is gated on the OpenAI key — read the live presence
+  // boolean so the Realtime Legend section can show its enabled/disabled status.
   const hasOpenAiKey = useStore((s) => s.hasOpenAiKey);
   // Voice-tab entry for the SAME broker slot Agents & Models writes (apikey:openai).
   // Mirroring presence into the store on save is what makes the Talk button light up
@@ -512,7 +512,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     const key = openAiVoiceKey.trim();
     if (!key) return;
     try {
-      const r = await window.cth.providerKeySet({ backend: 'openai', key });
+      const r = await window.apex.providerKeySet({ backend: 'openai', key });
       if (r.ok) {
         setOpenAiVoiceKey('');
         setHasOpenAiKey(true);
@@ -540,7 +540,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   // without this the saved budget / velocity / slack values show blank on reopen.
   useEffect(() => {
     let alive = true;
-    window.cth.getConfig().then((c) => {
+    window.apex.getConfig().then((c) => {
       if (!alive) return;
       const cc = c as BreakerCfgView;
       setNotifications(cc.notifications === true);
@@ -559,11 +559,11 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
       setFreeflowModel(cc.freeflowModel ?? 'whisper-large-v3-turbo');
       setIdleDisconnectMs((c as HarnessConfig).realtimeIdleDisconnectMs ?? 180_000);
     }).catch(() => { /* keep prop-seeded values */ });
-    window.cth.kgStatus().then((s) => { if (alive) setKgDocCount(s.docCount); })
+    window.apex.kgStatus().then((s) => { if (alive) setKgDocCount(s.docCount); })
       .catch(() => { /* status unavailable */ });
     // Hydrate live connection state + the persisted Request URL: the
     // tunnel URL lives in main, so reopening Settings while connected re-shows it.
-    window.cth.slackStatus().then((s) => {
+    window.apex.slackStatus().then((s) => {
       if (!alive) return;
       setRunning(s.running);
       if (s.url) setTunnelUrl(s.url);
@@ -604,7 +604,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const saveSlack = async () => {
     setSlackBusy(true); setSlackNote('');
     try {
-      await window.cth.slackSetConfig(slackPatch(slackEnabled));
+      await window.apex.slackSetConfig(slackPatch(slackEnabled));
       setSlackNote('saved');
     } catch (e) {
       setSlackNote(e instanceof Error ? e.message : String(e));
@@ -615,9 +615,9 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     setSlackBusy(true); setSlackNote('');
     try {
       // Persist first so the server starts with the latest secret/port/channel.
-      await window.cth.slackSetConfig(slackPatch(true));
+      await window.apex.slackSetConfig(slackPatch(true));
       setSlackEnabled(true);
-      const res = await window.cth.slackStart();
+      const res = await window.apex.slackStart();
       if (res.ok) {
         setRunning(true);
         // Keep the last URL if this start returned none (tunnel hiccup) - don't blank it.
@@ -636,7 +636,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     // Keep the last Request URL visible (greyed) after Stop.
     // Mirror startSlack: main persists slackEnabled:false, this keeps the pill
     // honest without waiting for a Settings reopen.
-    try { await window.cth.slackStop(); setRunning(false); setSlackEnabled(false); setSlackNote('stopped'); }
+    try { await window.apex.slackStop(); setRunning(false); setSlackEnabled(false); setSlackNote('stopped'); }
     catch (e) { setSlackNote(e instanceof Error ? e.message : String(e)); }
     finally { setSlackBusy(false); }
   };
@@ -721,7 +721,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
 
   /** Endpoint URL for one webhook: every entry shares the tunnel, the id picks it. */
   const webhookEndpoint = (id: string) => (webhookUrl ? `${webhookUrl.replace(/\/$/, '')}/${id}` : '');
-  const copyTunnel = () => { void window.cth.copyToClipboard(tunnelUrl); };
+  const copyTunnel = () => { void window.apex.copyToClipboard(tunnelUrl); };
 
   // --- Organisation trigger handlers ---
   /** Same contract as webhooks: mirror first (so the Triggers tab is live), then
@@ -747,7 +747,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     const enabled = enabledOverride ?? freeflowEnabled;
     setFreeflowBusy(true); setFreeflowNote('');
     try {
-      await window.cth.freeflowSetConfig({
+      await window.apex.freeflowSetConfig({
         enabled,
         apiKey: groqKey,
         model: freeflowModel.trim() || 'whisper-large-v3-turbo'
@@ -775,14 +775,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     clearLocalState();
     // Wipes hive + palace, resets config, and relaunches into onboarding.
     // The app exits, so this never resolves - no need to clear `busy`.
-    await window.cth.resetAll();
+    await window.apex.resetAll();
   };
 
   // --- Change home folder ---
   /** Pick a new folder, then open the move-vs-fresh sub-modal. */
   const pickNewHome = async () => {
     setChangeErr('');
-    const res = await window.cth.chooseFolder();
+    const res = await window.apex.chooseFolder();
     if (!res.ok) return; // cancelled - no-op
     setChangeMode('move'); // recommended default
     setChangeHome(res.path);
@@ -798,7 +798,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     // so clear the renderer cache to match.
     if (changeMode === 'fresh') clearLocalState();
     try {
-      const res = await window.cth.changeHome(changeHome, changeMode);
+      const res = await window.apex.changeHome(changeHome, changeMode);
       if (!res.ok) { setChangeErr(res.error ?? 'Could not change the home folder.'); setChangeBusy(false); }
       // ok === true never returns (the process relaunches).
     } catch (e) {
@@ -841,10 +841,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
           {changeHome ? (
             <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('settings.changeHome.newHome')}</span>
+                <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('settings.changeHome.newHome')}</span>
                 <code style={{
-                  fontFamily: 'var(--cth-font-mono, monospace)', fontSize: 12,
-                  color: 'var(--cth-ink-900)', wordBreak: 'break-all'
+                  fontFamily: 'var(--apex-font-mono, monospace)', fontSize: 12,
+                  color: 'var(--apex-ink-900)', wordBreak: 'break-all'
                 }}>{changeHome}</code>
               </div>
 
@@ -863,18 +863,18 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       disabled={changeBusy}
                       style={{
                         textAlign: 'left', cursor: changeBusy ? 'default' : 'pointer',
-                        padding: '10px 12px', background: 'var(--cth-paper-100)', border: 'none',
-                        boxShadow: `inset 0 0 0 ${selected ? 2 : 1}px ${selected ? 'var(--cth-ink-900)' : 'var(--cth-ink-300)'}`,
+                        padding: '10px 12px', background: 'var(--apex-paper-100)', border: 'none',
+                        boxShadow: `inset 0 0 0 ${selected ? 2 : 1}px ${selected ? 'var(--apex-ink-900)' : 'var(--apex-ink-300)'}`,
                         display: 'flex', flexDirection: 'column', gap: 3
                       }}
                     >
                       <span style={{
                         fontSize: 13, lineHeight: '20px',
-                        color: 'var(--cth-ink-900)', fontWeight: selected ? 700 : 400
+                        color: 'var(--apex-ink-900)', fontWeight: selected ? 700 : 400
                       }}>
                         {selected ? '◉ ' : '○ '}{title}
                       </span>
-                      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>{desc}</span>
+                      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>{desc}</span>
                     </button>
                   );
                 })}
@@ -900,14 +900,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
               <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <div style={{
                   width: 32, height: 32,
-                  background: 'var(--cth-coral-light)',
-                  boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                  background: 'var(--apex-coral-light)',
+                  boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0
                 }}>
                   <Icon name="bell" />
                 </div>
-                <div style={{ flex: 1, fontSize: 15, lineHeight: '22px', color: 'var(--cth-ink-700)' }}>
+                <div style={{ flex: 1, fontSize: 15, lineHeight: '22px', color: 'var(--apex-ink-700)' }}>
                   {t('settings.resetConfirm.body', { godName })}
                 </div>
               </div>
@@ -931,9 +931,9 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                 <div style={{
                   width: 160, flexShrink: 0,
                   display: 'flex', flexDirection: 'column',
-                  borderRight: '2px solid var(--cth-ink-300)',
+                  borderRight: '2px solid var(--apex-ink-300)',
                   paddingTop: 8, paddingBottom: 8,
-                  background: 'var(--cth-cream-200)'
+                  background: 'var(--apex-cream-200)'
                 }}>
                   {NAV_SECTIONS.map((section) => {
                     const active = activeSection === section;
@@ -946,10 +946,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           display: 'block', width: '100%', textAlign: 'left',
                           padding: '10px 16px 8px',
                           border: 'none',
-                          borderLeft: active ? '3px solid var(--cth-lemon)' : '3px solid transparent',
-                          background: active ? 'var(--cth-ink-900)' : 'transparent',
-                          color: active ? 'var(--cth-cream-50)' : 'var(--cth-ink-700)',
-                          fontFamily: 'var(--cth-font-display)',
+                          borderLeft: active ? '3px solid var(--apex-lemon)' : '3px solid transparent',
+                          background: active ? 'var(--apex-ink-900)' : 'transparent',
+                          color: active ? 'var(--apex-cream-50)' : 'var(--apex-ink-700)',
+                          fontFamily: 'var(--apex-font-display)',
                           fontSize: 8,
                           lineHeight: '12px',
                           cursor: 'pointer',
@@ -980,7 +980,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           and a sponsor live here; both render nothing until set. */}
                       <SettingsHeroCard />
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Updates — first among the settings proper, because "am I
                           on the latest?" is the question people open Settings to
@@ -988,7 +988,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           the answer is yes. */}
                       <UpdatesSection />
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Home folder */}
                       <div>
@@ -997,14 +997,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', gap: 12, fontSize: 13, lineHeight: '20px', alignItems: 'center' }}>
                           <span style={{
-                            flex: 1, color: 'var(--cth-ink-900)', wordBreak: 'break-all',
-                            fontFamily: 'var(--cth-font-mono, monospace)'
+                            flex: 1, color: 'var(--apex-ink-900)', wordBreak: 'break-all',
+                            fontFamily: 'var(--apex-font-mono, monospace)'
                           }}>{config.harnessHome ?? '—'}</span>
                           <PixelButton variant="secondary" size="sm" onClick={pickNewHome}>{t('settings.change')}</PixelButton>
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Environment — settings that used to be trapped in onboarding */}
                       <div>
@@ -1014,8 +1014,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.keepAwake')}</span>
-                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.general.keepAwake')}</span>
+                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                 {t('settings.general.keepAwakeDesc')}
                               </span>
                             </div>
@@ -1025,8 +1025,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.simpleMode')}</span>
-                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.general.simpleMode')}</span>
+                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                 {t('settings.general.simpleModeDesc')}
                               </span>
                             </div>
@@ -1036,14 +1036,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                                 {t('settings.general.arabicTerminal')}
                               </span>
-                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                 {t('settings.general.arabicTerminalDesc')}
                               </span>
                               {arabicFollowsLanguage && (
-                                <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                                <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                   {t('settings.general.arabicTerminalFollowsLanguage')}
                                 </span>
                               )}
@@ -1067,7 +1067,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Language — app UI language (i18n) */}
                       <div>
@@ -1076,8 +1076,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.language')}</span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.general.language')}</span>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.general.languageDesc')}
                             </span>
                           </div>
@@ -1094,7 +1094,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Desktop notifications toggle */}
                       <div>
@@ -1103,10 +1103,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.general.desktopNotifications')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.general.desktopNotificationsDesc')}
                             </span>
                           </div>
@@ -1120,7 +1120,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Scheduled auto-compact (compact-maintenance mission) */}
                       <div>
@@ -1129,10 +1129,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.general.autoCompact')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.general.autoCompactDesc')}
                             </span>
                           </div>
@@ -1147,10 +1147,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{ height: 10 }} />
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.general.autoUpdate')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.general.autoUpdateDesc')}
                             </span>
                           </div>
@@ -1165,10 +1165,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{ height: 10 }} />
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.general.telemetry')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.general.telemetryDesc')}
                             </span>
                           </div>
@@ -1182,7 +1182,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      {/* Office Theme — TV-show office maps (experimental; flag tvShowOffices, default off) */}
+                      {/* Workspace Theme — alternate floor layouts (experimental; flag tvShowOffices, default off) */}
                       <OfficeThemePicker config={config} />
                     </>
                   )}
@@ -1201,7 +1201,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           {t('settings.agentsModels.defaultModel')}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                             {t('settings.agentsModels.defaultModelDesc', { godName })}
                           </span>
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1211,9 +1211,9 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 onClick={() => { if (m.id) void saveDefaultModel(m.id); }}
                                 style={{
                                   padding: '3px 8px 1px', border: 'none', cursor: 'pointer',
-                                  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
-                                  background: defaultModelSel === m.id ? 'var(--cth-sky-light)' : 'var(--cth-cream-100)',
-                                  boxShadow: defaultModelSel === m.id ? 'inset 0 0 0 1.5px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-100)'
+                                  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)',
+                                  background: defaultModelSel === m.id ? 'var(--apex-sky-light)' : 'var(--apex-cream-100)',
+                                  boxShadow: defaultModelSel === m.id ? 'inset 0 0 0 1.5px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-100)'
                                 }}
                               >{m.label}</button>
                             ))}
@@ -1221,11 +1221,11 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       <AiEnginesSettings config={config} />
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Advanced */}
                       <div>
@@ -1233,14 +1233,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           {t('settings.agentsModels.advanced')}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <span style={{ fontSize: 13, color: 'var(--cth-ink-900)' }}>{t('settings.agentsModels.maxTurns')}</span>
+                          <span style={{ fontSize: 13, color: 'var(--apex-ink-900)' }}>{t('settings.agentsModels.maxTurns')}</span>
                           <input
                             type="number" min="1" step="10" value={maxTurnsVal}
                             onChange={(e) => setMaxTurnsVal(e.target.value)}
                             placeholder={t('settings.agentsModels.unlimited')}
                             style={{ ...slackInputStyle, width: 120 }}
                           />
-                          <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('settings.agentsModels.blankUnlimited')}</span>
+                          <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('settings.agentsModels.blankUnlimited')}</span>
                         </div>
                       </div>
                     </>
@@ -1255,10 +1255,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {autoModeOn ? t('settings.autonomy.autoOn') : t('settings.autonomy.autoOff')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.autonomy.autoDesc')}
                             </span>
                           </div>
@@ -1268,15 +1268,15 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)', margin: '12px 0' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)', margin: '12px 0' }} />
 
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               Who can add agents
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {orchSpawnOn
                                 ? `${godName} can hire on his own. Every agent he starts spends tokens you did not approve.`
                                 : `Only you. ${godName} can still ask, and his request waits in the queue instead of failing.`}
@@ -1288,7 +1288,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Circuit breaker — the FULL unit (v0.3.4: all fields have UI) */}
                       <div>
@@ -1297,7 +1297,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.autonomy.breakerDesc')}
                             </span>
                             <PixelButton variant={brkEnabled ? 'primary' : 'secondary'} size="sm"
@@ -1314,7 +1314,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 placeholder={t('settings.autonomy.budgetPlaceholder')}
                                 style={{ ...slackInputStyle, width: 180 }}
                               />
-                              <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                              <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
                                 {fmtBudgetTokens(agentBudget) ? t('settings.autonomy.budgetEquals', { value: fmtBudgetTokens(agentBudget) }) : t('settings.autonomy.budgetTotal')}
                               </span>
                             </label>
@@ -1348,8 +1348,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.autonomy.hardStop')}</span>
-                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.autonomy.hardStop')}</span>
+                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                 {t('settings.autonomy.hardStopDesc')}
                               </span>
                             </div>
@@ -1372,8 +1372,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.memory.crossSession')}</span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>{t('settings.memory.crossSession')}</span>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.memory.crossSessionDesc')}
                             </span>
                           </div>
@@ -1383,7 +1383,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                       </div>
 
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
 
                       {/* Knowledge Graph — enterprise multimodal context for agents */}
                       <div>
@@ -1392,10 +1392,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.memory.kgTitle')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.memory.kgDesc')}
                             </span>
                           </div>
@@ -1412,12 +1412,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             <PixelButton variant="secondary" size="sm" onClick={addKgFiles} disabled={kgBusy}>
                               {kgBusy ? t('settings.memory.adding') : t('settings.memory.addFiles')}
                             </PixelButton>
-                            <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
                               {kgDocCount === 1
                                 ? t('settings.memory.docCount', { count: kgDocCount })
                                 : t('settings.memory.docCountPlural', { count: kgDocCount })}
                             </span>
-                            {kgNote && <span style={{ fontSize: 12, color: 'var(--cth-mint)' }}>{kgNote}</span>}
+                            {kgNote && <span style={{ fontSize: 12, color: 'var(--apex-mint)' }}>{kgNote}</span>}
                           </div>
                         )}
                       </div>
@@ -1428,7 +1428,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                   {activeSection === 'Connections' && (
                     <>
                       <McpDefaultsSettings config={config} />
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div style={{ height: 1, background: 'var(--apex-ink-300)' }} />
                     </>
                   )}
 
@@ -1448,7 +1448,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.connections.slackIntegration')}
                               {/* i - toggles the step-by-step connect guide. */}
                               <button
@@ -1460,13 +1460,13 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                   width: 16, height: 16, padding: 0, cursor: 'pointer',
                                   border: 'none', borderRadius: '50%',
-                                  background: showSlackHelp ? 'var(--cth-ink-700)' : 'var(--cth-ink-300)',
-                                  color: showSlackHelp ? 'var(--cth-paper-100)' : 'var(--cth-ink-900)',
-                                  fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '16px'
+                                  background: showSlackHelp ? 'var(--apex-ink-700)' : 'var(--apex-ink-300)',
+                                  color: showSlackHelp ? 'var(--apex-paper-100)' : 'var(--apex-ink-900)',
+                                  fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '16px'
                                 }}
                               >i</button>
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.connections.slackDesc', { godName })}
                             </span>
                           </div>
@@ -1474,7 +1474,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             {/* Connection status: clear, always-visible. */}
                             <span style={{
                               fontSize: 12, lineHeight: '16px',
-                              color: running ? 'var(--cth-mint-700, #1f7a4d)' : 'var(--cth-ink-500)'
+                              color: running ? 'var(--apex-mint-700, #1f7a4d)' : 'var(--apex-ink-500)'
                             }}>
                               {running ? t('settings.connections.connected') : t('settings.connections.notConnected')}
                             </span>
@@ -1493,10 +1493,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         {showSlackHelp && (
                           <pre style={{
                             margin: 0, padding: 10, whiteSpace: 'pre-wrap',
-                            background: 'var(--cth-paper-100)',
-                            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                            fontFamily: 'var(--cth-font-mono)', fontSize: 11, lineHeight: '16px',
-                            color: 'var(--cth-ink-700)'
+                            background: 'var(--apex-paper-100)',
+                            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                            fontFamily: 'var(--apex-font-mono)', fontSize: 11, lineHeight: '16px',
+                            color: 'var(--apex-ink-700)'
                           }}>{SLACK_CONNECT_STEPS}</pre>
                         )}
 
@@ -1511,7 +1511,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   value={slackSecret}
                                   onChange={(e) => setSlackSecret(e.target.value)}
                                   placeholder={t('settings.connections.signingSecretPlaceholder')}
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                 />
                               </label>
                               {/* Bot token: stays in main; never leaves the main process. */}
@@ -1522,7 +1522,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   value={slackBotToken}
                                   onChange={(e) => setSlackBotToken(e.target.value)}
                                   placeholder="xoxb-..."
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                 />
                               </label>
                             </div>
@@ -1534,7 +1534,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   value={slackChannel}
                                   onChange={(e) => setSlackChannel(e.target.value)}
                                   placeholder={t('settings.connections.channelPlaceholder')}
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                 />
                               </label>
                               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 100 }}>
@@ -1544,7 +1544,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   value={slackPort}
                                   onChange={(e) => setSlackPort(e.target.value)}
                                   placeholder="3847"
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                 />
                               </label>
                             </div>
@@ -1578,7 +1578,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 {t('common.save')}
                               </PixelButton>
                               {slackNote && (
-                                <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{slackNote}</span>
+                                <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{slackNote}</span>
                               )}
                             </div>
 
@@ -1597,14 +1597,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                     readOnly
                                     value={tunnelUrl}
                                     onFocus={(e) => e.currentTarget.select()}
-                                    style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)', fontSize: 12 }}
+                                    style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)', fontSize: 12 }}
                                   />
                                   <PixelButton variant="secondary" size="sm" onClick={copyTunnel} disabled={!tunnelUrl}>{t('common.copy')}</PixelButton>
                                 </div>
                               </div>
                             )}
 
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.connections.slackHint')}
                             </span>
                           </div>
@@ -1623,7 +1623,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.connections.webhooks')}
                               <button
                                 type="button"
@@ -1634,20 +1634,20 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                   width: 16, height: 16, padding: 0, cursor: 'pointer',
                                   border: 'none', borderRadius: '50%',
-                                  background: showWebhookHelp ? 'var(--cth-ink-700)' : 'var(--cth-ink-300)',
-                                  color: showWebhookHelp ? 'var(--cth-paper-100)' : 'var(--cth-ink-900)',
-                                  fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '16px'
+                                  background: showWebhookHelp ? 'var(--apex-ink-700)' : 'var(--apex-ink-300)',
+                                  color: showWebhookHelp ? 'var(--apex-paper-100)' : 'var(--apex-ink-900)',
+                                  fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '16px'
                                 }}
                               >i</button>
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.connections.webhooksDesc')}
                             </span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <span style={{
                               fontSize: 12, lineHeight: '16px',
-                              color: webhookRunning ? 'var(--cth-mint-700, #1f7a4d)' : 'var(--cth-ink-500)'
+                              color: webhookRunning ? 'var(--apex-mint-700, #1f7a4d)' : 'var(--apex-ink-500)'
                             }}>
                               {webhookRunning ? t('settings.connections.listeningOn') : t('settings.connections.notListening')}
                             </span>
@@ -1660,10 +1660,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         {showWebhookHelp && (
                           <pre style={{
                             margin: 0, padding: 10, whiteSpace: 'pre-wrap',
-                            background: 'var(--cth-paper-100)',
-                            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                            fontFamily: 'var(--cth-font-mono)', fontSize: 11, lineHeight: '16px',
-                            color: 'var(--cth-ink-700)'
+                            background: 'var(--apex-paper-100)',
+                            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                            fontFamily: 'var(--apex-font-mono)', fontSize: 11, lineHeight: '16px',
+                            color: 'var(--apex-ink-700)'
                           }}>{webhookApiDoc(godName)}</pre>
                         )}
 
@@ -1673,7 +1673,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </span>
 
                         {webhookTriggers.length === 0 ? (
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                             {t('settings.connections.noWebhooks')}
                           </span>
                         ) : (
@@ -1688,8 +1688,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   style={{
                                     display: 'flex', flexDirection: 'column', gap: 8,
                                     padding: '10px 12px',
-                                    background: 'var(--cth-cream-100)',
-                                    boxShadow: `inset 0 0 0 ${w.enabled ? 1.5 : 1}px ${w.enabled ? 'var(--cth-ink-500)' : 'var(--cth-ink-100)'}`
+                                    background: 'var(--apex-cream-100)',
+                                    boxShadow: `inset 0 0 0 ${w.enabled ? 1.5 : 1}px ${w.enabled ? 'var(--apex-ink-500)' : 'var(--apex-ink-100)'}`
                                   }}
                                 >
                                   {/* Name, on/off, delete. Renaming is live in the
@@ -1731,14 +1731,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                       value={endpoint || t('settings.connections.endpointPlaceholder')}
                                       onFocus={(e) => e.currentTarget.select()}
                                       style={{
-                                        ...slackInputStyle, fontFamily: 'var(--cth-font-mono)', fontSize: 12,
-                                        color: endpoint ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)'
+                                        ...slackInputStyle, fontFamily: 'var(--apex-font-mono)', fontSize: 12,
+                                        color: endpoint ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)'
                                       }}
                                     />
                                     <PixelButton
                                       variant="secondary"
                                       size="sm"
-                                      onClick={() => { void window.cth.copyToClipboard(endpoint); }}
+                                      onClick={() => { void window.apex.copyToClipboard(endpoint); }}
                                       disabled={!endpoint}
                                     >
                                       {t('common.copy')}
@@ -1753,7 +1753,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                       readOnly
                                       value={w.secret}
                                       onFocus={(e) => e.currentTarget.select()}
-                                      style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                      style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                     />
                                     <PixelButton
                                       variant="secondary"
@@ -1765,7 +1765,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                     <PixelButton
                                       variant="secondary"
                                       size="sm"
-                                      onClick={() => { void window.cth.copyToClipboard(w.secret); }}
+                                      onClick={() => { void window.apex.copyToClipboard(w.secret); }}
                                     >
                                       {t('common.copy')}
                                     </PixelButton>
@@ -1790,7 +1790,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                         <option key={m.value} value={m.value}>{m.label}</option>
                                       ))}
                                     </select>
-                                    <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                                    <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                                       {modeBlurb}
                                     </span>
                                   </div>
@@ -1800,12 +1800,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                         )}
 
-                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                           {t('settings.connections.webhooksHint', { godName })}
                         </span>
 
                         {webhookNote && (
-                          <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{webhookNote}</span>
+                          <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{webhookNote}</span>
                         )}
                       </div>
 
@@ -1819,10 +1819,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.connections.orgKey')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.connections.orgKeyDesc')}
                             </span>
                           </div>
@@ -1845,7 +1845,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               onChange={(e) => { void applyOrg({ ...orgTrigger, apiKey: e.target.value }, false); }}
                               onBlur={() => { void applyOrg(orgTrigger); }}
                               placeholder={t('settings.connections.orgKeyPlaceholder')}
-                              style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                              style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                             />
                             <PixelButton
                               variant="secondary"
@@ -1858,7 +1858,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                         </label>
 
-                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                           {CLONE_NODE_BLURB}
                         </span>
 
@@ -1874,7 +1874,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             ))}
                           </select>
                         </label>
-                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                           {TRIGGER_MODES.find((m) => m.value === orgTrigger.mode)?.blurb ?? ''}
                         </span>
 
@@ -1883,11 +1883,11 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             {t('common.save')}
                           </PixelButton>
                           {orgNote && (
-                            <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{orgNote}</span>
+                            <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{orgNote}</span>
                           )}
                         </div>
 
-                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                           {t('settings.connections.orgConfigOnly')}
                         </span>
                       </div>
@@ -1895,7 +1895,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                     </>
                   )}
 
-                  {/* VOICE — Free Flow dictation + Realtime Michael (v0.3.4: its own tab) */}
+                  {/* VOICE — Free Flow dictation + Realtime Legend (v0.3.4: its own tab) */}
                   {activeSection === 'Voice' && (
                     <>
                       {/* Free Flow (voice dictation) */}
@@ -1905,10 +1905,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                               {t('settings.voice.freeFlowTitle')}
                             </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.voice.freeFlowDesc')}
                             </span>
                           </div>
@@ -1933,7 +1933,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                   value={groqKey}
                                   onChange={(e) => setGroqKey(e.target.value)}
                                   placeholder={t('settings.voice.groqPlaceholder')}
-                                  style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                  style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                                 />
                                 <PixelButton variant="secondary" size="sm" onClick={() => setShowGroqKey((v) => !v)} disabled={!groqKey}>
                                   {showGroqKey ? t('common.hide') : t('common.show')}
@@ -1947,7 +1947,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               <select
                                 value={freeflowModel}
                                 onChange={(e) => setFreeflowModel(e.target.value)}
-                                style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                                style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                               >
                                 <option value="whisper-large-v3-turbo">{t('settings.voice.fast')}</option>
                                 <option value="whisper-large-v3">{t('settings.voice.accurate')}</option>
@@ -1959,11 +1959,11 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 {t('common.save')}
                               </PixelButton>
                               {freeflowNote && (
-                                <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{freeflowNote}</span>
+                                <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{freeflowNote}</span>
                               )}
                             </div>
 
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                               {t('settings.voice.freeFlowHint')}
                             </span>
                           </div>
@@ -1972,16 +1972,16 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
 
                       <div style={sectionRule} />
 
-                      {/* Realtime Michael — voice device selection (rt-8) */}
+                      {/* Realtime Legend — voice device selection (rt-8) */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         <div style={sectionHeadTight}>
                           {t('settings.voice.realtime')}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                             {t('settings.voice.voiceChat', { godName })}
                           </span>
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                             {t('settings.voice.voiceChatDesc', { godName })}
                           </span>
                         </div>
@@ -1996,16 +1996,16 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{
                           display: 'flex', flexDirection: 'column', gap: 8,
                           padding: 10,
-                          background: 'var(--cth-paper-100)',
-                          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                          background: 'var(--apex-paper-100)',
+                          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                         }}>
                           <span style={sectionHeadFlush}>
                             {t('settings.voice.openaiKey')}
                           </span>
-                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-700)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)' }}>
                             {t('settings.voice.openaiKeyDesc1', { godName, model: REALTIME_MODEL })}
                           </span>
-                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-700)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)' }}>
                             {t('settings.voice.openaiKeyDesc2')}
                           </span>
                           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -2015,7 +2015,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               onChange={(e) => setOpenAiVoiceKey(e.target.value)}
                               onKeyDown={(e) => { if (isComposingKey(e)) return; if (e.key === 'Enter') void saveOpenAiVoiceKey(); }}
                               placeholder={hasOpenAiKey ? t('settings.voice.keyPlaceholderSaved') : 'sk-…'}
-                              style={{ ...slackInputStyle, flex: 1, fontFamily: 'var(--cth-font-mono)' }}
+                              style={{ ...slackInputStyle, flex: 1, fontFamily: 'var(--apex-font-mono)' }}
                             />
                             <PixelButton
                               variant="secondary"
@@ -2029,12 +2029,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           <span style={{
                             display: 'inline-flex', alignItems: 'center', gap: 6,
                             fontSize: 12, lineHeight: '16px',
-                            color: hasOpenAiKey ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)'
+                            color: hasOpenAiKey ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)'
                           }}>
                             <span aria-hidden style={{
                               width: 8, height: 8, flexShrink: 0,
-                              background: hasOpenAiKey ? 'var(--cth-mint)' : 'var(--cth-ink-300)',
-                              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                              background: hasOpenAiKey ? 'var(--apex-mint)' : 'var(--apex-ink-300)',
+                              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                             }} />
                             {openAiVoiceNote || (hasOpenAiKey
                               ? t('settings.voice.keySaved', { godName })
@@ -2055,7 +2055,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               setIdleDisconnectMs(v);
                               stage({ realtimeIdleDisconnectMs: v } as Partial<HarnessConfig>);
                             }}
-                            style={{ ...slackInputStyle, fontFamily: 'var(--cth-font-mono)' }}
+                            style={{ ...slackInputStyle, fontFamily: 'var(--apex-font-mono)' }}
                           >
                             <option value="30000">{t('settings.voice.30s')}</option>
                             <option value="60000">{t('settings.voice.1m')}</option>
@@ -2065,7 +2065,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             <option value="600000">{t('settings.voice.10m')}</option>
                             <option value="0">{t('settings.voice.never')}</option>
                           </select>
-                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                             {t('settings.voice.idleDisconnectDesc')}
                           </span>
                         </label>
@@ -2077,10 +2077,10 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                   {activeSection === 'General' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                       <div style={{
-                        fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
+                        fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px',
                         color: '#6E1423'
                       }}>{t('settings.general.dangerZone')}</div>
-                      <p style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-700)' }}>
+                      <p style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-700)' }}>
                         {t('settings.general.dangerDesc', { godName })}
                       </p>
                       <div>
@@ -2096,16 +2096,16 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
 
               {/* Footer */}
               <div style={{
-                borderTop: '2px solid var(--cth-ink-300)',
+                borderTop: '2px solid var(--apex-ink-300)',
                 padding: '10px 16px',
                 display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8,
-                background: 'var(--cth-cream-50)'
+                background: 'var(--apex-cream-50)'
               }}>
                 {saveNote && (
-                  <span style={{ fontSize: 12, color: 'var(--cth-mint)' }}>{saveNote}</span>
+                  <span style={{ fontSize: 12, color: 'var(--apex-mint)' }}>{saveNote}</span>
                 )}
                 {dirty && !saveNote && (
-                  <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('settings.unsavedChanges')}</span>
+                  <span style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('settings.unsavedChanges')}</span>
                 )}
                 <PixelButton variant="secondary" size="md" onClick={requestClose}>{t('settings.close')}</PixelButton>
                 <PixelButton variant="primary" size="md" onClick={() => void saveAll()} disabled={saveBusy}>

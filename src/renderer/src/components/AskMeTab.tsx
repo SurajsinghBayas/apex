@@ -59,7 +59,7 @@ export function AskMeTab() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
-    try { setTasks(parse(await window.cth.hiveTasks())); } catch { /* keep last good */ }
+    try { setTasks(parse(await window.apex.hiveTasks())); } catch { /* keep last good */ }
   }, []);
 
   useEffect(() => {
@@ -112,12 +112,12 @@ export function AskMeTab() {
       });
       const updated = next.find((candidate) => candidate.id === task.id);
       const result = updated
-        ? await window.cth.hivePatchTask(task.id, { humanQA: updated.humanQA })
+        ? await window.apex.hivePatchTask(task.id, { humanQA: updated.humanQA })
         : { ok: false };
       if (!result.ok) throw new Error('task changed before answer could be saved');
       setTasks(next);
       // 2) Tell the god, so the card gets unblocked and work continues.
-      await window.cth.hiveSend({
+      await window.apex.hiveSend({
         to: 'god',
         act: 'inform',
         subject: `HUMAN ANSWER on task "${task.title}"`,
@@ -154,7 +154,7 @@ export function AskMeTab() {
     try {
       const updated = next.find((candidate) => candidate.id === task.id);
       const result = updated
-        ? await window.cth.hivePatchTask(task.id, { humanQA: updated.humanQA })
+        ? await window.apex.hivePatchTask(task.id, { humanQA: updated.humanQA })
         : { ok: false };
       if (!result.ok) throw new Error('task changed before ask could be dismissed');
     } catch {
@@ -163,14 +163,14 @@ export function AskMeTab() {
   };
 
   return (
-    // Body text is set in the mono face (VT323) — the same readable font the
-    // memory viewer uses. Pixelify Sans (font-ui) is too chunky for prose like
-    // questions and answers. Display/badge bits keep their explicit faces.
-    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: 'var(--cth-paper-200)', padding: 10, display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'var(--cth-font-mono)' }}>
+    // Body text is set in the mono face (IBM Plex Mono) — the same readable font the
+    // memory viewer uses. Barlow (font-ui) is reserved for UI chrome, not prose
+    // like questions and answers. Display/badge bits keep their explicit faces.
+    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: 'var(--apex-paper-200)', padding: 10, display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'var(--apex-font-mono)' }}>
       {waiting.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--cth-ink-500)', fontSize: 12 }}>
+        <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--apex-ink-500)', fontSize: 12 }}>
           {translate('askMe.emptyTitle')}<br />
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-300)' }}>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-300)' }}>
             {translate('askMe.emptySub')}
           </span>
         </div>
@@ -180,20 +180,20 @@ export function AskMeTab() {
         const stuck = dependentsTree(t.id, tasks);
         return (
           <div key={t.id} style={{
-            background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+            background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
             display: 'flex', flexDirection: 'column'
           }}>
             {/* header: title + assignee */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: 8, padding: '6px 9px',
-              background: 'var(--cth-lilac-light, #ece2f5)', boxShadow: 'inset 0 -1px 0 var(--cth-ink-700)'
+              background: 'var(--apex-lilac-light, #ece2f5)', boxShadow: 'inset 0 -1px 0 var(--apex-ink-700)'
             }}>
               <button
                 onClick={() => openTaskDetail(t.id)}
                 title={translate('askMe.openDetail')}
                 style={{
                   border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, textAlign: 'left',
-                  fontFamily: 'var(--cth-font-mono)', fontSize: 15, color: 'var(--cth-ink-900)',
+                  fontFamily: 'var(--apex-font-mono)', fontSize: 15, color: 'var(--apex-ink-900)',
                   flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                 }}
               >
@@ -212,11 +212,11 @@ export function AskMeTab() {
                   flexShrink: 0, width: 18, height: 18, padding: 0, marginLeft: 2,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
                   border: 'none', cursor: sending === t.id ? 'default' : 'pointer',
-                  background: 'transparent', color: 'var(--cth-ink-500)',
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 13
+                  background: 'transparent', color: 'var(--apex-ink-500)',
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 13
                 }}
-                onMouseEnter={(e) => { if (sending !== t.id) e.currentTarget.style.color = 'var(--cth-coral)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--cth-ink-500)'; }}
+                onMouseEnter={(e) => { if (sending !== t.id) e.currentTarget.style.color = 'var(--apex-coral)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--apex-ink-500)'; }}
               >✕</button>
             </div>
 
@@ -226,7 +226,7 @@ export function AskMeTab() {
                   and backticks were on screen literally. The card variant keeps
                   this card's mono face and turns a single newline into a break, so
                   a question with no markdown in it looks exactly as it did. */}
-              <div dir={rtl ? 'auto' : undefined} style={{ fontSize: 15, lineHeight: '19px', color: 'var(--cth-ink-900)' }}>
+              <div dir={rtl ? 'auto' : undefined} style={{ fontSize: 15, lineHeight: '19px', color: 'var(--apex-ink-900)' }}>
                 <MarkdownPreview source={open.q} variant="card" />
               </div>
 
@@ -240,10 +240,10 @@ export function AskMeTab() {
                 placeholder={translate('askMe.answerPlaceholder')}
                 style={{
                   width: '100%', boxSizing: 'border-box', padding: '6px 8px', resize: 'vertical',
-                  background: 'var(--cth-paper-100)', border: 'none',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                  fontFamily: 'var(--cth-font-mono)', fontSize: 15, lineHeight: '18px',
-                  color: 'var(--cth-ink-900)', outline: 'none'
+                  background: 'var(--apex-paper-100)', border: 'none',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                  fontFamily: 'var(--apex-font-mono)', fontSize: 15, lineHeight: '18px',
+                  color: 'var(--apex-ink-900)', outline: 'none'
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -260,7 +260,7 @@ export function AskMeTab() {
                     title={translate('askMe.viewAnswersHistory')}
                     style={{
                       border: 'none', background: 'transparent', cursor: 'pointer', padding: 0,
-                      fontSize: 10, color: 'var(--cth-ink-700)', fontFamily: 'var(--cth-font-display)',
+                      fontSize: 10, color: 'var(--apex-ink-700)', fontFamily: 'var(--apex-font-display)',
                       textDecoration: 'underline'
                     }}
                   >
@@ -277,7 +277,7 @@ export function AskMeTab() {
               {/* the cascade: what's stuck behind this answer */}
               {stuck.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-coral)' }}>
+                  <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-coral)' }}>
                     {stuck.length === 1
                       ? translate('askMe.blockingDownstream', { count: stuck.length })
                       : translate('askMe.blockingDownstreamPlural', { count: stuck.length })}
@@ -286,16 +286,16 @@ export function AskMeTab() {
                     <div key={d.id} style={{
                       display: 'flex', alignItems: 'center', gap: 6,
                       paddingLeft: 8 + Math.min(i, 3) * 8,
-                      fontSize: 12, color: 'var(--cth-ink-700)'
+                      fontSize: 12, color: 'var(--apex-ink-700)'
                     }}>
-                      <span style={{ color: 'var(--cth-ink-300)' }}>└</span>
-                      <span style={{ width: 7, height: 7, flexShrink: 0, background: d.status === 'blocked' ? 'var(--cth-coral)' : 'var(--cth-sky)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }} />
+                      <span style={{ color: 'var(--apex-ink-300)' }}>└</span>
+                      <span style={{ width: 7, height: 7, flexShrink: 0, background: d.status === 'blocked' ? 'var(--apex-coral)' : 'var(--apex-sky)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)' }} />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.title}</span>
-                      {nameFor(d.assignee) && <span style={{ fontSize: 10, color: 'var(--cth-ink-500)' }}>({nameFor(d.assignee)})</span>}
+                      {nameFor(d.assignee) && <span style={{ fontSize: 10, color: 'var(--apex-ink-500)' }}>({nameFor(d.assignee)})</span>}
                     </div>
                   ))}
                   {stuck.length > 6 && (
-                    <div style={{ paddingLeft: 14, fontSize: 11, color: 'var(--cth-ink-300)' }}>{translate('askMe.more', { count: stuck.length - 6 })}</div>
+                    <div style={{ paddingLeft: 14, fontSize: 11, color: 'var(--apex-ink-300)' }}>{translate('askMe.more', { count: stuck.length - 6 })}</div>
                   )}
                 </div>
               )}

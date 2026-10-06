@@ -1,5 +1,5 @@
 /**
- * Realtime Michael — voice ACTION spine (card rt-5, Phase 2).
+ * Realtime voice — voice ACTION spine (card rt-5, Phase 2).
  *
  * Phase 1 gave voice-Michael READ tools. Phase 2 gives him WRITE access: he can
  * ping/dispatch agents, edit the task board, steer/pause/halt/kill workers, hire
@@ -25,8 +25,8 @@
  *     all-agent op, are VOICE-FORBIDDEN even with a valid confirm — rejected
  *     outright, no pending created.
  *
- * Every committed action is attributed to actor `michael-voice` (a log stamp on
- * every verb + `from: michael-voice` on messages). rt-7 deepens this into a live
+ * Every committed action is attributed to actor `apex-voice` (a log stamp on
+ * every verb + `from: apex-voice` on messages). rt-7 deepens this into a live
  * god-PTY cross-notify; rt-5 just needs the attribution present.
  *
  * Thin wrappers ONLY — no new orchestration logic. Each verb maps onto a main fn
@@ -41,7 +41,7 @@ import { inferAgentProvider } from '../shared/agentProvider';
 import { clearCommandForProvider } from '../shared/providerAutomation';
 import { resolveGodName } from '../shared/godIdentity';
 
-export const VOICE_ACTOR = 'michael-voice';
+export const VOICE_ACTOR = 'apex-voice';
 
 /** A minimal spawn spec — index.ts adapts it to its AgentSpawnOptions + spawnAgentCore. */
 export interface RealtimeSpawnSpec {
@@ -208,7 +208,7 @@ interface ResolvedAgent { id: string; name: string; isGod: boolean }
 
 /** Resolve a spoken target ("jim", "kill oscar", an id) to a single live agent, or
  *  return a spoken disambiguation error. Prefers non-archived matches. */
-function resolveAgent(target: string, reg: Registry): ResolvedAgent | { error: string } {
+export function resolveAgent(target: string, reg: Registry): ResolvedAgent | { error: string } {
   const t = norm(target);
   if (!t) return { error: 'no agent was named' };
   const entries = Object.entries(reg.agents ?? {});
@@ -218,8 +218,8 @@ function resolveAgent(target: string, reg: Registry): ResolvedAgent | { error: s
   // exact id
   const byId = entries.find(([id]) => id.toLowerCase() === t);
   if (byId) return mk(byId[0], byId[1]);
-  // 'god' / 'michael' alias for the orchestrator
-  if ((t === 'god' || t === 'michael' || t === 'the god') && reg.godId)
+  // 'god' / 'legend' alias for the orchestrator ('michael' kept for old habits)
+  if ((t === 'god' || t === 'legend' || t === 'michael' || t === 'the god') && reg.godId)
     return mk(reg.godId, reg.agents[reg.godId] ?? {});
   // exact name, prefer live
   const byName = entries.filter(([, m]) => (m.name || '').toLowerCase() === t);

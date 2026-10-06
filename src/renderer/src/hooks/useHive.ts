@@ -22,7 +22,7 @@ import { inboxNudgeText } from '../../../shared/hiveNudge';
 import { resolveGodName } from '../../../shared/godIdentity';
 import { acquireTerminal, resetTerminal, isTerminalAutomationSafe } from '@/components/terminalPool';
 import { canDeliverToAgent, deliverWithAcknowledgement, checkPrecondition } from './queueDelivery';
-import { OFFICE_CAST, DEFAULT_CHARACTER } from '@/scene/office/cast';
+import { AGENT_CAST, DEFAULT_CHARACTER } from '@/scene/office/cast';
 
 const GOD_ID = 'god';
 /** Accent palette for MAIN-spawned (voice-hired) agents — picked deterministically
@@ -70,10 +70,10 @@ function withStandingGoal(agent: Agent, text: string): string {
   return `<goal>\n${goal}\n</goal>\n\n${text}`;
 }
 
-// The first thing Michael (god) is told on a fresh spawn — orient him and put
+// The first thing Legend (god) is told on a fresh spawn — orient him and put
 // him to work running the floor. Kept terse and action-oriented.
 const INITIAL_GOD_PROMPT = [
-  "You're online as Michael, the orchestrator of the hive. Get oriented, then start running the floor:",
+  "You're online as Legend, the orchestrator of the hive. Get oriented, then start running the floor:",
   '1. Read your memory.md and drain every message in your inbox.',
   '2. Review board.md + tasks.json and the current roster of agents (active vs archived).',
   '3. Check fleet health: read fleet.json in the hive root for every agent\'s live tokens, cost, status, breaker level, and inbox backlog (`claude agents` will NOT show your hive\'s agents). Flag anyone stalled, over-budget, or breaker-armed.',
@@ -95,7 +95,7 @@ async function waitForTerminalReady(
 ): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    const live = await window.cth.listPtys();
+    const live = await window.apex.listPtys();
     const pty = live.find((entry) => entry.id === ptyId);
     if (!pty) throw new Error(`PTY exited before becoming ready: ${ptyId}`);
     if (readyPids.get(ptyId) === pty.pid) return;
@@ -145,10 +145,10 @@ function submitToPty(
     // successful (the queue-drain then destroyed the message it had already
     // popped, #36). Surface the failure as a rejection; the chain itself is
     // immune (the prev.catch above absorbs it for the next writer).
-    const wrote = await window.cth.writePty(ptyId, payload);
+    const wrote = await window.apex.writePty(ptyId, payload);
     if (!wrote?.ok) throw new Error(wrote?.error ?? `pty write failed: ${ptyId}`);
     await new Promise((r) => setTimeout(r, 140));
-    const submitted = await window.cth.writePty(ptyId, '\r');
+    const submitted = await window.apex.writePty(ptyId, '\r');
     if (!submitted?.ok) throw new Error(submitted?.error ?? `pty write failed: ${ptyId}`);
     await new Promise((r) => setTimeout(r, settleMs));
   });
@@ -163,7 +163,7 @@ function enrichTaskPrompt(text: string): string {
     `ENRICH TASK: ${text}`,
     '',
     '(Identify the relevant project, cd in, gather READ-ONLY context, then send the improved,',
-    'self-contained prompt to Michael via an outbox message with "to":"god". Do not do the task yourself.)'
+    'self-contained prompt to Legend via an outbox message with "to":"god". Do not do the task yourself.)'
   ].join('\n');
 }
 
@@ -271,7 +271,7 @@ function passesContextPressure(a: Agent, rule: ContextRule): boolean {
 
 /**
  * The renderer-side glue for the hive:
- *   1. spawns the god agent into Michael's room when none is running,
+ *   1. spawns the god agent into Legend's room when none is running,
  *   2. drives avatar state from real Claude Code hook events, and
  *   3. wakes idle agents that have unread inbox messages so collaboration
  *      doesn't stall while an agent sits at its prompt.
@@ -285,7 +285,7 @@ export function useHive(config: HarnessConfig | null): void {
   // held, but an agent may set its own `id` in the outbox JSON and the hive keeps
   // it verbatim (hive.ts normalize: `partial.id ?? ...`). One such id in god's
   // inbox — `dev15-progress-canvas-v4` — sorts above EVERY `2026-*` timestamp and
-  // never drains, so the "newest" id was frozen on it: Michael was nudged once per
+  // never drains, so the "newest" id was frozen on it: Legend was nudged once per
   // app launch and then never again, however much real mail piled up behind it.
   // Tracking the ids we have seen has no such ordering assumption, and it keeps
   // the property the high-water mark was there for: draining removes ids from the
@@ -315,7 +315,7 @@ export function useHive(config: HarnessConfig | null): void {
   const inFlightSends = useRef<Set<string>>(new Set());
   const sendFailures = useRef<Record<string, number>>({});
   // In-flight spawn guard so a re-render / StrictMode double-mount can't spawn
-  // Michael twice (the window between the listPtys check and spawnPty is racy).
+  // Legend twice (the window between the listPtys check and spawnPty is racy).
   const godSpawning = useRef(false);
   // Per-agent timestamp until which auto-typers (inbox-wake #3, queue-drain #4)
   // must leave the agent alone — set while its boot sequence is typing so nothing
@@ -330,7 +330,7 @@ export function useHive(config: HarnessConfig | null): void {
   // mid-revive) within REVIVE_DEBOUNCE_MS is skipped. Set BEFORE the async spawn
   // so a re-entrant event can't race a second respawn for the same id.
   const reviving = useRef<Record<string, number>>({});
-  // Reactive so the assistant bootstrap (effect #1b) re-runs once Michael is ready.
+  // Reactive so the assistant bootstrap (effect #1b) re-runs once Legend is ready.
   const godStatus = useStore((s) => s.godStatus);
   // Per-pty `lastOutputAt`, refreshed by the quiescence sweep (#2e) and read by
   // the queue drain (#4) so it can tell a terminal parked at its prompt from one
@@ -356,7 +356,7 @@ export function useHive(config: HarnessConfig | null): void {
   //    overwritten by a status string ("on standby") after hire.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    void window.cth.hiveRegistry().then((reg) => {
+    void window.apex.hiveRegistry().then((reg) => {
       const roles: Record<string, string> = {};
       for (const [id, entry] of Object.entries(reg.agents ?? {})) {
         if (typeof entry.role === 'string' && entry.role.trim()) roles[id] = entry.role.trim();
@@ -366,7 +366,7 @@ export function useHive(config: HarnessConfig | null): void {
       for (const a of [...agents, ...archivedAgents]) {
         const next = preferredAgentRole(a.description, roles[a.id], !!a.isGod);
         if (isDurableRole(next) && next !== roles[a.id]) {
-          void window.cth.hivePatchAgentRole(a.id, next);
+          void window.apex.hivePatchAgentRole(a.id, next);
         }
       }
     }).catch(() => { /* hive not ready yet */ });
@@ -379,7 +379,7 @@ export function useHive(config: HarnessConfig | null): void {
     useStore.getState().setGodStatus('booting');
     const t = setTimeout(async () => {
       if (cancelled) return;
-      const live = await window.cth.listPtys().catch(() => []);
+      const live = await window.apex.listPtys().catch(() => []);
       if (live.some((p) => p.id === GOD_PTY)) { // already running — keep restored entry
         if (!cancelled) useStore.getState().setGodStatus('ready');
         return;
@@ -393,14 +393,14 @@ export function useHive(config: HarnessConfig | null): void {
       // persists straight into registry.json, so read it back here rather than
       // hardcoding DEFAULT_GOD_NAME below — otherwise a custom name reverts on
       // every respawn even though the registry still has it right.
-      const reg = await window.cth.hiveRegistry().catch(() => null);
+      const reg = await window.apex.hiveRegistry().catch(() => null);
       const godName = resolveGodName(reg?.agents?.[GOD_ID]?.name);
 
       const godProvider = config.godProvider ?? 'claude';
       const godModel = config.godModel;
       const command = buildSpawnCommand(config, godModel, godProvider);
       const [exe, ...args] = tokenizeCommand(command.trim());
-      const res = await window.cth.spawnPty({
+      const res = await window.apex.spawnPty({
         id: GOD_PTY,
         cwd: config.harnessHome!,
         command: exe,
@@ -408,7 +408,7 @@ export function useHive(config: HarnessConfig | null): void {
         args,
         cols: 100,
         rows: 30,
-        // Restore Michael's prior conversation across an app restart. His session
+        // Restore Legend's prior conversation across an app restart. His session
         // id lives in the hive registry (recorded from his hooks), so the main
         // process attaches `--resume <id>`; a missing transcript falls back to a
         // fresh session. Without this the most important context on the floor —
@@ -421,7 +421,7 @@ export function useHive(config: HarnessConfig | null): void {
       const god: Agent = {
         id: GOD_ID,
         name: godName,
-        character: 'michael',
+        character: 'legend',
         accent: 'lemon',
         description: 'god — runs the floor, triages requests, escalates only critical calls to you',
         project: 'hive',
@@ -441,15 +441,15 @@ export function useHive(config: HarnessConfig | null): void {
       useStore.getState().addAgent(god);
       useStore.getState().setGodStatus('ready');
 
-      // Kick Michael off once his TUI is up. Always re-enable remote control so
+      // Kick Legend off once his TUI is up. Always re-enable remote control so
       // the human can approve permission prompts from their phone (best-effort — a
       // failed/unknown slash command just prints to his terminal and is harmless).
       // Then, ONLY on a genuinely fresh spawn, hand him the orientation prompt —
-      // a RESUMED Michael already has his full context and must not be re-oriented
+      // a RESUMED Legend already has his full context and must not be re-oriented
       // mid-thread (that would reset the floor's situational awareness). Both go
       // through the per-pty submit chain, so they're strictly sequential and can't
       // jam together; the boot-grace window keeps the inbox-wake/drain loops off
-      // Michael until he's settled. The live-PTY branch above skips this entirely.
+      // Legend until he's settled. The live-PTY branch above skips this entirely.
       const resumedGod = res.resumed === true;
       bootGraceUntil.current[GOD_ID] = Date.now() + BOOT_GRACE_MS;
       void (async () => {
@@ -476,7 +476,7 @@ export function useHive(config: HarnessConfig | null): void {
 
   // 2) Drive avatars from real hook events emitted by each agent's shim.
   useEffect(() => {
-    return window.cth.onHiveHookEvent((e) => {
+    return window.apex.onHiveHookEvent((e) => {
       if (!e.agentId) return;
       const { updateAgent, agents } = useStore.getState();
       const self = agents.find((a) => a.id === e.agentId);
@@ -524,7 +524,7 @@ export function useHive(config: HarnessConfig | null): void {
         //   1. it genuinely needs the human (a permission / approval prompt), or
         //   2. the prompt has merely gone idle ("Claude is waiting for your
         //      input") — i.e. the agent answered and has nothing queued.
-        // Only (1) is a real "needs you". Treating (2) as blocked made Michael
+        // Only (1) is a real "needs you". Treating (2) as blocked made Legend
         // march to the door with a red "!" right after finishing, so detect the
         // idle case and let him linger on the floor instead.
         const msg = (e.message ?? '').toLowerCase();
@@ -553,7 +553,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     over hook-derived status: a constrained/stopped agent is pinned to
   //     'looping' (see the breakerArmed guard above) until it genuinely Stops.
   useEffect(() => {
-    return window.cth.onBreakerState((s) => {
+    return window.apex.onBreakerState((s) => {
       breakerLevel.current[s.agentId] = s.level;
       const { updateAgent, agents } = useStore.getState();
       if (!agents.some((a) => a.id === s.agentId)) return;
@@ -578,7 +578,7 @@ export function useHive(config: HarnessConfig | null): void {
         // hasn't fired yet (e.g. freshly restored, no response so far).
         if (a.contextLimit !== undefined) continue;
         try {
-          const ctx = await window.cth.agentContext(a.id);
+          const ctx = await window.apex.agentContext(a.id);
           if (ctx === null) continue;
           const hinted = /1m/i.test(a.model ?? '') ? 1_000_000 : 200_000;
           const limit = Math.max(hinted, ctx > 200_000 ? 1_000_000 : 0);
@@ -596,7 +596,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     EXACT context accounting (tokens + real window size) after every
   //     response — no probing, no transcript guesswork.
   useEffect(() => {
-    return window.cth.onHiveContextUpdate(({ agentId, tokens, limit }) => {
+    return window.apex.onHiveContextUpdate(({ agentId, tokens, limit }) => {
       // Defense-in-depth: the main process already filters limit > 0, but the
       // renderer must not trust IPC blindly — limit 0 would put NaN progress
       // into the store (NaN survives the Math.min/max clamp).
@@ -611,7 +611,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     idle-only PTY drain as human-composed messages.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    return window.cth.onHiveTerminalHandoff((msg) => {
+    return window.apex.onHiveTerminalHandoff((msg) => {
       if (seenTerminalHandoffs.current.has(msg.id)) return;
       const { agents, enqueueMessage, messageQueues } = useStore.getState();
       const target = agents.find((a) => a.id === msg.to);
@@ -649,7 +649,7 @@ export function useHive(config: HarnessConfig | null): void {
   useEffect(() => {
     if (!config?.onboardingComplete) return;
     const iv = setInterval(async () => {
-      const ptys = await window.cth.listPtys().catch(() => []);
+      const ptys = await window.apex.listPtys().catch(() => []);
       const lastOut: Record<string, number> = {};
       for (const p of ptys) lastOut[p.id] = p.lastOutputAt;
       // Publish BEFORE the early return and before the 'working' filter below,
@@ -693,7 +693,7 @@ export function useHive(config: HarnessConfig | null): void {
       const agents = useStore.getState().agents.filter((a) => a.ptyId);
       for (const a of agents) {
         try {
-          const inbox = await window.cth.hiveInbox(a.id);
+          const inbox = await window.apex.hiveInbox(a.id);
           // Nudge on any id we have not nudged for yet (#130's per-id Set).
           // Draining shrinks the set and introduces nothing new, so this POLL
           // stays quiet; a genuinely new message fires regardless of how its id
@@ -810,7 +810,7 @@ export function useHive(config: HarnessConfig | null): void {
       if (!canDeliverToAgent(target.status, ptyQuietMs(target.ptyId, now), QUIESCE_IDLE_MS)) {
         return { sent: false };
       }
-      const control = await window.cth.controlSnapshot(target.id);
+      const control = await window.apex.controlSnapshot(target.id);
       // The pause gate holds everything EXCEPT messages the user explicitly
       // released with "send now" (m.manual) — otherwise a paused floor leaves
       // the queue with no escape hatch at all. Idle/draft/picker safety below
@@ -830,7 +830,7 @@ export function useHive(config: HarnessConfig | null): void {
       // there is still something in the inbox — the agent routinely drains it in
       // the very turn the nudge was queued from. Stale ones are DROPPED, not
       // deferred, so they cannot park at the queue head and starve the rest.
-      if (await checkPrecondition(next, () => window.cth.hiveInbox(srcId)) === 'drop') {
+      if (await checkPrecondition(next, () => window.apex.hiveInbox(srcId)) === 'drop') {
         removeQueuedMessage(srcId, next.id);
         return { sent: false };
       }
@@ -893,12 +893,12 @@ export function useHive(config: HarnessConfig | null): void {
     // reply in-thread once the card later reaches 'done'. ADDITIVE + idempotent +
     // best-effort: a failure here never affects the dispatch that already happened,
     // and only dispatched work items land here (slash commands/acks never do).
-    type SlackTaskCard = Parameters<typeof window.cth.hiveAddTask>[0];
+    type SlackTaskCard = Parameters<typeof window.apex.hiveAddTask>[0];
     const ensureSlackCard = async (m: QueuedMessage): Promise<void> => {
       const slack = m.slack;
       if (!slack) return;
       try {
-        const raw = await window.cth.hiveTasks();
+        const raw = await window.apex.hiveTasks();
         const existing: SlackTaskCard[] =
           raw && typeof raw === 'object' && Array.isArray((raw as { tasks?: unknown }).tasks)
             ? (raw as { tasks: SlackTaskCard[] }).tasks
@@ -916,7 +916,7 @@ export function useHive(config: HarnessConfig | null): void {
           createdAt: new Date().toISOString(),
           slack
         };
-        await window.cth.hiveAddTask(card);
+        await window.apex.hiveAddTask(card);
       } catch { /* best-effort: card promotion must never sink dispatch */ }
     };
 
@@ -954,15 +954,15 @@ export function useHive(config: HarnessConfig | null): void {
     return () => { unsub(); if (debounce) clearTimeout(debounce); clearInterval(iv); };
   }, [config?.onboardingComplete]);
 
-  // 5) Pipe inbound Slack messages into Michael's queue. The main-process Slack
+  // 5) Pipe inbound Slack messages into Legend's queue. The main-process Slack
   //    webhook server pushes each verified message here via IPC; enqueueing to
-  //    GOD_ID lands it in Michael's queue exactly as if the user had typed it
+  //    GOD_ID lands it in Legend's queue exactly as if the user had typed it
   //    into the composer — effect #4 above then drains it to his PTY.
   //    We immediately ack in the triggering thread and stash the thread coords
   //    so the office can post its summary back later.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    return window.cth.onSlackMessage((msg) => {
+    return window.apex.onSlackMessage((msg) => {
       const hasFiles = Array.isArray(msg.files) && msg.files.length > 0;
       if (!msg?.text?.trim() && !hasFiles) return;
       let text = msg.text.trim();
@@ -981,7 +981,7 @@ export function useHive(config: HarnessConfig | null): void {
       const instruction = msg.autonomyPreamble ? `${msg.autonomyPreamble}${text}` : undefined;
       useStore.getState().enqueueMessage(GOD_ID, text, { slack, instruction });
       // Immediate "queued" acknowledgement in the originating Slack thread.
-      void window.cth.slackReply({
+      void window.apex.slackReply({
         channel: msg.channel,
         thread_ts: msg.thread_ts,
         text: ':hourglass_flowing_sand: *Received.* Your request has been queued — the team is on it and will reply here when done.'
@@ -996,7 +996,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     No inbox nudge, no /compact — just the verbatim subject+body text.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    return window.cth.onHiveEnqueue?.((msg) => {
+    return window.apex.onHiveEnqueue?.((msg) => {
       if (!msg?.targetId || !msg?.text?.trim()) return;
       useStore.getState().enqueueMessage(msg.targetId, msg.text.trim());
     });
@@ -1008,7 +1008,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     be invisible on the floor. Main broadcasts; we build/archive the card here.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    const offSpawn = window.cth.onHiveAgentSpawned?.((rec) => {
+    const offSpawn = window.apex.onHiveAgentSpawned?.((rec) => {
       if (!rec?.id) return;
       // addAgent is idempotent, but bail early if the renderer already carded it.
       if (useStore.getState().agents.some((a) => a.id === rec.id)) return;
@@ -1019,7 +1019,7 @@ export function useHive(config: HarnessConfig | null): void {
       // particular character. Unknown values fall through to the inference rather
       // than breaking the card.
       const castMember = (q?: string) =>
-        q ? OFFICE_CAST.find((m) => m.name === q || m.displayName.toLowerCase() === q)?.name : undefined;
+        q ? AGENT_CAST.find((m) => m.name === q || m.displayName.toLowerCase() === q)?.name : undefined;
       const character =
         castMember(rec.character?.trim().toLowerCase()) ??
         castMember((rec.name || rec.id).toLowerCase()) ??
@@ -1051,7 +1051,7 @@ export function useHive(config: HarnessConfig | null): void {
       };
       useStore.getState().addAgent(agent);
     });
-    const offArchive = window.cth.onHiveAgentArchived?.((e) => {
+    const offArchive = window.apex.onHiveAgentArchived?.((e) => {
       if (e?.id) useStore.getState().archiveAgent(e.id);
     });
     return () => { offSpawn?.(); offArchive?.(); };
@@ -1063,7 +1063,7 @@ export function useHive(config: HarnessConfig | null): void {
   //     confirm policy; this is just the enqueue.
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    return window.cth.onRealtimeEnqueue?.((evt) => {
+    return window.apex.onRealtimeEnqueue?.((evt) => {
       if (!evt?.agentId || typeof evt.text !== 'string' || !evt.text.trim()) return;
       const { agents, enqueueMessage } = useStore.getState();
       if (!agents.some((a) => a.id === evt.agentId)) return;
@@ -1146,7 +1146,7 @@ export function useHive(config: HarnessConfig | null): void {
 
     // The typed `onContextTrigger` arrives with the main-process/preload change
     // that emits it; access it defensively so this lands independently of that.
-    const off = (window.cth as unknown as {
+    const off = (window.apex as unknown as {
       onContextTrigger?: (
         cb: (p: { action: 'compact' | 'clear'; rule: ContextRule }) => void
       ) => () => void;
@@ -1159,7 +1159,7 @@ export function useHive(config: HarnessConfig | null): void {
     // it switches over. Treat it as the default compact rule so behaviour is
     // continuous across that landing. Harmless if both fire — the dedupe above
     // drops the duplicate.
-    const offLegacy = window.cth.onAutoCompact(
+    const offLegacy = window.apex.onAutoCompact(
       () => fire('compact', DEFAULT_CONTEXT_TRIGGER.compact)
     );
 
@@ -1188,12 +1188,12 @@ export function useHive(config: HarnessConfig | null): void {
       const a = useStore.getState().agents.find((x) => x.ptyId === deadId);
       if (!a) return;
       try {
-        const cfg = await window.cth.getConfig();
+        const cfg = await window.apex.getConfig();
         // Isolated agents run inside their worktree (a.cwd is the base repo); re-enter
         // it if it still exists, else fall back to the base cwd — same as restoreTeam.
         let cwd = a.cwd;
-        if (a.worktreePath && (await window.cth.gitIsRepo(a.worktreePath))) cwd = a.worktreePath;
-        await window.cth.killPty(deadId);
+        if (a.worktreePath && (await window.apex.gitIsRepo(a.worktreePath))) cwd = a.worktreePath;
+        await window.apex.killPty(deadId);
         // Soft-reset the pooled xterm in place (no-op if none): re-arm input and
         // clear the stale frame so the revived TUI paints clean — like the button.
         resetTerminal(deadId);
@@ -1212,7 +1212,7 @@ export function useHive(config: HarnessConfig | null): void {
         const entry = acquireTerminal(deadId);
         let cols = 100, rows = 30;
         try { entry.fit.fit(); cols = entry.term.cols; rows = entry.term.rows; } catch { /* host not sized yet */ }
-        const res = await window.cth.spawnPty({
+        const res = await window.apex.spawnPty({
           id: deadId,
           cwd,
           command: exe,
@@ -1240,7 +1240,7 @@ export function useHive(config: HarnessConfig | null): void {
       }
     };
 
-    return window.cth.onPowerResume?.((e) => {
+    return window.apex.onPowerResume?.((e) => {
       const dead = Array.isArray(e?.dead) ? e.dead : [];
       if (!dead.length) return; // healthy wake — nothing wedged, no-op
       for (const id of dead) void revive(id);

@@ -1,4 +1,4 @@
-# Munder Difflin — Design System
+# Apex — Design System
 
 > The aesthetic is **Animal Crossing × Earthbound × SNES menu UI**. Pixel-snapped, chunky, friendly. Every UI element should feel like it could appear in a Nintendo game from 1995–2005. This document is canonical: any new component must derive from these tokens.
 
@@ -36,7 +36,7 @@
 
 ## 3. Color system
 
-All colors specified in `#RRGGBB`. Token names use a `--cth-<category>-<weight>` pattern (CSS variables) and a parallel TypeScript `tokens.colors.<category>.<weight>` (objects).
+All colors specified in `#RRGGBB`. Token names use a `--apex-<category>-<weight>` pattern (CSS variables) and a parallel TypeScript `tokens.colors.<category>.<weight>` (objects).
 
 ### 3.1 Base (panels, floors, surfaces)
 

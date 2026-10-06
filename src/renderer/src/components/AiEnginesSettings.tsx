@@ -24,7 +24,8 @@ const BACKENDS: Array<{ id: string; label: string; envVar: string }> = [
   { id: 'openai', label: 'OpenAI', envVar: 'OPENAI_API_KEY' },
   { id: 'google', label: 'Google · Gemini', envVar: 'GEMINI_API_KEY' },
   { id: 'openrouter', label: 'OpenRouter', envVar: 'OPENROUTER_API_KEY' },
-  { id: 'groq', label: 'Groq', envVar: 'GROQ_API_KEY' }
+  { id: 'groq', label: 'Groq', envVar: 'GROQ_API_KEY' },
+  { id: 'mantle', label: 'Mantle · Bedrock gateway', envVar: 'MANTLE_API_KEY' }
 ];
 
 /** CLI engines that take a per-provider local base-URL + default model. `hint`
@@ -39,26 +40,26 @@ const CLIS: Array<{ id: AgentProvider; label: string; hint: string }> = [
 const inputStyle: CSSProperties = {
   width: '100%',
   padding: '6px 8px 4px',
-  background: 'var(--cth-paper-100)',
+  background: 'var(--apex-paper-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)',
   fontSize: 13,
-  color: 'var(--cth-ink-900)',
+  color: 'var(--apex-ink-900)',
   outline: 'none'
 };
 const labelStyle: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
+  fontFamily: 'var(--apex-font-display)',
   fontSize: 8,
   lineHeight: '12px',
-  color: 'var(--cth-ink-700)',
+  color: 'var(--apex-ink-700)',
   textTransform: 'uppercase'
 };
 const headStyle: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 2
+  fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+  color: 'var(--apex-ink-500)', textTransform: 'uppercase', marginBottom: 2
 };
-const linkStyle: CSSProperties = { color: 'var(--cth-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
+const linkStyle: CSSProperties = { color: 'var(--apex-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
 
 export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
   const { t } = useTranslation();
@@ -78,6 +79,8 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
   const [models, setModels] = useState<Partial<Record<AgentProvider, string>>>(
     config.providerDefaultModels ?? {}
   );
+  // Mantle gateway base URL (non-secret). Empty = the default gateway.
+  const [mantleBaseUrl, setMantleBaseUrl] = useState(config.mantleBaseUrl ?? '');
 
   // Reseed set/not-set flags on mount (write-only — only the boolean is fetched).
   useEffect(() => {
@@ -85,7 +88,7 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
     (async () => {
       const out: Record<string, boolean> = {};
       for (const b of BACKENDS) {
-        try { out[b.id] = await window.cth.providerKeyHas(b.id); } catch { out[b.id] = false; }
+        try { out[b.id] = await window.apex.providerKeyHas(b.id); } catch { out[b.id] = false; }
       }
       if (alive) setHasKey(out);
     })();
@@ -96,7 +99,7 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
     const key = (draftKey[backend] ?? '').trim();
     if (!key) return;
     try {
-      const r = await window.cth.providerKeySet({ backend, key });
+      const r = await window.apex.providerKeySet({ backend, key });
       if (r.ok) {
         setHasKey((s) => ({ ...s, [backend]: true }));
         setDraftKey((s) => ({ ...s, [backend]: '' }));
@@ -108,7 +111,7 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
   };
   const clearKey = async (backend: string) => {
     try {
-      await window.cth.providerKeyClear(backend);
+      await window.apex.providerKeyClear(backend);
       setHasKey((s) => ({ ...s, [backend]: false }));
       setNote((s) => ({ ...s, [backend]: t('aiEngines.cleared') }));
       // OpenAI key gates Talk — clearing it disables Talk; reflect that immediately.
@@ -119,19 +122,24 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
   const saveBaseUrl = async (id: AgentProvider, value: string) => {
     const next = { ...baseUrls, [id]: value.trim() || undefined };
     setBaseUrls(next);
-    try { await window.cth.updateConfig({ providerBaseUrls: next }); } catch { /* noop */ }
+    try { await window.apex.updateConfig({ providerBaseUrls: next }); } catch { /* noop */ }
   };
   const saveModel = async (id: AgentProvider, value: string) => {
     const next = { ...models, [id]: value.trim() || undefined };
     setModels(next);
-    try { await window.cth.updateConfig({ providerDefaultModels: next }); } catch { /* noop */ }
+    try { await window.apex.updateConfig({ providerDefaultModels: next }); } catch { /* noop */ }
+  };
+  const saveMantleBaseUrl = async (value: string) => {
+    const v = value.trim();
+    setMantleBaseUrl(v);
+    try { await window.apex.updateConfig({ mantleBaseUrl: v || undefined }); } catch { /* noop */ }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <div style={headStyle}>{t('aiEngines.providers')}</div>
-        <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '18px' }}>
+        <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '18px' }}>
           {t('aiEngines.providersDesc')}
         </div>
       </div>
@@ -158,7 +166,7 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
                 <PixelButton variant="secondary" size="sm" onClick={() => clearKey(b.id)}>{t('common.delete')}</PixelButton>
               )}
             </div>
-            {note[b.id] && <div style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{note[b.id]}</div>}
+            {note[b.id] && <div style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{note[b.id]}</div>}
           </div>
         ))}
       </div>
@@ -188,17 +196,32 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
           </div>
         ))}
         {/* Local-setup guides (ondev-c part-3) — link the two how-to blogs. */}
-        <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '17px' }}>
+        {/* Mantle gateway (mantle.ts): base URL for the OpenCode `mantle` provider
+            block. Hint + placeholder are technical endpoint data — kept English. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={labelStyle}>Mantle · Bedrock gateway base-URL</label>
+          <input
+            placeholder="https://bedrock-mantle.us-east-1.api.aws/v1 (default)"
+            defaultValue={mantleBaseUrl}
+            onBlur={(e) => saveMantleBaseUrl(e.target.value)}
+            style={inputStyle}
+          />
+          <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '17px' }}>
+            Save the Mantle key above, then hire OpenCode with a <span style={{ fontFamily: 'var(--apex-font-ui)' }}>mantle/…</span> model
+            (e.g. <span style={{ fontFamily: 'var(--apex-font-ui)' }}>mantle/deepseek.v3.2</span> in OpenCode&apos;s default-model field).
+          </div>
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '17px' }}>
           {t('aiEngines.runningOpenModels')}{' '}
           <a
             href={OSS_BLOG_LINKS.openModels}
-            onClick={(e) => { e.preventDefault(); void window.cth.openExternal(OSS_BLOG_LINKS.openModels); }}
+            onClick={(e) => { e.preventDefault(); void window.apex.openExternal(OSS_BLOG_LINKS.openModels); }}
             style={linkStyle}
           >{t('aiEngines.runOnOpenModels')}</a>
           {' '}·{' '}
           <a
             href={OSS_BLOG_LINKS.macMini}
-            onClick={(e) => { e.preventDefault(); void window.cth.openExternal(OSS_BLOG_LINKS.macMini); }}
+            onClick={(e) => { e.preventDefault(); void window.apex.openExternal(OSS_BLOG_LINKS.macMini); }}
             style={linkStyle}
           >{t('aiEngines.setUpMacMini')}</a>.
         </div>
@@ -206,8 +229,8 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
 
       {/* Unsandboxed-in-auto caveat (Pam guardrail #6) */}
       <div style={{
-        fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '17px',
-        padding: 8, boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', background: 'var(--cth-paper-100)'
+        fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '17px',
+        padding: 8, boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', background: 'var(--apex-paper-100)'
       }}>
         {t('aiEngines.autoModeCaveat')}
       </div>

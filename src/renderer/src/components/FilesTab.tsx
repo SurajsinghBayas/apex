@@ -47,11 +47,11 @@ export function FilesTab({ cwd }: FilesTabProps) {
   };
 
   return (
-    <div style={{ flex: 1, minWidth: 0, height: '100%', minHeight: 0, display: 'flex', background: 'var(--cth-paper-100)' }}>
+    <div style={{ flex: 1, minWidth: 0, height: '100%', minHeight: 0, display: 'flex', background: 'var(--apex-paper-100)' }}>
       <div style={{
         width: treeWidth, flexShrink: 0,
         height: '100%', minHeight: 0, overflow: 'hidden',
-        borderRight: '1px solid var(--cth-ink-700)'
+        borderRight: '1px solid var(--apex-ink-700)'
       }}>
         <FileTree
           root={cwd}
@@ -82,7 +82,7 @@ export function FilesTab({ cwd }: FilesTabProps) {
         }}
         style={{
           width: 4, cursor: 'ew-resize', flexShrink: 0,
-          background: 'var(--cth-ink-300)'
+          background: 'var(--apex-ink-300)'
         }}
       />
       <div style={{ flex: 1, minWidth: 0, minHeight: 0 }}>

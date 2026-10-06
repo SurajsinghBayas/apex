@@ -11,7 +11,7 @@ import { useResolvedGodName } from '@/hooks/useResolvedGodName';
  * the persisted name directly, the same way useHive.ts's spawn effect does,
  * rather than assuming the default.
  */
-export function MichaelBooting() {
+export function LegendBooting() {
   const godName = useResolvedGodName();
   return (
     <div style={{
@@ -33,8 +33,8 @@ export function MichaelBooting() {
                   style={{
                     width: 14, height: 14,
                     background: '#6E1423',
-                    boxShadow: 'var(--cth-shadow-hard)',
-                    animation: 'cth-blink 1s steps(1, end) infinite',
+                    boxShadow: 'var(--apex-shadow-hard)',
+                    animation: 'apex-blink 1s steps(1, end) infinite',
                     animationDelay: `${i * 0.2}s`
                   }}
                 />
@@ -42,7 +42,7 @@ export function MichaelBooting() {
             </div>
             <p style={{
               margin: 0, fontSize: 13, lineHeight: '20px', textAlign: 'center',
-              color: 'var(--cth-ink-700)'
+              color: 'var(--apex-ink-700)'
             }}>
               {godName} is settling into the corner office and getting the floor
               ready. Hang tight…

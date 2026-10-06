@@ -3,7 +3,7 @@ import { useStore, selectedAgent } from '@/store/store';
 import { startMockLoop, stopMockLoop } from '@/store/mockEvents';
 import type { HarnessConfig } from '@/store/config';
 import { DEFAULT_ORG_TRIGGER } from '@shared/triggers';
-import { OfficeFloor } from '@/scene/office/OfficeFloor';
+import { ApexWorkspace } from '@/scene/ApexWorkspace';
 import { useHive } from '@/hooks/useHive';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
 import { useGodNameSync } from '@/i18n/useGodNameSync';
@@ -13,7 +13,7 @@ import { MemoryPanel } from '@/components/MemoryPanel';
 import { AgentDetailPanel } from '@/components/AgentDetailPanel';
 import { AgentStrip } from '@/components/AgentStrip';
 import { AddAgentModal } from '@/components/AddAgentModal';
-import { MichaelBooting } from '@/components/MichaelBooting';
+import { LegendBooting } from '@/components/LegendBooting';
 import { OnboardingWizard } from '@/components/OnboardingWizard';
 import { HivePicker } from '@/components/HivePicker';
 import { QuitWarningModal, type ClosingTimeState } from '@/components/QuitWarningModal';
@@ -65,15 +65,15 @@ export function App() {
   // the hive we just chose. Also set true on onboarding completion (below).
   const [hiveOpened, setHiveOpened] = useState<boolean>(() => {
     try {
-      if (window.localStorage.getItem('cth.skipHivePickerOnce')) {
-        window.localStorage.removeItem('cth.skipHivePickerOnce');
+      if (window.localStorage.getItem('apex.skipHivePickerOnce')) {
+        window.localStorage.removeItem('apex.skipHivePickerOnce');
         return true;
       }
     } catch { /* localStorage unavailable — show the picker */ }
     return false;
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  /** Which tab Settings opens on. Set by a `cth:open-settings` deep link, reset
+  /** Which tab Settings opens on. Set by a `apex:open-settings` deep link, reset
    *  to undefined (→ General) whenever the modal is opened the normal way. */
   const [settingsSection, setSettingsSection] = useState<SettingsSection | undefined>(undefined);
   const [quitWarn, setQuitWarn] = useState<{ ptyCount: number } | null>(null);
@@ -84,21 +84,21 @@ export function App() {
   // local to App, so a nested control (e.g. "set it now" beside a disabled Talk
   // button) has no path to it without threading a prop through every layer
   // between; a window event keeps that plumbing out of the components in
-  // between, matching the existing `cth:` CustomEvent convention.
+  // between, matching the existing `apex:` CustomEvent convention.
   useEffect(() => {
     const onOpenSettings = (e: Event): void => {
       const section = (e as CustomEvent<{ section?: SettingsSection }>).detail?.section;
       setSettingsSection(section);
       setSettingsOpen(true);
     };
-    window.addEventListener('cth:open-settings', onOpenSettings);
-    return () => window.removeEventListener('cth:open-settings', onOpenSettings);
+    window.addEventListener('apex:open-settings', onOpenSettings);
+    return () => window.removeEventListener('apex:open-settings', onOpenSettings);
   }, []);
 
   // Initial config load
   useEffect(() => {
     let cancelled = false;
-    window.cth.getConfig().then(c => {
+    window.apex.getConfig().then(c => {
       if (cancelled) return;
       setConfig(c);
       // Mirror the Free Flow flag into the store so the composer mic button shows
@@ -109,8 +109,8 @@ export function App() {
       // Groq key is set (Settings keeps this in sync on save).
       useStore.getState().setHasGroqKey(!!c.groqApiKey);
       // Mirror the active office theme so OfficeFloor renders it (gated on the
-      // tvShowOffices flag; off = always the office). Settings keeps this synced.
-      useStore.getState().setOfficeTheme(c.tvShowOffices ? (c.officeTheme ?? 'office') : 'office');
+      // tvShowOffices flag; off = the forest floor). Settings keeps this synced.
+      useStore.getState().setOfficeTheme(c.tvShowOffices ? (c.officeTheme ?? 'forest') : 'forest');
       // Mirror the triggers so Settings → Connections and the Command Center's
       // Triggers tab read one list, not two copies that drift — whichever surface
       // saves calls these same setters and the other repaints. No extra IPC: main
@@ -123,9 +123,9 @@ export function App() {
       useStore.getState().setOrgTrigger(withTriggers.orgTrigger ?? DEFAULT_ORG_TRIGGER);
     });
     // Mirror BYOK OpenAI key presence (boolean only; the key never leaves main) so the
-    // Realtime Michael voice toggle can gate on it. Lives in the secret broker, not
+    // Realtime Legend voice toggle can gate on it. Lives in the secret broker, not
     // config — so fetch it rather than derive from c.
-    window.cth.realtimeHasOpenAiKey().then(has => {
+    window.apex.realtimeHasOpenAiKey().then(has => {
       if (!cancelled) useStore.getState().setHasOpenAiKey(has);
     });
     return () => { cancelled = true; };
@@ -138,12 +138,12 @@ export function App() {
 
   // Config subscription — the copy loaded above would otherwise go stale the
   // moment anything saves a setting.
-  useEffect(() => window.cth.onConfigChanged(setConfig), []);
+  useEffect(() => window.apex.onConfigChanged(setConfig), []);
 
   // Quit warning subscription
-  useEffect(() => window.cth.onCloseRequested((info) => setQuitWarn(info)), []);
+  useEffect(() => window.apex.onCloseRequested((info) => setQuitWarn(info)), []);
 
-  // Shareable hires: a validated manifest arriving via the munderdifflin://
+  // Shareable hires: a validated manifest arriving via the apex://
   // deep link (or file import) pre-fills the Add-Agent modal. Never spawns by itself.
   const enqueuePendingHires = useStore(s => s.enqueuePendingHires);
   const closeAddAgentReview = () => {
@@ -151,13 +151,13 @@ export function App() {
     setAddAgentOpen(false);
   };
   useEffect(() => {
-    const unsub = window.cth.onHireImport?.((m) => {
+    const unsub = window.apex.onHireImport?.((m) => {
       enqueuePendingHires([m]);
       setAddAgentOpen(true);
     });
     // Pull anything that arrived before this subscription existed (cold-start
     // deep links; packaged renderers load too fast for push-on-load).
-    void window.cth.drainPendingHires?.().then((queued) => {
+    void window.apex.drainPendingHires?.().then((queued) => {
       if (queued && queued.length > 0) {
         enqueuePendingHires(queued);
         setAddAgentOpen(true);
@@ -165,31 +165,31 @@ export function App() {
     });
     return unsub;
   }, [enqueuePendingHires, setAddAgentOpen]);
-  useEffect(() => window.cth.onHireError?.((info) => {
+  useEffect(() => window.apex.onHireError?.((info) => {
     console.error('[hire] import failed:', info.error);
   }), []);
 
   // Closing-time progress: drives the quit dialog's "wrapping up" view. The
   // dialog stays up through the whole protocol; on 'complete' the main process
   // tears down and quits by itself moments later.
-  useEffect(() => window.cth.onClosingTime?.((ev) => {
+  useEffect(() => window.apex.onClosingTime?.((ev) => {
     if (ev.phase === 'cancelled') { setClosing(null); return; }
     setClosing({ phase: ev.phase, acked: ev.acked, total: ev.total });
     if (ev.phase === 'started' || ev.phase === 'progress') setQuitWarn((w) => w ?? { ptyCount: 0 });
   }), []);
 
   const startClosingTime = async () => {
-    const res = await window.cth.startClosingTime();
+    const res = await window.apex.startClosingTime();
     if (!res.ok) setClosing({ phase: 'error', acked: 0, total: 0, error: res.error });
   };
   const cancelClosingTime = () => {
-    void window.cth.cancelClosingTime();
+    void window.apex.cancelClosingTime();
     setClosing(null);
   };
 
   // The hive: god-agent bootstrap, hook-driven avatars, idle-agent waking. Held
   // off until the user opens a hive in the launch picker (passing null no-ops the
-  // hook) so Michael doesn't boot against the current home while the user may be
+  // hook) so Legend doesn't boot against the current home while the user may be
   // about to switch to a different one.
   useHive(hiveOpened ? config : null);
 
@@ -202,12 +202,12 @@ export function App() {
 
   // Synthetic demo loop — CAGED (#5B). It must never animate alongside a live
   // hive (it would fire fake envelope handoffs and step seeded agents). Run it
-  // only as an explicit showcase (VITE_CTH_DEMO=1 in dev) or on a genuinely
+  // only as an explicit showcase (VITE_APEX_DEMO=1 in dev) or on a genuinely
   // empty floor, and stop it the instant the first real PTY agent appears
-  // (Michael always spawns, so in normal operation it effectively never runs).
+  // (Legend always spawns, so in normal operation it effectively never runs).
   useEffect(() => {
     if (!config?.onboardingComplete) return;
-    const DEMO = import.meta.env.DEV && import.meta.env.VITE_CTH_DEMO === '1';
+    const DEMO = import.meta.env.DEV && import.meta.env.VITE_APEX_DEMO === '1';
     const evaluate = () => {
       const hasLive = useStore.getState().agents.some((a) => a.ptyId);
       if (DEMO || !hasLive) startMockLoop();
@@ -224,7 +224,7 @@ export function App() {
   useEffect(() => {
     if (!config?.onboardingComplete) return;
     let cancelled = false;
-    window.cth.listPtys().then((list) => {
+    window.apex.listPtys().then((list) => {
       if (cancelled) return;
       useStore.getState().reconcileWithLivePtys(list.map((p) => p.id));
     }).catch(() => { /* ignore — keep restored agents as-is */ });
@@ -253,7 +253,7 @@ export function App() {
   }, []);
 
   if (!config) {
-    return <div style={{ width: '100vw', height: '100vh', background: 'var(--cth-cream-100)' }} />;
+    return <div style={{ width: '100vw', height: '100vh', background: 'var(--apex-cream-100)' }} />;
   }
 
   if (!config.onboardingComplete) {
@@ -274,7 +274,7 @@ export function App() {
       width: '100vw', height: '100vh',
       overflow: 'hidden'
     }}>
-      {/* rt-12: global fixed-overlay toast for voice-Michael completions ("Oscar
+      {/* rt-12: global fixed-overlay toast for voice-Legend completions ("Oscar
           finished X"). Self-positions bottom-right; renders null until one arrives. */}
       <CompletionToast />
       {/* v0.3.4: background-update toast ("restart to update"); renders null until
@@ -282,31 +282,31 @@ export function App() {
       <UpdateToast />
       {/* Title bar */}
       <div
-        className="cth-titlebar-drag"
+        className="apex-titlebar-drag"
         style={{
-          height: 36, minHeight: 36,
-          background: 'linear-gradient(180deg, var(--cth-cream-100) 0%, var(--cth-cream-200) 100%)',
-          borderBottom: '1px solid var(--cth-ink-300)',
+          height: 40, minHeight: 40,
+          background: 'var(--apex-cream-100)',
+          borderBottom: '1px solid var(--apex-cream-300)',
           display: 'flex',
           alignItems: 'center',
           paddingLeft: 96,
           paddingRight: 12,
-          gap: 12,
+          gap: 8,
           userSelect: 'none'
         }}
       >
         <img
           src={brandLogo}
-          alt="Munder Difflin"
+          alt="Apex"
           style={{ height: 20, width: 'auto', display: 'block' }}
         />
         {/* v0.3.7: the version is no longer inert text — it doubles as the
             update control (check / download / restart to update). */}
         <UpdateBadge />
         <span style={{
-          fontFamily: 'var(--cth-font-ui)',
+          fontFamily: 'var(--apex-font-ui)',
           fontSize: 13,
-          color: 'var(--cth-ink-500)'
+          color: 'var(--apex-ink-500)'
         }}>
           {config.autoMode ? 'auto mode on' : 'auto mode off'}
         </span>
@@ -314,60 +314,46 @@ export function App() {
             terminal header — and the theme darkens the whole app, terminals
             included (design/theme.ts + tokens.css dark block). */}
         <button
-          className="cth-titlebar-nodrag cth-tip"
+          className="apex-titlebar-nodrag apex-tip"
           onClick={() => {
             const next = toggleAppTheme();
-            // Tell every RUNNING program the theme flipped. xterm repaints its own
-            // cells, but a TUI that painted its panels with explicit colours keeps
-            // them until it redraws, which left OpenCode's boxes in the old palette
-            // until the agent restarted. Only programs that enabled DEC mode 2031
-            // are told, and it is every pooled terminal rather than the visible one,
-            // so a background agent is not stale when you switch to it.
             notifyThemeChangeAll(next === 'dark' ? 'dark' : 'light');
-            // Mirror into the harness config: every agent (re)spawned from now
-            // on gets the matching `theme` in its per-session Claude settings,
-            // so the TUI's truecolor palette fits the terminal. Scoped to
-            // harness agents — the user's global Claude theme is never touched.
-            void window.cth.updateConfig({ terminalTheme: next });
+            void window.apex.updateConfig({ terminalTheme: next });
           }}
           data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
           aria-label="Toggle dark mode"
           style={{
             marginLeft: 'auto',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 28, height: 28, padding: 0,
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            border: 'none', borderRadius: 2, cursor: 'pointer',
-            color: 'var(--cth-ink-900)', fontSize: 13, lineHeight: 1
+            width: 30, height: 30, padding: 0,
+            background: 'transparent',
+            border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
+            color: 'var(--apex-ink-500)', fontSize: 14, lineHeight: 1,
+            transition: 'background 120ms ease, color 120ms ease'
           }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--apex-cream-200)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--apex-ink-900)'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--apex-ink-500)'; }}
         >
           {appThemeNow === 'dark' ? '☀' : '☾'}
         </button>
-        {/* v0.3.4: the IDE button moved to agent level — every agent's header
-            (sidebar detail, god Command Center, fullscreen) carries it. */}
         <button
-          className="cth-titlebar-nodrag cth-settings-btn cth-tip"
+          className="apex-titlebar-nodrag apex-settings-btn apex-tip"
           onClick={() => { setSettingsSection(undefined); setSettingsOpen(true); }}
           data-tip="Settings"
           aria-label="Settings"
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 28, height: 28, padding: 0,
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            border: 'none', borderRadius: 2, cursor: 'pointer',
-            color: 'var(--cth-ink-900)'
+            width: 30, height: 30, padding: 0,
+            background: 'transparent',
+            border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
+            color: 'var(--apex-ink-500)',
+            transition: 'background 120ms ease, color 120ms ease'
           }}
         >
           <GearGlyph />
         </button>
-        {/* Fullscreen. The title bar is chrome, not canvas, so these two use
-            clean stroke icons rather than the 16x16 pixel set the rest of the UI
-            is drawn in — at 16-18px a pixel-grid glyph reads as a rendering
-            artifact next to the OS window controls, not as a style choice. */}
         <button
-          className="cth-titlebar-nodrag cth-tip"
+          className="apex-titlebar-nodrag apex-tip"
           onClick={() => {
             if (fullscreenAgentId) { useStore.getState().setFullscreen(null); return; }
             const all = useStore.getState().agents;
@@ -380,11 +366,11 @@ export function App() {
           aria-label="Toggle focus mode"
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 28, height: 28, padding: 0,
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            border: 'none', borderRadius: 2, cursor: 'pointer',
-            color: 'var(--cth-ink-900)'
+            width: 30, height: 30, padding: 0,
+            background: 'transparent',
+            border: 'none', borderRadius: 'var(--apex-radius-md)', cursor: 'pointer',
+            color: 'var(--apex-ink-500)',
+            transition: 'background 120ms ease, color 120ms ease'
           }}
         >
           {fullscreenAgentId ? <CollapseGlyph /> : <ExpandGlyph />}
@@ -395,13 +381,14 @@ export function App() {
       <div style={{
         flex: 1, minHeight: 0,
         display: 'flex',
-        padding: 16,
-        gap: 0
+        padding: 10,
+        gap: 0,
+        background: 'var(--apex-cream-50)'
       }}>
         <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative' }}>
-          <OfficeFloor />
+          <ApexWorkspace />
           <MemoryPanel />
-          {agentCount === 0 && godStatus === 'booting' && <MichaelBooting />}
+          {agentCount === 0 && godStatus === 'booting' && <LegendBooting />}
           {agentCount === 0 && godStatus !== 'booting' && (
             <div style={{
               position: 'absolute', inset: 0,
@@ -445,10 +432,10 @@ export function App() {
               justifyContent: 'center', alignItems: 'center', gap: 12
             }}>
               <div style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
-                color: 'var(--cth-ink-500)'
+                fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px',
+                color: 'var(--apex-ink-500)'
               }}>WAKING THE FLOOR</div>
-              <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--cth-ink-700)' }}>
+              <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--apex-ink-700)' }}>
                 {bootingGodName} is clocking in.<br />
                 The terminal will land here once he's seated.
               </p>
@@ -460,10 +447,10 @@ export function App() {
               justifyContent: 'center', alignItems: 'center', gap: 12
             }}>
               <div style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
-                color: 'var(--cth-ink-500)'
+                fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px',
+                color: 'var(--apex-ink-500)'
               }}>NO AGENT SELECTED</div>
-              <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--cth-ink-700)' }}>
+              <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--apex-ink-700)' }}>
                 Spawn an agent from the strip below.<br />
                 The terminal and command bar will land here.
               </p>
@@ -501,10 +488,10 @@ export function App() {
           closing={closing}
           onCancel={() => {
             if (closing) cancelClosingTime();
-            window.cth.cancelClose();
+            window.apex.cancelClose();
             setQuitWarn(null);
           }}
-          onConfirm={async () => { await window.cth.confirmClose(); }}
+          onConfirm={async () => { await window.apex.confirmClose(); }}
           onClosingTime={startClosingTime}
         />
       )}

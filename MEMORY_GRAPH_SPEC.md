@@ -1,6 +1,6 @@
 # Memory Graph Visualization — Spec (Phase 1)
 
-**Feature #8** of the Munder Difflin harness roadmap · author: Jim · branch `feature/memory-graph`
+**Feature #8** of the Apex harness roadmap · author: Jim · branch `feature/memory-graph`
 **Status:** awaiting god sign-off. No component code is written yet — this document is the contract for Phase 2.
 
 ---
@@ -22,9 +22,9 @@ Everything comes from the existing preload bridge — **no new IPC handlers, no 
 | Source | Signature (already in `src/preload/index.ts`) | Used for |
 |---|---|---|
 | Roster | `useStore((s) => s.agents)` → `Agent[]` | Agent nodes (id, name, accent, character, status, isGod) |
-| Registry | `window.cth.hiveRegistry()` → `HiveRegistry` | Fallback roster + `godId` + lastSeen, if store is thin |
-| Message log | `window.cth.hiveLog(200)` → `LogEntry[]` | Message edges (`kind:'message'`, `from`, `to`, `act`, `subject`) |
-| Per-agent memory | `window.cth.hiveMemory(id)` → `string` (raw markdown) | Topic nodes + agent↔topic edges |
+| Registry | `window.apex.hiveRegistry()` → `HiveRegistry` | Fallback roster + `godId` + lastSeen, if store is thin |
+| Message log | `window.apex.hiveLog(200)` → `LogEntry[]` | Message edges (`kind:'message'`, `from`, `to`, `act`, `subject`) |
+| Per-agent memory | `window.apex.hiveMemory(id)` → `string` (raw markdown) | Topic nodes + agent↔topic edges |
 
 ### 2.1 Shapes we rely on
 
@@ -62,7 +62,7 @@ type GraphNode =
   | { kind: 'pseudo'; id: 'broadcast' | 'human'; label: string };
 ```
 
-- **Agent nodes (primary, always on).** Square tile, filled with the agent's `--cth-<accent>` colour, hard 2px ink-900 offset shadow (DESIGN.md neo-brutalist). God is larger (1.4×) and gets a double border. Node size scales gently with **degree** (message count) so the busiest agents read as hubs.
+- **Agent nodes (primary, always on).** Square tile, filled with the agent's `--apex-<accent>` colour, hard 2px ink-900 offset shadow (DESIGN.md neo-brutalist). God is larger (1.4×) and gets a double border. Node size scales gently with **degree** (message count) so the busiest agents read as hubs.
 - **Topic nodes (secondary, toggleable — default OFF).** Small cream-200 squares with an ink-700 hairline border, VT323 label. Only shown when the "topics" toggle is on, to avoid overwhelming the default view.
 - **Pseudo nodes** (`broadcast`, `human`): ink-300 / lemon, visually subdued, never navigable.
 
@@ -98,7 +98,7 @@ Memory files are structured markdown (verified against live `agents/*/memory.md`
 3. Count how many **distinct agents** mention each candidate. Keep candidates mentioned by **≥ 2 agents** (shared knowledge is the interesting signal; an agent's solo notes aren't a "hive topic"). This naturally bounds the topic-node count.
 4. Cap at the **top N = 24** topics by agent-count to keep the graph legible; surface the cap in the UI ("showing 24 of M topics") — never silently truncate.
 
-This is heuristic, not semantic. **Note:** MemPalace (`window.cth.searchMemory`) is the *semantic* memory; we are intentionally not using it for topic nodes in v1 because it returns ranked snippets for a query, not an enumerable topic set. A v2 could derive topic clusters from MemPalace — listed in §11.
+This is heuristic, not semantic. **Note:** MemPalace (`window.apex.searchMemory`) is the *semantic* memory; we are intentionally not using it for topic nodes in v1 because it returns ranked snippets for a query, not an enumerable topic set. A v2 could derive topic clusters from MemPalace — listed in §11.
 
 ---
 
@@ -129,7 +129,7 @@ Render the graph as inline SVG inside the panel: `<line>`/`<polyline>` edges wit
 | Scale fit | Perfect for < 100 nodes / < 200 edges (our actual size) | Built for 1000s of sprites — overkill here |
 | Interaction | **Native DOM** `onClick`/`onMouseEnter` per node → zero hit-testing code | Manual `eventMode`/hit-area wiring on every object |
 | Text labels | Crisp, free, reflowable `<text>` | `Text`/`BitmapText` objects, manual layout, blurry under camera zoom |
-| Theming | `--cth-cream/ink` CSS vars used directly | Must convert tokens to `0x` numbers (`hexToNumber`), no live CSS theming |
+| Theming | `--apex-cream/ink` CSS vars used directly | Must convert tokens to `0x` numbers (`hexToNumber`), no live CSS theming |
 | Lifecycle | None — React owns the DOM | `Application` create/`Ticker`/`safeDestroy` teardown (see `OfficeFloor.tsx`'s 700+ lines of lifecycle care) |
 | Tooltips | Plain HTML overlay | Needs an HTML overlay *anyway* |
 | Aesthetic | Square nodes + hard offset shadows + pixel fonts → fully on-brand | Same look achievable, more code |
@@ -160,10 +160,10 @@ Tooltips and the navigate-to-memory hook are the two requirements called out in 
 ## 9. Visual design (DESIGN.md tokens)
 
 - Container: `PixelPanel` (`variant="inset"`), same `Section`/`Scroll` primitives already used by the other tabs.
-- Canvas background: `--cth-paper-100`; a faint 32px dotted grid (echoes the tile grid) in `--cth-ink-100`.
-- Agent node fill: `--cth-<accent>`; border `--cth-ink-900` 2px; offset shadow `2px 2px 0 --cth-ink-900`. God: 1.4× size + double border.
+- Canvas background: `--apex-paper-100`; a faint 32px dotted grid (echoes the tile grid) in `--apex-ink-100`.
+- Agent node fill: `--apex-<accent>`; border `--apex-ink-900` 2px; offset shadow `2px 2px 0 --apex-ink-900`. God: 1.4× size + double border.
 - Status: a 1px ring in the `status-<kind>` colour (idle/thinking/working/blocked/success) so liveness reads at a glance.
-- Topic node: `--cth-cream-200` fill, `--cth-ink-700` hairline, VT323 label `--cth-ink-700`.
+- Topic node: `--apex-cream-200` fill, `--apex-ink-700` hairline, VT323 label `--apex-ink-700`.
 - Edges: message palette per act (mirror `MessageEnvelope.tsx`); topic edges = ink-300 dashed.
 - Labels: Pixelify Sans 12–13px for agent names; VT323 for topics/paths. Never bold (DESIGN.md rule — emphasise with colour).
 - Legend: a compact key (node kinds, act colours) in a corner, collapsible.

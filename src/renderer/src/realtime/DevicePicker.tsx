@@ -1,8 +1,8 @@
 /**
- * Realtime Michael — microphone & speaker device picker (card rt-8, Phase 1).
+ * Realtime Legend — microphone & speaker device picker (card rt-8, Phase 1).
  *
  * Lets the user choose WHICH microphone the voice loop captures and WHICH speaker
- * it plays Michael's voice through. Selections are held in the realtime session
+ * it plays Legend's voice through. Selections are held in the realtime session
  * store via `setDeviceId()` / `setOutputDeviceId()` (see session.ts): the mic is
  * applied on the next connect() (getUserMedia `{ deviceId: { exact } }`), the
  * speaker is applied immediately to the live `<audio>` sink via `setSinkId()` (and
@@ -18,7 +18,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useRealtimeMichael } from './session';
+import { useRealtimeLegend } from './session';
 import { useStore } from '@/store/store';
 
 interface AudioDevice {
@@ -44,24 +44,24 @@ async function listDevices(kind: 'audioinput' | 'audiooutput'): Promise<AudioDev
 }
 
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
+  fontFamily: 'var(--apex-font-display)',
   fontSize: 8,
   lineHeight: '12px',
-  color: 'var(--cth-ink-500)',
+  color: 'var(--apex-ink-500)',
   textTransform: 'uppercase'
 };
 const selectStyle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-mono)',
+  fontFamily: 'var(--apex-font-mono)',
   fontSize: 12,
   padding: '6px 8px',
-  border: '2px solid var(--cth-ink-300)',
-  background: 'var(--cth-paper-100)',
-  color: 'var(--cth-ink-900)'
+  border: '2px solid var(--apex-ink-300)',
+  background: 'var(--apex-paper-100)',
+  color: 'var(--apex-ink-900)'
 };
 
 export function RealtimeDevicePicker(): React.ReactElement {
   const { t } = useTranslation();
-  const { deviceId, setDeviceId, outputDeviceId, setOutputDeviceId } = useRealtimeMichael();
+  const { deviceId, setDeviceId, outputDeviceId, setOutputDeviceId } = useRealtimeLegend();
   const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'the orchestrator';
   const [mics, setMics] = useState<AudioDevice[]>([]);
   const [speakers, setSpeakers] = useState<AudioDevice[]>([]);
@@ -125,7 +125,7 @@ export function RealtimeDevicePicker(): React.ReactElement {
       )}
 
       {!labelled && (
-        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
           {t('devicePicker.namesHint')}
         </span>
       )}

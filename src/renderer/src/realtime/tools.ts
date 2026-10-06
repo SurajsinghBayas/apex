@@ -1,8 +1,8 @@
 /**
- * Realtime Michael — read-tools (rt-4, Realtime Michael Phase 1).
+ * Realtime Legend — read-tools (rt-4, Realtime Legend Phase 1).
  *
  * The real function-tools that replace rt-2's placeholder no-op. Each one is a
- * thin, READ-ONLY wrapper over a window.cth bridge that already powers the office
+ * thin, READ-ONLY wrapper over a window.apex bridge that already powers the office
  * floor UI, formatted as short spoken prose — a TTS voice reads these aloud, so
  * there is no markdown, no bullet characters, and no asterisks. Phase 1 is
  * read-only by construction: there is not a single mutating call in this file
@@ -68,7 +68,7 @@ function clip(s: string, n: number): string {
 }
 
 /** The trailing folder name of a path — speech-friendly (the persona avoids
- *  reading full file paths aloud unless asked). e.g. /a/b/cth-voice-tools → cth-voice-tools. */
+ *  reading full file paths aloud unless asked). e.g. /a/b/apex-voice-tools → apex-voice-tools. */
 function shortDir(p: string): string {
   const parts = (p || '').replace(/\/+$/, '').split('/').filter(Boolean);
   return parts.length ? parts[parts.length - 1] : p;
@@ -119,7 +119,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const reg = await window.cth.hiveRegistry();
+          const reg = await window.apex.hiveRegistry();
           const entries = Object.entries(obj(reg.agents));
           if (!entries.length) return 'The hive has no registered agents yet.';
           const active = entries.filter(([, a]) => !obj(a).archived);
@@ -166,7 +166,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
         spoken(async () => {
           const a = obj(input);
           const filter = typeof a.status === 'string' ? a.status : null;
-          const raw = await window.cth.hiveTasks();
+          const raw = await window.apex.hiveTasks();
           const list = Array.isArray(obj(raw).tasks) ? (obj(raw).tasks as unknown[]) : [];
           if (!list.length) return 'The task board is empty.';
           const tasks = list.map(obj);
@@ -206,7 +206,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const snap = await window.cth.telemetrySnapshot();
+          const snap = await window.apex.telemetrySnapshot();
           const usage = Array.isArray(snap.usage) ? snap.usage : [];
           if (!usage.length) return 'No token usage has been recorded this session yet.';
           let totIn = 0;
@@ -240,7 +240,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const missions = await window.cth.listMissions();
+          const missions = await window.apex.listMissions();
           const list = Array.isArray(missions) ? missions : [];
           if (!list.length) return 'There are no scheduled missions configured.';
           const enabled = list.filter((m) => obj(m).enabled);
@@ -267,7 +267,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const c = await window.cth.getConfig();
+          const c = await window.apex.getConfig();
           // Hand-picked NON-SENSITIVE allowlist. Never iterate the object — it
           // carries groqApiKey, slack/webhook tokens, and signing secrets. Read
           // through obj() so the renderer's HarnessConfig mirror can lag the main
@@ -324,7 +324,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
           // agents), the board, and tasks — works with or without the semantic
           // memory CLI, so a query can never dead-end. Optionally narrow to one agent.
           const textFallback = async (q: string, onlyAgent?: string): Promise<string> => {
-            const res = await window.cth.textSearch(q);
+            const res = await window.apex.textSearch(q);
             if (!res.ok || !res.results.length) return '';
             let hits = res.results;
             if (onlyAgent) hits = hits.filter((r) => r.source.startsWith(`${onlyAgent}/`) || r.source === onlyAgent);
@@ -341,11 +341,11 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
 
           // query + agentId → search WITHIN one agent (semantic wing first, then text).
           if (query && agentId) {
-            const res = await window.cth.searchMemory(query, agentId);
+            const res = await window.apex.searchMemory(query, agentId);
             if (res.ok && res.output.trim()) return clip(res.output.trim(), 1600);
             const tf = await textFallback(query, agentId);
             if (tf) return clip(tf, 1600);
-            const mem = await window.cth.hiveMemory(agentId);
+            const mem = await window.apex.hiveMemory(agentId);
             const ql = query.toLowerCase();
             const matched = mem.split('\n').map((l) => l.trim()).filter((l) => l.toLowerCase().includes(ql)).slice(0, 8);
             if (matched.length) return clip(`From ${agentId}'s memory — ${matched.join(' ')}`, 1600);
@@ -356,7 +356,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
 
           // query alone → semantic across the whole palace, then text fallback across all agents.
           if (query) {
-            const res = await window.cth.searchMemory(query);
+            const res = await window.apex.searchMemory(query);
             if (res.ok && res.output.trim()) return clip(res.output.trim(), 1600);
             const tf = await textFallback(query);
             if (tf) return clip(tf, 1600);
@@ -365,12 +365,12 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
 
           // agentId alone → read that agent's notes directly (any agent, active OR archived).
           if (agentId) {
-            const mem = await window.cth.hiveMemory(agentId);
+            const mem = await window.apex.hiveMemory(agentId);
             return mem.trim() ? clip(mem.trim(), 1600) : `${agentId} has not recorded any memory yet.`;
           }
 
           // neither → status, but make clear search always works.
-          const status = await window.cth.memoryStatus();
+          const status = await window.apex.memoryStatus();
           const sem = status.active
             ? 'Semantic memory is active'
             : status.available
@@ -397,7 +397,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
         spoken(async () => {
           const a = obj(input);
           const want = typeof a.limit === 'number' && isFinite(a.limit) ? Math.max(1, Math.min(40, Math.round(a.limit))) : 12;
-          const log = await window.cth.hiveLog(want);
+          const log = await window.apex.hiveLog(want);
           const list = Array.isArray(log) ? log : [];
           if (!list.length) return 'There is no recorded hive activity yet.';
           const lines = list
@@ -446,12 +446,12 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
           };
 
           if (messageId) {
-            const found = await window.cth.hiveMessages({ id: messageId });
+            const found = await window.apex.hiveMessages({ id: messageId });
             if (!found.length) return `I couldn't find a message with id ${messageId}.`;
             return `That message — ${speakOne(found[0], true)}.`;
           }
 
-          const msgs = await window.cth.hiveMessages(agentId ? { agentId, limit } : { limit });
+          const msgs = await window.apex.hiveMessages(agentId ? { agentId, limit } : { limit });
           if (!msgs.length)
             return agentId ? `I don't see any messages in ${agentId}'s mailbox.` : 'There are no hive messages to read yet.';
           const scope = agentId ? `${agentId}'s mailbox` : 'the floor';
@@ -478,7 +478,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
           const a = obj(input);
           const want = str(a.agentId).trim().toLowerCase();
           if (!want) return 'Tell me which agent you mean.';
-          const dir = await window.cth.hiveAgentDirectory();
+          const dir = await window.apex.hiveAgentDirectory();
           const list = Array.isArray(dir.agents) ? dir.agents : [];
           const e =
             list.find((x) => x.id.toLowerCase() === want) ??
@@ -523,7 +523,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
         spoken(async () => {
           const a = obj(input);
           const includeArchived = a.includeArchived !== false;
-          const dir = await window.cth.hiveAgentDirectory();
+          const dir = await window.apex.hiveAgentDirectory();
           const all = Array.isArray(dir.agents) ? dir.agents : [];
           if (!all.length) return 'The hive has no registered agents.';
           const active = all.filter((e) => !e.archived);
@@ -560,7 +560,7 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const board = await window.cth.hiveBoard();
+          const board = await window.apex.hiveBoard();
           const text = despan(board || '');
           if (!text) return 'The board is empty right now.';
           return clip(text, 1800);
@@ -575,8 +575,8 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const dir = await window.cth.hiveAgentDirectory();
-          const tasksRaw = (await window.cth.hiveTasks()) as { tasks?: unknown } | null;
+          const dir = await window.apex.hiveAgentDirectory();
+          const tasksRaw = (await window.apex.hiveTasks()) as { tasks?: unknown } | null;
           const tasks = Array.isArray(tasksRaw?.tasks) ? (tasksRaw!.tasks as unknown[]).map(obj) : [];
           const rows = (Array.isArray(dir?.agents) ? (dir.agents as unknown[]) : [])
             .map(obj)
@@ -602,20 +602,20 @@ export function realtimeReadTools(): ReturnType<typeof tool>[] {
     tool({
       name: 'get_app_info',
       description:
-        'About the Munder Difflin app itself: the running version and the latest release notes (changelog). Use for "what version is this" or "what is new in this release".',
+        'About the Apex app itself: the running version and the latest release notes (changelog). Use for "what version is this" or "what is new in this release".',
       parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
       execute: () =>
         spoken(async () => {
-          const info = await window.cth.appInfo();
+          const info = await window.apex.appInfo();
           const notes = despan(info.changelog || '');
-          return `This is Munder Difflin version ${info.version}. ${notes ? `Latest release notes: ${clip(notes, 1600)}` : 'No release notes are bundled with this build.'}`;
+          return `This is Apex version ${info.version}. ${notes ? `Latest release notes: ${clip(notes, 1600)}` : 'No release notes are bundled with this build.'}`;
         }, 'app info')
     })
   ];
 }
 
 /**
- * A short, preloaded orientation Michael can open the session with — the hive
+ * A short, preloaded orientation Legend can open the session with — the hive
  * size, who god is, and how many tasks are in flight — so the first answer is
  * grounded without a tool round-trip. Best-effort: returns '' if reads fail, so
  * the caller can safely concatenate it onto the agent instructions.
@@ -627,8 +627,8 @@ export async function realtimeSessionSummary(): Promise<string> {
     // tool round-trips. Injected as the FIRST CONVERSATION ITEM (not into the
     // instructions), so the cached prompt prefix stays byte-stable.
     const [dir, tasksRaw] = await Promise.all([
-      window.cth.hiveAgentDirectory(),
-      window.cth.hiveTasks()
+      window.apex.hiveAgentDirectory(),
+      window.apex.hiveTasks()
     ]);
     const rows = (Array.isArray(dir?.agents) ? (dir.agents as unknown[]) : []).map(obj).filter((a) => !a.archived);
     const godRow = rows.find((a) => a.isGod === true);

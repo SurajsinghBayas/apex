@@ -71,7 +71,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
 
   const idle = agent.status === 'idle';
 
-  // Only the god/Michael agent gets the delegation toggle. Default OFF.
+  // Only the god/Legend agent gets the delegation toggle. Default OFF.
 
   // Files/images staged for the next message. Component-local: switching agents
   // remounts this component, so attachments are cleared on tab switch (drafts
@@ -91,7 +91,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
 
   // '+' button → OS picker (images group + all files).
   const pickFiles = async () => {
-    const res = await window.cth.attachFiles();
+    const res = await window.apex.attachFiles();
     if (res.ok) addAttachments(res.files);
   };
 
@@ -102,7 +102,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     const dropped = Array.from(e.dataTransfer?.files ?? []);
     if (!dropped.length) return;
     const atts = dropped
-      .map((f) => ({ path: window.cth.pathForFile(f), name: f.name }))
+      .map((f) => ({ path: window.apex.pathForFile(f), name: f.name }))
       .filter((a) => a.path);
     if (atts.length) addAttachments(atts);
   };
@@ -114,14 +114,14 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     const hasImage = items.some((it) => it.kind === 'file' && it.type.startsWith('image/'));
     if (hasImage) {
       e.preventDefault();
-      const res = await window.cth.saveClipboardImage();
+      const res = await window.apex.saveClipboardImage();
       if (res.ok) addAttachments([res.file]);
       return;
     }
     const files = Array.from(e.clipboardData?.files ?? []);
     if (files.length) {
       const atts = files
-        .map((f) => ({ path: window.cth.pathForFile(f), name: f.name }))
+        .map((f) => ({ path: window.apex.pathForFile(f), name: f.name }))
         .filter((a) => a.path);
       if (atts.length) {
         e.preventDefault();
@@ -147,7 +147,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     // compact commands reach an agent, and none of those is a person sending a
     // message. Past the isComposingKey guard in onKey, so an IME candidate
     // Enter never counts. (TELEMETRY.md → message_sent)
-    void window.cth.trackMessageSent('composer');
+    void window.apex.trackMessageSent('composer');
     setText('');
     setAttachments([]);
   };
@@ -198,33 +198,33 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
       onDrop={onDrop}
       style={{
         flexShrink: 0,
-        borderTop: '1px solid var(--cth-ink-700)',
-        background: 'var(--cth-cream-100)',
+        borderTop: '1px solid var(--apex-ink-700)',
+        background: 'var(--apex-cream-100)',
         display: 'flex',
         flexDirection: 'column',
         gap: 6,
         padding: 8,
-        boxShadow: dragOver ? 'inset 0 0 0 2px var(--cth-lilac)' : undefined
+        boxShadow: dragOver ? 'inset 0 0 0 2px var(--apex-lilac)' : undefined
       }}>
       {dragOver && (
         <span style={{
-          fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '12px',
-          color: 'var(--cth-ink-700)', textAlign: 'center'
+          fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '12px',
+          color: 'var(--apex-ink-700)', textAlign: 'center'
         }}>{t('queueComposer.dropToAttach')}</span>
       )}
       {/* Header: label, count, status, clear-all */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{
-          fontFamily: 'var(--cth-font-display)',
+          fontFamily: 'var(--apex-font-display)',
           fontSize: 9, lineHeight: '12px',
-          color: 'var(--cth-ink-700)'
+          color: 'var(--apex-ink-700)'
         }}>{t('queueComposer.queue')}</span>
         {queue.length > 0 && (
           <span style={{
             fontSize: 11, padding: '1px 6px 0',
-            background: 'var(--cth-cream-200)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-            fontFamily: 'var(--cth-font-ui)', color: 'var(--cth-ink-900)'
+            background: 'var(--apex-cream-200)',
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+            fontFamily: 'var(--apex-font-ui)', color: 'var(--apex-ink-900)'
           }}>{queue.length}</span>
         )}
         {statusHint && (
@@ -234,7 +234,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
               : statusHint}
             style={{
               fontSize: 12,
-              color: idle ? 'var(--cth-ink-700)' : 'var(--cth-ink-500)',
+              color: idle ? 'var(--apex-ink-700)' : 'var(--apex-ink-500)',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
             }}
           >{statusHint}</span>
@@ -258,8 +258,8 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
               : "Move the leftover text on this agent's prompt into this box so queued messages can be delivered"}
             style={{
               border: 'none', background: 'transparent', cursor: 'pointer', padding: 0,
-              fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-              color: 'var(--cth-ink-900)', textDecoration: 'underline'
+              fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+              color: 'var(--apex-ink-900)', textDecoration: 'underline'
             }}
           >{block === 'picker' ? t('queueComposer.closePicker') : t('queueComposer.recoverPrompt')}</button>
         )}
@@ -270,8 +270,8 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
             style={{
               marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap',
               border: 'none', background: 'transparent', cursor: 'pointer',
-              fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-              color: 'var(--cth-ink-500)'
+              fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+              color: 'var(--apex-ink-500)'
             }}
           >{t('queueComposer.clearAll')}</button>
         )}
@@ -300,7 +300,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
       {ffHint && (
         <span style={{
           fontSize: 12, lineHeight: '16px',
-          color: ff.error && !(ffMine && ff.status !== 'idle') ? 'var(--cth-coral)' : 'var(--cth-ink-500)',
+          color: ff.error && !(ffMine && ff.status !== 'idle') ? 'var(--apex-coral)' : 'var(--apex-ink-500)',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
         }}>{ffHint}</span>
       )}
@@ -316,10 +316,10 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
                 display: 'inline-flex', alignItems: 'center', gap: 4,
                 maxWidth: '100%',
                 padding: '2px 4px 2px 6px',
-                background: 'var(--cth-cream-200)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '16px',
-                color: 'var(--cth-ink-900)'
+                background: 'var(--apex-cream-200)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '16px',
+                color: 'var(--apex-ink-900)'
               }}
             >
               <Icon name="folder" />
@@ -331,7 +331,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
                 title={t('queueComposer.removeAttachment')}
                 style={{
                   flexShrink: 0, border: 'none', background: 'transparent', cursor: 'pointer',
-                  color: 'var(--cth-ink-500)', padding: 0,
+                  color: 'var(--apex-ink-500)', padding: 0,
                   display: 'inline-flex', alignItems: 'center'
                 }}
               >
@@ -347,7 +347,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <textarea
           dir={rtl ? 'auto' : undefined}
-          className="cth-input"
+          className="apex-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKey}
@@ -364,14 +364,14 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
             minHeight: composerLineHeight * 5 + 14,
             maxHeight: composerLineHeight * 18,
             padding: '6px 8px',
-            background: 'var(--cth-paper-100)',
+            background: 'var(--apex-paper-100)',
             border: 'none',
-            // Border lives in .cth-input so :focus can change it — an inline
+            // Border lives in .apex-input so :focus can change it — an inline
             // boxShadow here would outrank the stylesheet and the focus state
             // would silently never apply.
-            fontFamily: 'var(--cth-font-mono)',
+            fontFamily: 'var(--apex-font-mono)',
             fontSize: composerFontSize, lineHeight: `${composerLineHeight}px`,
-            color: 'var(--cth-ink-900)',
+            color: 'var(--apex-ink-900)',
             outline: 'none',
             boxSizing: 'border-box'
           }}
@@ -423,7 +423,7 @@ function useDeliveryPaused(agentId: string, active: boolean): boolean {
     if (!active) { setPaused(false); return; }
     let alive = true;
     const read = () => {
-      window.cth.controlSnapshot(agentId)
+      window.apex.controlSnapshot(agentId)
         .then((s) => { if (alive) setPaused(!!s?.autoDeliveryPaused); })
         .catch(() => { /* main not ready — assume not paused */ });
     };
@@ -475,12 +475,12 @@ function QueuedMessageRow(
     <div style={{
       display: 'flex', alignItems: 'flex-start', gap: 6,
       padding: '4px 6px',
-      background: 'var(--cth-paper-100)',
-      boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+      background: 'var(--apex-paper-100)',
+      boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
     }}>
       <span style={{
-        fontFamily: 'var(--cth-font-mono)', fontSize: 12,
-        color: 'var(--cth-ink-500)', lineHeight: '18px', flexShrink: 0
+        fontFamily: 'var(--apex-font-mono)', fontSize: 12,
+        color: 'var(--apex-ink-500)', lineHeight: '18px', flexShrink: 0
       }}>{`${index + 1}.`}</span>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <div
@@ -489,7 +489,7 @@ function QueuedMessageRow(
           title={expanded ? undefined : message.text}
           style={{
             fontSize: 12, lineHeight: '18px',
-            color: 'var(--cth-ink-900)',
+            color: 'var(--apex-ink-900)',
             whiteSpace: 'pre-wrap', wordBreak: 'break-word',
             ...(expanded
               // Cap the expanded body so one long message can't push the rest of
@@ -509,8 +509,8 @@ function QueuedMessageRow(
                 title={expanded ? t('queueComposer.collapse') : t('queueComposer.showFull')}
                 style={{
                   border: 'none', background: 'transparent', cursor: 'pointer', padding: 0,
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '16px',
-                  color: 'var(--cth-ink-500)', textDecoration: 'underline'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '16px',
+                  color: 'var(--apex-ink-500)', textDecoration: 'underline'
                 }}
               >{expanded ? t('queueComposer.seeLess') : t('queueComposer.seeMore')}</button>
             )}
@@ -520,13 +520,13 @@ function QueuedMessageRow(
                 title={t('queueComposer.sendNowTitle')}
                 style={{
                   border: 'none', background: 'transparent', cursor: 'pointer', padding: 0,
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '16px',
-                  color: 'var(--cth-ink-900)', textDecoration: 'underline'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '16px',
+                  color: 'var(--apex-ink-900)', textDecoration: 'underline'
                 }}
               >{t('queueComposer.sendNow')}</button>
             )}
             {paused && message.manual && (
-              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
                 {t('queueComposer.sendingWhenFree')}
               </span>
             )}
@@ -539,7 +539,7 @@ function QueuedMessageRow(
         style={{
           flexShrink: 0, border: 'none', background: 'transparent',
           cursor: 'pointer',
-          color: 'var(--cth-ink-500)', padding: 0,
+          color: 'var(--apex-ink-500)', padding: 0,
           display: 'inline-flex', alignItems: 'center'
         }}
       >
@@ -587,7 +587,7 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
     : transcribing ? t('queueComposer.transcribing')
     : t('queueComposer.ffTitle');
 
-  /** Same placement rule as RealtimeMichaelToggle's hint: prefer above (the
+  /** Same placement rule as RealtimeLegendToggle's hint: prefer above (the
    *  composer sits low in the panel), flip below only when there is no room, and
    *  clamp both axes so it can never hang off an edge. */
   const toggleHint = (e: ReactMouseEvent): void => {
@@ -626,7 +626,7 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
   const openKeySettings = (e: ReactMouseEvent): void => {
     e.stopPropagation();
     setHint(null);
-    window.dispatchEvent(new CustomEvent('cth:open-settings', { detail: { section: 'Voice' } }));
+    window.dispatchEvent(new CustomEvent('apex:open-settings', { detail: { section: 'Voice' } }));
   };
 
   return (
@@ -663,7 +663,7 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
             style={{
               border: 'none', background: 'none', padding: 0, cursor: 'pointer',
               display: 'inline-flex', alignItems: 'center',
-              color: 'var(--cth-ink-500)',
+              color: 'var(--apex-ink-500)',
               opacity: hintOpen ? 1 : 0.75
             }}
           >
@@ -679,15 +679,15 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
                 position: 'fixed', left: hint.left, top: hint.top, zIndex: 460,
                 width: HINT_W, padding: '10px 12px', boxSizing: 'border-box',
                 display: 'flex', flexDirection: 'column', gap: 7,
-                background: 'var(--cth-paper-100)',
-                boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
-                fontFamily: 'var(--cth-font-ui)', fontSize: 11, lineHeight: '15px',
-                color: 'var(--cth-ink-900)', textAlign: 'left', whiteSpace: 'normal'
+                background: 'var(--apex-paper-100)',
+                boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
+                fontFamily: 'var(--apex-font-ui)', fontSize: 11, lineHeight: '15px',
+                color: 'var(--apex-ink-900)', textAlign: 'left', whiteSpace: 'normal'
               }}
             >
               <span style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 9, letterSpacing: 0.5,
-                textTransform: 'uppercase', color: 'var(--cth-ink-500)'
+                fontFamily: 'var(--apex-font-display)', fontSize: 9, letterSpacing: 0.5,
+                textTransform: 'uppercase', color: 'var(--apex-ink-500)'
               }}>{t('queueComposer.ffSetupTitle')}</span>
 
               {/* Lead with the cost, because "add an API key" reads as "this will
@@ -701,15 +701,15 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
                   {t('queueComposer.ffCreateKey')}{' '}
                   <a
                     href="https://console.groq.com/keys"
-                    onClick={(e) => { e.preventDefault(); void window.cth.openExternal('https://console.groq.com/keys'); }}
-                    style={{ color: 'var(--cth-ink-900)' }}
+                    onClick={(e) => { e.preventDefault(); void window.apex.openExternal('https://console.groq.com/keys'); }}
+                    style={{ color: 'var(--apex-ink-900)' }}
                   >console.groq.com/keys</a>
                 </li>
                 <li>{t('queueComposer.ffPasteKey')}</li>
                 <li>{t('queueComposer.ffClickOrHold')}</li>
               </ol>
 
-              <span style={{ color: 'var(--cth-ink-500)' }}>
+              <span style={{ color: 'var(--apex-ink-500)' }}>
                 {t('queueComposer.ffHoldHint')}
               </span>
 
@@ -719,8 +719,8 @@ function FreeFlowButton({ agentId, hasGroqKey }: { agentId: string; hasGroqKey: 
                 style={{
                   border: 'none', background: 'none', padding: 0, cursor: 'pointer',
                   alignSelf: 'flex-start',
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 11, lineHeight: '15px',
-                  color: 'var(--cth-ink-900)', textDecoration: 'underline'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 11, lineHeight: '15px',
+                  color: 'var(--apex-ink-900)', textDecoration: 'underline'
                 }}
               >				{t('realtimeToggle.setItUpNow')}</button>
             </div>,

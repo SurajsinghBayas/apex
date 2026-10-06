@@ -14,7 +14,7 @@ export function AgentNameEditor({
   name,
   onCommit,
   uppercase = false,
-  fontSize = 'var(--cth-text-display-sm)'
+  fontSize = 'var(--apex-text-display-sm)'
 }: AgentNameEditorProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -87,10 +87,10 @@ export function AgentNameEditor({
         style={{
           width: '100%', minWidth: 0, height: 20, padding: '1px 4px', boxSizing: 'border-box',
           border: 'none', outline: 'none',
-          background: 'var(--cth-paper-100)',
-          boxShadow: `inset 0 0 0 1px var(--cth-${error ? 'coral' : 'ink-300'})`,
-          fontFamily: 'var(--cth-font-display)', fontSize,
-          color: 'var(--cth-ink-900)', textTransform: uppercase ? 'uppercase' : undefined
+          background: 'var(--apex-paper-100)',
+          boxShadow: `inset 0 0 0 1px var(--apex-${error ? 'coral' : 'ink-300'})`,
+          fontFamily: 'var(--apex-font-display)', fontSize,
+          color: 'var(--apex-ink-900)', textTransform: uppercase ? 'uppercase' : undefined
         }}
       />
     );
@@ -102,8 +102,8 @@ export function AgentNameEditor({
         onDoubleClick={(event) => { event.stopPropagation(); beginEditing(); }}
         title={`${name} — double-click to rename`}
         style={{
-          fontFamily: 'var(--cth-font-display)', fontSize,
-          color: 'var(--cth-ink-900)',
+          fontFamily: 'var(--apex-font-display)', fontSize,
+          color: 'var(--apex-ink-900)',
           minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
         }}
       >{uppercase ? name.toUpperCase() : name}</span>
@@ -118,7 +118,7 @@ export function AgentNameEditor({
           flexShrink: 0, width: 14, height: 14, padding: 0,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           border: 'none', background: 'transparent', cursor: 'text',
-          color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-ui)', fontSize: 9, lineHeight: 1
+          color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-ui)', fontSize: 9, lineHeight: 1
         }}
       >✎</button>
     </span>

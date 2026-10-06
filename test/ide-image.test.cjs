@@ -132,7 +132,7 @@ const ONE_PIXEL_PNG = Buffer.from(
 );
 
 function makeWorkspace() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cth-img-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apex-img-'));
   const root = path.join(dir, 'workspace');
   fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
   fs.writeFileSync(path.join(root, 'docs', 'shot.png'), ONE_PIXEL_PNG);

@@ -25,11 +25,11 @@ const PROVIDER_LABEL: Record<LocalSkill['provider'], string> = {
 function Chip({ text, tone = 'quiet' }: { text: string; tone?: 'quiet' | 'accent' }) {
   return (
     <span style={{
-      fontSize: 10, fontFamily: 'var(--cth-font-display)', letterSpacing: 0.4,
+      fontSize: 10, fontFamily: 'var(--apex-font-display)', letterSpacing: 0.4,
       padding: '2px 6px', flexShrink: 0, textTransform: 'uppercase',
-      color: 'var(--cth-ink-900)',
-      background: tone === 'accent' ? 'var(--cth-mint-light)' : 'var(--cth-cream-200)',
-      boxShadow: `inset 0 0 0 1px ${tone === 'accent' ? 'var(--cth-mint)' : 'var(--cth-ink-300)'}`
+      color: 'var(--apex-ink-900)',
+      background: tone === 'accent' ? 'var(--apex-mint-light)' : 'var(--apex-cream-200)',
+      boxShadow: `inset 0 0 0 1px ${tone === 'accent' ? 'var(--apex-mint)' : 'var(--apex-ink-300)'}`
     }}>{text}</span>
   );
 }
@@ -52,13 +52,13 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
   const [confirming, setConfirming] = useState<string | null>(null);
 
   const loadLocal = useCallback(async () => {
-    try { setLocal(await window.cth.skillsLocal(agentCwd)); } catch { setLocal([]); }
+    try { setLocal(await window.apex.skillsLocal(agentCwd)); } catch { setLocal([]); }
   }, [agentCwd]);
 
   const loadCatalog = useCallback(async (force = false) => {
     setBusy(true);
     try {
-      const res = await window.cth.skillsCatalog(force);
+      const res = await window.apex.skillsCatalog(force);
       setCatalog(res.skills);
       setCatalogMeta({ stale: res.stale, error: res.error, fetchedAt: res.fetchedAt });
     } catch {
@@ -118,7 +118,7 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
   const install = async (c: CatalogSkill) => {
     setAction((a) => ({ ...a, [c.url]: { busy: true } }));
     try {
-      const res = await window.cth.skillsInstall(c.url, c.name);
+      const res = await window.apex.skillsInstall(c.url, c.name);
       if (res.ok) {
         setAction((a) => ({ ...a, [c.url]: { done: t('skillsTab.installed') } }));
         void loadLocal(); // the installed pane must reflect it immediately
@@ -134,7 +134,7 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
     setConfirming(null);
     setAction((a) => ({ ...a, [sk.path]: { busy: true } }));
     try {
-      const res = await window.cth.skillsUninstall(sk.path);
+      const res = await window.apex.skillsUninstall(sk.path);
       if (res.ok) { setAction((a) => { const n = { ...a }; delete n[sk.path]; return n; }); void loadLocal(); }
       else setAction((a) => ({ ...a, [sk.path]: { error: res.error ?? t('skillsTab.removeFailed') } }));
     } catch (e) {
@@ -144,23 +144,23 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
 
   const actionBtn = (kind: 'primary' | 'quiet' | 'danger'): React.CSSProperties => ({
     padding: '3px 9px 2px', border: 'none', cursor: 'pointer', flexShrink: 0,
-    fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-    color: 'var(--cth-ink-900)',
+    fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+    color: 'var(--apex-ink-900)',
     background:
-      kind === 'primary' ? 'var(--cth-mint-light)'
-      : kind === 'danger' ? 'var(--cth-coral-light)'
-      : 'var(--cth-cream-200)',
+      kind === 'primary' ? 'var(--apex-mint-light)'
+      : kind === 'danger' ? 'var(--apex-coral-light)'
+      : 'var(--apex-cream-200)',
     boxShadow: `inset 0 0 0 1px ${
-      kind === 'primary' ? 'var(--cth-mint)' : kind === 'danger' ? 'var(--cth-coral)' : 'var(--cth-ink-300)'
+      kind === 'primary' ? 'var(--apex-mint)' : kind === 'danger' ? 'var(--apex-coral)' : 'var(--apex-ink-300)'
     }`
   });
 
   const tabBtn = (m: Mode, label: string): React.CSSProperties => ({
     padding: '4px 10px 3px', border: 'none', cursor: 'pointer',
-    fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-    background: mode === m ? 'var(--cth-lemon-light)' : 'var(--cth-cream-200)',
-    boxShadow: `inset 0 0 0 1px ${mode === m ? 'var(--cth-lemon)' : 'var(--cth-ink-300)'}`,
-    color: 'var(--cth-ink-900)'
+    fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+    background: mode === m ? 'var(--apex-lemon-light)' : 'var(--apex-cream-200)',
+    boxShadow: `inset 0 0 0 1px ${mode === m ? 'var(--apex-lemon)' : 'var(--apex-ink-300)'}`,
+    color: 'var(--apex-ink-900)'
   });
 
   return (
@@ -168,7 +168,7 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
       {/* Controls */}
       <div style={{
         flexShrink: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
-        padding: 10, borderBottom: '1px solid var(--cth-ink-300)'
+        padding: 10, borderBottom: '1px solid var(--apex-ink-300)'
       }}>
         <button onClick={() => setMode('installed')} style={tabBtn('installed', t('skillsTab.installed'))}>
           {t('skillsTab.installed')}{local ? ` (${local.length})` : ''}
@@ -182,9 +182,9 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
           placeholder={mode === 'installed' ? t('skillsTab.searchInstalled') : t('skillsTab.searchCatalog')}
           style={{
             flex: 1, minWidth: 140, padding: '4px 8px',
-            background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)',
-            border: 'none', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            fontFamily: 'var(--cth-font-ui)', fontSize: 12
+            background: 'var(--apex-paper-100)', color: 'var(--apex-ink-900)',
+            border: 'none', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+            fontFamily: 'var(--apex-font-ui)', fontSize: 12
           }}
         />
         {mode === 'browse' && (
@@ -194,9 +194,9 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
             title={t('skillsTab.categoryTitle')}
             style={{
               padding: '4px 6px', maxWidth: 210,
-              background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)',
-              border: 'none', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-              fontFamily: 'var(--cth-font-ui)', fontSize: 12
+              background: 'var(--apex-paper-100)', color: 'var(--apex-ink-900)',
+              border: 'none', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+              fontFamily: 'var(--apex-font-ui)', fontSize: 12
             }}
           >
             <option value="all">{t('skillsTab.allCategories')}</option>
@@ -209,9 +209,9 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
             onChange={(e) => setOwner(e.target.value)}
             style={{
               padding: '4px 6px', maxWidth: 190,
-              background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)',
-              border: 'none', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-              fontFamily: 'var(--cth-font-ui)', fontSize: 12
+              background: 'var(--apex-paper-100)', color: 'var(--apex-ink-900)',
+              border: 'none', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+              fontFamily: 'var(--apex-font-ui)', fontSize: 12
             }}
           >
             <option value="all">{t('skillsTab.allPublishers')}</option>
@@ -241,30 +241,30 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
               {shownLocal.map((s) => (
                 <div key={s.id + s.path} style={rowStyle}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
+                    <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
                       {s.name.toUpperCase()}
                     </span>
                     <Chip text={PROVIDER_LABEL[s.provider]} />
                     <Chip text={s.scope} tone={s.scope === 'project' ? 'accent' : 'quiet'} />
                   </div>
                   {s.description && (
-                    <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.45 }}>
+                    <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.45 }}>
                       {s.description.length > 220 ? `${s.description.slice(0, 220)}…` : s.description}
                     </div>
                   )}
                   <div style={{
-                    fontFamily: 'var(--cth-font-mono)', fontSize: 10.5,
-                    color: 'var(--cth-ink-500)', wordBreak: 'break-all'
+                    fontFamily: 'var(--apex-font-mono)', fontSize: 10.5,
+                    color: 'var(--apex-ink-500)', wordBreak: 'break-all'
                   }}>{s.path}</div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <button onClick={() => void window.cth.skillsReveal(s.path)} style={actionBtn('quiet')}>
+                    <button onClick={() => void window.apex.skillsReveal(s.path)} style={actionBtn('quiet')}>
                       {t('skillsTab.openFolder')}
                     </button>
                     {s.scope === 'bundled' ? (
                       // Bundled skills ship inside the app and are re-copied into
                       // every agent on spawn, so "removing" one would silently come
                       // back. Say that instead of offering a button that lies.
-                      <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                      <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
                         {t('skillsTab.shipsWithApp')}
                       </span>
                     ) : confirming === s.path ? (
@@ -282,7 +282,7 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
                       >{action[s.path]?.busy ? t('skillsTab.removing') : t('skillsTab.uninstall')}</button>
                     )}
                     {action[s.path]?.error && (
-                      <span style={{ fontSize: 11, color: 'var(--cth-coral)' }}>{action[s.path]?.error}</span>
+                      <span style={{ fontSize: 11, color: 'var(--apex-coral)' }}>{action[s.path]?.error}</span>
                     )}
                   </div>
                 </div>
@@ -294,13 +294,13 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
           <>
             {catalogMeta?.error && (
               <div style={{
-                marginBottom: 8, padding: 8, fontSize: 12, color: 'var(--cth-ink-900)',
-                background: 'var(--cth-coral-light)', boxShadow: 'inset 0 0 0 1px var(--cth-coral)'
+                marginBottom: 8, padding: 8, fontSize: 12, color: 'var(--apex-ink-900)',
+                background: 'var(--apex-coral-light)', boxShadow: 'inset 0 0 0 1px var(--apex-coral)'
               }}>
                 {t('skillsTab.cachedCopy', { error: catalogMeta.error })}
               </div>
             )}
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', marginBottom: 8 }}>
+            <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', marginBottom: 8 }}>
               {totalMatching > shownCatalog.length
                 ? t('skillsTab.matchingFirst', { count: totalMatching, shown: shownCatalog.length })
                 : t('skillsTab.matching', { count: totalMatching })}
@@ -310,13 +310,13 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
               {shownCatalog.map((s) => (
                 <div key={s.url + s.name} style={rowStyle}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
+                    <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
                       {s.name.toUpperCase()}
                     </span>
                     <Chip text={s.category} />
                     <Chip text={s.owner} />
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.45 }}>
+                  <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.45 }}>
                     {s.description}
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -328,11 +328,11 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
                       {action[s.url]?.busy ? t('skillsTab.installing') : action[s.url]?.done ?? t('skillsTab.install')}
                     </button>
                     <button
-                      onClick={() => void window.cth.openExternal(s.url)}
+                      onClick={() => void window.apex.openExternal(s.url)}
                       style={actionBtn('quiet')}
                     >{t('skillsTab.learnMore')}</button>
                     {action[s.url]?.error && (
-                      <span style={{ fontSize: 11, color: 'var(--cth-coral)', flex: 1, minWidth: 0 }}>
+                      <span style={{ fontSize: 11, color: 'var(--apex-coral)', flex: 1, minWidth: 0 }}>
                         {action[s.url]?.error}
                       </span>
                     )}
@@ -349,10 +349,10 @@ export function SkillsTab({ agentCwd }: { agentCwd?: string }) {
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: 5, padding: 10,
-  background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-  color: 'var(--cth-ink-900)'
+  background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+  color: 'var(--apex-ink-900)'
 };
 
 function Muted({ children }: { children: React.ReactNode }) {
-  return <div style={{ fontSize: 12, color: 'var(--cth-ink-500)', padding: 6 }}>{children}</div>;
+  return <div style={{ fontSize: 12, color: 'var(--apex-ink-500)', padding: 6 }}>{children}</div>;
 }

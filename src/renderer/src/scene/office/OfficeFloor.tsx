@@ -299,7 +299,7 @@ export function OfficeFloor() {
 
       // ─── The boss's wall calendar → TRIGGERS ───────────────────────────────
       // A little tear-off month page hangs on the CEO office wall. Clicking it
-      // selects Michael (the god) and opens the Command Center's TRIGGERS tab —
+      // selects Legend (the god) and opens the Command Center's TRIGGERS tab —
       // everything that wakes the hive without you, schedules first among them.
       const calTs = mapRenderer.tileSize;
       const calG = new Graphics();
@@ -375,7 +375,7 @@ export function OfficeFloor() {
       }
       if (waitTiles.length === 0) waitTiles.push(entrance);
 
-      // Seat 0 is desk-ceo — "Michael's room" — reserved for the god agent.
+      // Seat 0 is desk-ceo — "Legend's room" — reserved for the god agent.
       // All other workers claim seats from 1 onward.
       const GOD_SEAT = 0;
       const claimSeat = (agent: Agent): number | null => {
@@ -893,7 +893,7 @@ export function OfficeFloor() {
         if (free.length === 0) return;
         const idx = free[Math.floor(Math.random() * free.length)];
         const spot = ERRAND_SPOTS[idx];
-        // Pick the performer. The CEO office's spots belong to Michael alone —
+        // Pick the performer. The CEO office's spots belong to Legend alone —
         // and unlike workers he runs his errands FROM his desk (he's seated
         // while idle, so the sitting check doesn't apply to him).
         let agent: Agent | undefined;
@@ -936,10 +936,10 @@ export function OfficeFloor() {
         });
       };
 
-      // ─── The boss aura: performative excellence in Michael's presence ──────
+      // ─── The boss aura: performative excellence in Legend's presence ──────
       // When the god's avatar wanders close to a worker, the worker bursts
       // into suck-up mode — including REAL stats ("already shipped N tasks,
-      // Michael. raise?" with N from the actual ledger). What they say once
+      // Legend. raise?" with N from the actual ledger). What they say once
       // he's out of earshot is a different story (see emitQuip's gossip).
       const lastSuckUp = new Map<string, number>();
       let doneByAssignee = new Map<string, number>();
@@ -950,7 +950,7 @@ export function OfficeFloor() {
         statsAge += dt;
         if (statsAge > 30) {
           statsAge = 0;
-          void window.cth.hiveTasks().then((raw) => {
+          void window.apex.hiveTasks().then((raw) => {
             const arr = (raw && typeof raw === 'object' && Array.isArray((raw as { tasks?: unknown }).tasks))
               ? (raw as { tasks: Array<{ status?: string; assignee?: string }> }).tasks
               : [];
@@ -1020,7 +1020,7 @@ export function OfficeFloor() {
       // assignee) literally TAKES THE NOTE ALONG: it leaves the boards and
       // sticks to that worker's desk instead. Finished tasks archive as a green
       // stack on the little table at the end. Clicking any of it selects
-      // Michael and opens the Command Center's tasks tab.
+      // Legend and opens the Command Center's tasks tab.
       const BOARD_TILE: Tile = theme.anchors.boards;
       // The ensemble (two boards + archive table) is 82px wide; the wall run
       // between the two doorways spans tiles 6..12 (112px) — center it.
@@ -1115,7 +1115,7 @@ export function OfficeFloor() {
       drawTaskBoard([]);
 
       // ─── The office clock: clicking it is CLOCKING OUT ─────────────────────
-      // The wall clock beside Michael's window doubles as the quit entry:
+      // The wall clock beside Legend's window doubles as the quit entry:
       // a click runs the real close flow (window.close() → the main process
       // intercepts while agents run → the "Quitting now?" dialog with its
       // closing-time option). The office clock literally opens quitting time.
@@ -1179,7 +1179,7 @@ export function OfficeFloor() {
       drawAskBoard(0);
 
       // ─── Board choreography: every ledger move is ACTED on the floor ───────
-      // Michael walks over and pins fresh cards; an assigned worker walks to
+      // Legend walks over and pins fresh cards; an assigned worker walks to
       // the TODO board, takes its note and carries it home; finishing carries
       // the note to the archive table; a card going blocked gets walked to the
       // red board. While a move is in flight, the boards keep showing the OLD
@@ -1311,7 +1311,7 @@ export function OfficeFloor() {
       let firstPoll = true;
       const pollTaskBoard = async (): Promise<void> => {
         try {
-          const raw = await window.cth.hiveTasks() as { tasks?: Array<{ id?: string; status?: string; assignee?: string; humanQA?: Array<{ q?: string; a?: string }> }> } | null;
+          const raw = await window.apex.hiveTasks() as { tasks?: Array<{ id?: string; status?: string; assignee?: string; humanQA?: Array<{ q?: string; a?: string }> }> } | null;
           const arr = (raw && Array.isArray(raw.tasks)) ? raw.tasks : [];
           const ledger: LedgerTask[] = arr.map((t, i) => ({
             id: typeof t?.id === 'string' && t.id ? t.id : `idx-${i}`,
@@ -1625,8 +1625,8 @@ export function OfficeFloor() {
       // Real path: the main-process router emits one event per routed message.
       // Guarded so a stale preload bridge (e.g. before a dev-server restart adds
       // this method) degrades to "no envelopes" rather than crashing the floor.
-      const offMessage = window.cth.onHiveMessage
-        ? window.cth.onHiveMessage((e) => {
+      const offMessage = window.apex.onHiveMessage
+        ? window.apex.onHiveMessage((e) => {
             for (const target of e.targets) spawnHandoff(e.from, target, e.act, e.needsHuman);
           })
         : () => { /* onHiveMessage unavailable — real handoffs disabled this session */ };
@@ -1636,10 +1636,10 @@ export function OfficeFloor() {
         const d = (ev as CustomEvent<{ from: string; to: string; act: MessageAct }>).detail;
         if (d) spawnHandoff(d.from, d.to, d.act, false);
       };
-      window.addEventListener('cth:demo-handoff', onDemoHandoff);
+      window.addEventListener('apex:demo-handoff', onDemoHandoff);
       (app as any).__offMessage = () => {
         offMessage();
-        window.removeEventListener('cth:demo-handoff', onDemoHandoff);
+        window.removeEventListener('apex:demo-handoff', onDemoHandoff);
       };
 
       // Keep two nearby thought clouds from covering each other: stack the
@@ -1774,10 +1774,11 @@ export function OfficeFloor() {
       ref={hostRef}
       style={{
         width: '100%', height: '100%',
-        boxShadow: 'var(--cth-panel-border)',
+        boxShadow: 'var(--apex-panel-border)',
         overflow: 'hidden',
         imageRendering: 'pixelated',
-        background: hex(colors.ink[900]),
+        background: hex(colors.cream[200]),
+        filter: 'saturate(0.35) brightness(1.1)',
       }}
     />
   );

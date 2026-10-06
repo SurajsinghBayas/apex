@@ -39,16 +39,16 @@ export function MemoryPanel() {
   const [busy, setBusy] = useState(false);
 
   const refreshStatus = async () => {
-    try { setStatus(await window.cth.memoryStatus()); } catch { /* ignore */ }
+    try { setStatus(await window.apex.memoryStatus()); } catch { /* ignore */ }
   };
   useEffect(() => { refreshStatus(); }, []);
 
   const setModel = async (model: ModelId) => {
-    await window.cth.updateConfig({ embeddingModel: model });
+    await window.apex.updateConfig({ embeddingModel: model });
     await refreshStatus();
   };
   const toggleEnabled = async () => {
-    await window.cth.updateConfig({ semanticMemory: !(status?.enabled ?? true) });
+    await window.apex.updateConfig({ semanticMemory: !(status?.enabled ?? true) });
     await refreshStatus();
   };
 
@@ -57,7 +57,7 @@ export function MemoryPanel() {
     setBusy(true);
     setResult('');
     try {
-      const res = await window.cth.searchMemory(query.trim());
+      const res = await window.apex.searchMemory(query.trim());
       setResult(res.ok ? (res.output || t('memoryPanel.nothingMatched')) : `${t('memoryPanel.searchFailed')}: ${res.error}`);
     } finally {
       setBusy(false);
@@ -69,12 +69,12 @@ export function MemoryPanel() {
 
   // One clear state line: is memory working, off, or not set up?
   const state: { dot: string; label: string } = !status?.available
-    ? { dot: 'var(--cth-coral)', label: t('memoryPanel.notSetUp') }
+    ? { dot: 'var(--apex-coral)', label: t('memoryPanel.notSetUp') }
     : !status.enabled
-      ? { dot: 'var(--cth-ink-500)', label: t('common.off') }
+      ? { dot: 'var(--apex-ink-500)', label: t('common.off') }
       : status.initialized
-        ? { dot: 'var(--cth-mint)', label: t('memoryPanel.onReady') }
-        : { dot: 'var(--cth-lemon)', label: t('memoryPanel.onGettingReady') };
+        ? { dot: 'var(--apex-mint)', label: t('memoryPanel.onReady') }
+        : { dot: 'var(--apex-lemon)', label: t('memoryPanel.onGettingReady') };
 
   const canSearch = !!status?.available && !!status?.enabled;
 
@@ -86,11 +86,11 @@ export function MemoryPanel() {
           title={t('memoryPanel.openTitle')}
           style={{
             padding: '5px 10px 3px',
-            background: active ? 'var(--cth-lemon-light)' : 'var(--cth-cream-200)',
-            boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
-            fontFamily: 'var(--cth-font-ui)',
+            background: active ? 'var(--apex-lemon-light)' : 'var(--apex-cream-200)',
+            boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
+            fontFamily: 'var(--apex-font-ui)',
             fontSize: 12,
-            color: 'var(--cth-ink-900)',
+            color: 'var(--apex-ink-900)',
             cursor: 'pointer',
             border: 'none'
           }}
@@ -102,14 +102,14 @@ export function MemoryPanel() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
 
             {/* What this is — one plain line. */}
-            <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.5 }}>
               {t('memoryPanel.intro')}
             </div>
 
             {/* Status + on/off — the two things the user controls at a glance. */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--cth-ink-900)', fontFamily: 'var(--cth-font-ui)' }}>
-                <span style={{ width: 9, height: 9, background: state.dot, boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--apex-ink-900)', fontFamily: 'var(--apex-font-ui)' }}>
+                <span style={{ width: 9, height: 9, background: state.dot, boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)' }} />
                 {state.label}
               </span>
               {status?.available && (
@@ -126,15 +126,15 @@ export function MemoryPanel() {
             {/* Not installed: show full self-sufficient setup so any machine can follow it. */}
             {!status?.available && (
               <div style={{
-                fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: 1.6,
-                background: 'var(--cth-cream-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', padding: 10
+                fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: 1.6,
+                background: 'var(--apex-cream-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', padding: 10
               }}>
                 {t('memoryPanel.notInstalled')}
                 {/* The commands used to be inlined here, hardcoded for macOS
                     (`curl … | sh`, `source ~/.zshrc`) — dead text under cmd.exe or
                     PowerShell, on the platform most likely to be missing the tool.
                     Setup owns the platform-correct commands now, plus the uv
-                    dependency, the live detected state, and the delegate-to-Michael
+                    dependency, the live detected state, and the delegate-to-Legend
                     path. One source of truth beats two that disagree by OS. */}
                 <div style={{ marginTop: 8 }}>
                   <PixelButton
@@ -144,7 +144,7 @@ export function MemoryPanel() {
                       // Prerequisites moved from a Command Center tab into
                       // Settings; requesting the old tab key is now a no-op that
                       // silently does nothing on click.
-                      window.dispatchEvent(new CustomEvent('cth:open-settings', {
+                      window.dispatchEvent(new CustomEvent('apex:open-settings', {
                         detail: { section: 'Prerequisites' }
                       }));
                       setOpen(false);
@@ -153,7 +153,7 @@ export function MemoryPanel() {
                     {t('memoryPanel.setUpInPrereqs')}
                   </PixelButton>
                 </div>
-                <div style={{ marginTop: 8, color: 'var(--cth-ink-500)' }}>
+                <div style={{ marginTop: 8, color: 'var(--apex-ink-500)' }}>
                   {t('memoryPanel.plainNotesStill')}
                 </div>
               </div>
@@ -162,7 +162,7 @@ export function MemoryPanel() {
             {/* Model: a benefit-framed choice, not a codename dump. */}
             {status?.available && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 11, color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-display)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                <span style={{ fontSize: 11, color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-display)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                   {t('memoryPanel.searchLanguage')}
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -175,20 +175,20 @@ export function MemoryPanel() {
                         style={{
                           flex: 1, textAlign: 'left', cursor: 'pointer', border: 'none',
                           padding: '7px 9px 6px',
-                          background: sel ? 'var(--cth-lemon-light)' : 'var(--cth-cream-100)',
-                          boxShadow: sel ? 'inset 0 0 0 1.5px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-300)',
-                          fontFamily: 'var(--cth-font-ui)'
+                          background: sel ? 'var(--apex-lemon-light)' : 'var(--apex-cream-100)',
+                          boxShadow: sel ? 'inset 0 0 0 1.5px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-300)',
+                          fontFamily: 'var(--apex-font-ui)'
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--cth-ink-900)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--apex-ink-900)' }}>
                           <span style={{
                             width: 8, height: 8, flexShrink: 0,
-                            background: sel ? 'var(--cth-ink-900)' : 'transparent',
-                            boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+                            background: sel ? 'var(--apex-ink-900)' : 'transparent',
+                            boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
                           }} />
                           {t(m.titleKey)}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', marginTop: 3 }}>{t(m.detailKey)}</div>
+                        <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', marginTop: 3 }}>{t(m.detailKey)}</div>
                       </button>
                     );
                   })}
@@ -207,10 +207,10 @@ export function MemoryPanel() {
                     placeholder={t('memoryPanel.searchPlaceholder')}
                     style={{
                       flex: 1, padding: '6px 8px 4px',
-                      background: 'var(--cth-paper-100)', border: 'none',
-                      boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                      fontFamily: 'var(--cth-font-ui)', fontSize: 13,
-                      color: 'var(--cth-ink-900)', outline: 'none'
+                      background: 'var(--apex-paper-100)', border: 'none',
+                      boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                      fontFamily: 'var(--apex-font-ui)', fontSize: 13,
+                      color: 'var(--apex-ink-900)', outline: 'none'
                     }}
                   />
                   <PixelButton variant="primary" size="sm" onClick={run} disabled={busy}>
@@ -220,16 +220,16 @@ export function MemoryPanel() {
                 {result && (
                   <pre style={{
                     margin: 0, maxHeight: '40vh', overflow: 'auto',
-                    background: 'var(--cth-cream-100)',
-                    boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                    padding: 8, fontFamily: 'var(--cth-font-mono)', fontSize: 12,
-                    whiteSpace: 'pre-wrap', color: 'var(--cth-ink-900)'
+                    background: 'var(--apex-cream-100)',
+                    boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                    padding: 8, fontFamily: 'var(--apex-font-mono)', fontSize: 12,
+                    whiteSpace: 'pre-wrap', color: 'var(--apex-ink-900)'
                   }} dir={rtl ? 'auto' : undefined}>{result}</pre>
                 )}
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--cth-ink-300)', paddingTop: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--apex-ink-300)', paddingTop: 10 }}>
               <PixelButton variant="ghost" size="sm" onClick={() => setOpen(false)}>{t('common.close')}</PixelButton>
             </div>
           </div>

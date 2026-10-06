@@ -23,7 +23,7 @@ export function TaskDetailOverlay() {
     // parseTasks NORMALIZES (the ledger is a hand-written file; cards may lack
     // dependsOn/priority/etc.) — a raw card without dependsOn crashed the
     // detail once. Never feed TaskDetail unparsed ledger entries.
-    try { setTasks(parseTasks(await window.cth.hiveTasks())); } catch { /* keep last good */ }
+    try { setTasks(parseTasks(await window.apex.hiveTasks())); } catch { /* keep last good */ }
   }, []);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function TaskDetailOverlay() {
     const next = tasks.map((t) => (t.id === task.id ? { ...t, status } : t));
     setTasks(next); // optimistic
     try {
-      const result = await window.cth.hivePatchTask(task.id, { status });
+      const result = await window.apex.hivePatchTask(task.id, { status });
       if (!result.ok) void refresh();
     } catch { void refresh(); }
   };

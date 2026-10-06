@@ -46,7 +46,7 @@ export function useWorkspaceImage(
     let created: string | null = null;
     setState({ status: 'loading' });
 
-    void window.cth.readBinary(root, rel).then((res) => {
+    void window.apex.readBinary(root, rel).then((res) => {
       // Bail BEFORE creating the URL when the consumer already unmounted — a URL
       // created after cleanup has run would never be revoked by anyone.
       if (!alive) return;

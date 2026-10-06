@@ -12,46 +12,50 @@ export function BlockedBanner({ reason, onAction }: BlockedBannerProps) {
   const { t } = useTranslation();
   return (
     <div style={{
-      background: 'var(--cth-coral-light)',
-      boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500), inset 0 0 0 4px var(--cth-coral)',
+      background: 'var(--apex-coral-light)',
+      border: '1px solid var(--apex-coral)',
+      borderRadius: 'var(--apex-radius-lg)',
       padding: 12,
       display: 'flex',
       flexDirection: 'column',
-      gap: 8
+      gap: 8,
+      boxShadow: 'var(--apex-shadow-sm)'
     }}>
       <div style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        fontFamily: 'var(--cth-font-display)',
-        fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-900)',
-        textTransform: 'uppercase'
+        display: 'flex', alignItems: 'center', gap: 6,
+        fontFamily: 'var(--apex-font-ui)',
+        fontWeight: 600,
+        fontSize: 12, lineHeight: '16px',
+        color: 'var(--apex-coral)'
       }}>
         <Icon name="bell" /> {t('blockedBanner.needsYou')}
       </div>
       <div style={{
-        fontFamily: 'var(--cth-font-ui)',
-        fontSize: 16,
+        fontFamily: 'var(--apex-font-ui)',
+        fontWeight: 500,
+        fontSize: 14,
         lineHeight: '20px',
-        color: 'var(--cth-ink-900)'
+        color: 'var(--apex-ink-900)'
       }}>
         {reason.summary}
       </div>
       <div style={{
         fontSize: 13,
         lineHeight: '18px',
-        color: 'var(--cth-ink-700)'
+        color: 'var(--apex-ink-700)'
       }}>
         {reason.detail}
       </div>
       {reason.command && (
         <div style={{
-          fontFamily: 'var(--cth-font-mono)',
-          fontSize: 13,
+          fontFamily: 'var(--apex-font-mono)',
+          fontSize: 12,
           lineHeight: '18px',
-          color: 'var(--cth-ink-900)',
-          background: 'var(--cth-paper-100)',
-          padding: '4px 8px',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+          color: 'var(--apex-ink-900)',
+          background: 'var(--apex-paper-100)',
+          padding: '4px 10px',
+          borderRadius: 'var(--apex-radius-md)',
+          border: '1px solid var(--apex-cream-300)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis'

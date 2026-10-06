@@ -4,7 +4,7 @@ import { PixelButton } from './PixelButton';
 import { SpritePortrait } from './SpritePortrait';
 import { ProviderLogo } from './ProviderLogo';
 import { useStore, type Agent } from '@/store/store';
-import { OFFICE_CAST, type OfficeCharacterName } from '@/scene/office/cast';
+import { AGENT_CAST, type AgentCharacterName } from '@/scene/office/cast';
 import { type AccentColorName } from '@/design/tokens';
 import {
   type AgentProvider,
@@ -34,7 +34,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
   const [config, setConfig] = useState<HarnessConfig | null>(null);
 
   const [name, setName] = useState(agent.name);
-  const [character, setCharacter] = useState<OfficeCharacterName>(agent.character);
+  const [character, setCharacter] = useState<AgentCharacterName>(agent.character);
   const [accent, setAccent] = useState<AccentColorName>(agent.accent);
   const [provider, setProvider] = useState<AgentProvider>(
     inferAgentProvider(agent.command, agent.provider)
@@ -44,7 +44,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
   const [goal, setGoal] = useState(agent.goal ?? '');
 
   useEffect(() => {
-    void window.cth.getConfig().then(setConfig).catch(() => setConfig(null));
+    void window.apex.getConfig().then(setConfig).catch(() => setConfig(null));
   }, []);
 
   // Keep form in sync when the selected agent changes while the modal is open.
@@ -124,7 +124,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Stanley"
+                  placeholder="Agent name"
                   style={inputStyle}
                   autoFocus
                 />
@@ -132,7 +132,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
 
               <Row label="Character">
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {OFFICE_CAST.map((c) => {
+                  {AGENT_CAST.map((c) => {
                     const active = character === c.name;
                     return (
                       <button
@@ -142,10 +142,10 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                         title={c.blurb}
                         style={{
                           padding: 4,
-                          background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                          background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                           boxShadow: active
-                            ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                            : 'inset 0 0 0 1px var(--cth-ink-100)',
+                            ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                            : 'inset 0 0 0 1px var(--apex-ink-100)',
                           cursor: 'pointer', border: 'none', width: 52,
                           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2
                         }}
@@ -157,7 +157,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                         }}>
                           <SpritePortrait character={c.name} scale={1.5} />
                         </div>
-                        <span style={{ fontSize: 10, color: 'var(--cth-ink-700)' }}>{c.displayName}</span>
+                        <span style={{ fontSize: 10, color: 'var(--apex-ink-700)' }}>{c.displayName}</span>
                       </button>
                     );
                   })}
@@ -174,10 +174,10 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                       title={a}
                       style={{
                         width: 28, height: 28,
-                        background: `var(--cth-${a})`,
+                        background: `var(--apex-${a})`,
                         boxShadow: accent === a
-                          ? 'inset 0 0 0 1.5px var(--cth-ink-500), 0 0 0 2px var(--cth-ink-900)'
-                          : 'inset 0 0 0 1px var(--cth-ink-300)',
+                          ? 'inset 0 0 0 1.5px var(--apex-ink-500), 0 0 0 2px var(--apex-ink-900)'
+                          : 'inset 0 0 0 1px var(--apex-ink-300)',
                         cursor: 'pointer', border: 'none'
                       }}
                     />
@@ -199,12 +199,12 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                         title={p.label}
                         style={{
                           padding: '3px 8px 1px',
-                          background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                          background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                           boxShadow: active
-                            ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                            : 'inset 0 0 0 1px var(--cth-ink-100)',
-                          fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-                          color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none',
+                            ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                            : 'inset 0 0 0 1px var(--apex-ink-100)',
+                          fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+                          color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none',
                           display: 'inline-flex', alignItems: 'center', gap: 6
                         }}
                       >
@@ -234,12 +234,12 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                           title={m.id ?? 'CLI default model'}
                           style={{
                             padding: '3px 8px 1px',
-                            background: active ? `var(--cth-${accent}-light)` : 'var(--cth-cream-100)',
+                            background: active ? `var(--apex-${accent}-light)` : 'var(--apex-cream-100)',
                             boxShadow: active
-                              ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                              : 'inset 0 0 0 1px var(--cth-ink-100)',
-                            fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-                            color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none'
+                              ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                              : 'inset 0 0 0 1px var(--apex-ink-100)',
+                            fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+                            color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none'
                           }}
                         >
                           {m.label}
@@ -250,7 +250,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                 </Row>
               )}
 
-              <span style={{ fontSize: 12, color: 'var(--cth-ink-500)', lineHeight: '16px' }}>
+              <span style={{ fontSize: 12, color: 'var(--apex-ink-500)', lineHeight: '16px' }}>
                 Engine changes are saved for the next restart. Use Command Center → Floor to restart a live session onto a new provider/model now.
               </span>
             </Section>
@@ -273,7 +273,7 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
                   onChange={(e) => setGoal(e.target.value)}
                   placeholder="long-running directive injected on every prompt"
                   rows={4}
-                  style={{ ...inputStyle, fontFamily: 'var(--cth-font-ui)', resize: 'vertical', minHeight: 200 }}
+                  style={{ ...inputStyle, fontFamily: 'var(--apex-font-ui)', resize: 'vertical', minHeight: 200 }}
                 />
               </Row>
             </Section>
@@ -295,12 +295,12 @@ export function EditAgentModal({ agent, onClose }: EditAgentModalProps) {
 const inputStyle: CSSProperties = {
   width: '100%',
   padding: '6px 8px 4px',
-  background: 'var(--cth-paper-100)',
+  background: 'var(--apex-paper-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)',
   fontSize: 16,
-  color: 'var(--cth-ink-900)',
+  color: 'var(--apex-ink-900)',
   outline: 'none',
   boxSizing: 'border-box'
 };
@@ -318,12 +318,12 @@ function Section({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <span style={{
-          fontFamily: 'var(--cth-font-display)',
+          fontFamily: 'var(--apex-font-display)',
           fontSize: 9, lineHeight: '12px',
-          color: 'var(--cth-ink-900)',
+          color: 'var(--apex-ink-900)',
           textTransform: 'uppercase'
         }}>{label}</span>
-        <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{hint}</span>
+        <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{hint}</span>
       </div>
       {children}
     </div>
@@ -334,9 +334,9 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={{
-        fontFamily: 'var(--cth-font-display)',
+        fontFamily: 'var(--apex-font-display)',
         fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-700)',
+        color: 'var(--apex-ink-700)',
         textTransform: 'uppercase'
       }}>{label}</span>
       {children}

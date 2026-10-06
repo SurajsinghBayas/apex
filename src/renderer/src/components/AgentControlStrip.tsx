@@ -42,7 +42,7 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
 
   useEffect(() => {
     let alive = true;
-    window.cth.controlSnapshot(agentId).then((s) => { if (alive && s) setSnap(s); }).catch(() => { /* none */ });
+    window.apex.controlSnapshot(agentId).then((s) => { if (alive && s) setSnap(s); }).catch(() => { /* none */ });
     return () => { alive = false; };
   }, [agentId]);
 
@@ -53,19 +53,19 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
   };
 
   const togglePause = async () => {
-    const s = snap?.paused ? await window.cth.controlResume(agentId) : await window.cth.controlPause(agentId, true);
+    const s = snap?.paused ? await window.apex.controlResume(agentId) : await window.apex.controlPause(agentId, true);
     if (s) setSnap(s);
     flash(snap?.paused ? t('agentControl.flashResumed') : t('agentControl.flashPaused'));
   };
   const halt = async () => {
-    const s = await window.cth.controlHalt(agentId);
+    const s = await window.apex.controlHalt(agentId);
     if (s) setSnap(s);
     flash(t('agentControl.flashHalt'));
   };
   const sendSteer = async () => {
     const t_ = steer.trim();
     if (!t_) return;
-    const s = await window.cth.controlSteer(agentId, t_);
+    const s = await window.apex.controlSteer(agentId, t_);
     if (s) setSnap(s);
     setSteer('');
     flash(t('agentControl.flashSteer'));
@@ -74,8 +74,8 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', gap: 6,
-      padding: '6px 8px', background: 'var(--cth-paper-100)',
-      borderBottom: '1px solid var(--cth-ink-300)', flexShrink: 0
+      padding: '6px 8px', background: 'var(--apex-paper-100)',
+      borderBottom: '1px solid var(--apex-cream-300)', flexShrink: 0
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         {/* Neither of these kills anything, and the old two-word labels never
@@ -83,7 +83,7 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
             its session. Say the consequence on the button, the detail on hover. */}
         <PixelButton variant={snap?.paused ? 'primary' : 'secondary'} size="sm" onClick={togglePause}>
           <span
-            className="cth-tip cth-tip-left cth-tip-wrap"
+            className="apex-tip apex-tip-left apex-tip-wrap"
             data-tip={snap?.paused
               ? t('agentControl.allowToolsTip')
               : t('agentControl.blockToolsTip')}
@@ -94,7 +94,7 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
         </PixelButton>
         <PixelButton variant="destructive" size="sm" onClick={halt}>
           <span
-            className="cth-tip cth-tip-left cth-tip-wrap"
+            className="apex-tip apex-tip-left apex-tip-wrap"
             data-tip={t('agentControl.stopAfterStepTip')}
             aria-label={t('agentControl.stopAfterStepAria')}
           >
@@ -103,39 +103,39 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
         </PixelButton>
         {/* Sits with them at the founder's call. It is a different KIND of
             control — the two above restrain the agent, this one restrains
-            Michael — so the tooltip carries that distinction now that the
+            Legend — so the tooltip carries that distinction now that the
             grouping no longer does. */}
         <AgentHoldButton agentId={agentId} />
         {/* v0.3.4: the auto-delivery switch moved to the god's Command Center
             header — ONE floor-wide control instead of a per-agent toggle. */}
         {snap?.autoDeliveryPaused && (
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('agentControl.deliveryPaused')}</span>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('agentControl.deliveryPaused')}</span>
         )}
-        {snap?.halted && <span style={{ fontSize: 11, color: 'var(--cth-coral)' }}>{t('agentControl.halting')}</span>}
-        {!!snap?.pendingSteers && <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('agentControl.steersQueued', { count: snap.pendingSteers })}</span>}
+        {snap?.halted && <span style={{ fontSize: 11, color: 'var(--apex-coral)' }}>{t('agentControl.halting')}</span>}
+        {!!snap?.pendingSteers && <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('agentControl.steersQueued', { count: snap.pendingSteers })}</span>}
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
         <input
-          className="cth-input"
+          className="apex-input"
           value={steer}
           onChange={(e) => setSteer(e.target.value)}
           onKeyDown={(e) => { if (isComposingKey(e)) return; if (e.key === 'Enter') sendSteer(); }}
           placeholder={t('agentControl.steerPlaceholder')}
           style={{
-            flex: 1, padding: '4px 6px', background: 'var(--cth-paper-100)', border: 'none',
-            fontFamily: 'var(--cth-font-ui)',
-            fontSize: 12, color: 'var(--cth-ink-900)', outline: 'none'
+            flex: 1, padding: '4px 6px', background: 'var(--apex-paper-100)', border: 'none',
+            fontFamily: 'var(--apex-font-ui)',
+            fontSize: 12, color: 'var(--apex-ink-900)', outline: 'none'
           }}
         />
         <PixelButton variant="secondary" size="sm" onClick={sendSteer} disabled={!steer.trim()}>
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={t('agentControl.steerTip')}
             aria-label={t('agentControl.steerAria')}
           >{t('agentControl.steer')}</span>
         </PixelButton>
       </div>
-      {note && <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{note}</span>}
+      {note && <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{note}</span>}
     </div>
   );
 }

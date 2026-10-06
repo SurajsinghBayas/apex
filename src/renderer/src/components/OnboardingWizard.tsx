@@ -37,42 +37,42 @@ const FEATURES: Feature[] = [
     labelKey: 'onboarding.welcome.features.engines.label',
     descKey: 'onboarding.welcome.features.engines.desc',
     descPlainKey: 'onboarding.welcome.features.engines.descPlain',
-    tint: 'var(--cth-lilac-light)', edge: 'var(--cth-lilac)'
+    tint: 'var(--apex-lilac-light)', edge: 'var(--apex-lilac)'
   },
   {
     icon: 'gear',
     labelKey: 'onboarding.welcome.features.clone.label',
     descKey: 'onboarding.welcome.features.clone.desc',
     descPlainKey: 'onboarding.welcome.features.clone.descPlain',
-    tint: 'var(--cth-sky-light)', edge: 'var(--cth-sky)'
+    tint: 'var(--apex-sky-light)', edge: 'var(--apex-sky)'
   },
   {
     icon: 'web',
     labelKey: 'onboarding.welcome.features.memory.label',
     descKey: 'onboarding.welcome.features.memory.desc',
     descPlainKey: 'onboarding.welcome.features.memory.descPlain',
-    tint: 'var(--cth-mint-light)', edge: 'var(--cth-mint)'
+    tint: 'var(--apex-mint-light)', edge: 'var(--apex-mint)'
   },
   {
     icon: 'terminal',
     labelKey: 'onboarding.welcome.features.commandCenter.label',
     descKey: 'onboarding.welcome.features.commandCenter.desc',
     descPlainKey: 'onboarding.welcome.features.commandCenter.descPlain',
-    tint: 'var(--cth-lemon-light)', edge: 'var(--cth-lemon)'
+    tint: 'var(--apex-lemon-light)', edge: 'var(--apex-lemon)'
   },
   {
     icon: 'pause',
     labelKey: 'onboarding.welcome.features.guardrails.label',
     descKey: 'onboarding.welcome.features.guardrails.desc',
     descPlainKey: 'onboarding.welcome.features.guardrails.descPlain',
-    tint: 'var(--cth-coral-light)', edge: 'var(--cth-coral)'
+    tint: 'var(--apex-coral-light)', edge: 'var(--apex-coral)'
   },
   {
     icon: 'sparkle',
     labelKey: 'onboarding.welcome.features.hires.label',
     descKey: 'onboarding.welcome.features.hires.desc',
     descPlainKey: 'onboarding.welcome.features.hires.descPlain',
-    tint: 'var(--cth-peach-light)', edge: 'var(--cth-peach)'
+    tint: 'var(--apex-peach-light)', edge: 'var(--apex-peach)'
   }
 ];
 
@@ -111,7 +111,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const [busy, setBusy] = useState(false);
 
   // Which engine CLIs are actually on this machine. The picker used to record the
-  // choice blind; the first check happened when Michael spawned, and for a
+  // choice blind; the first check happened when Legend spawned, and for a
   // provider with no installer that meant a first run where nothing ever booted.
   // `undefined` = probe not back yet (or failed): rows show no badge and nothing
   // is blocked, because a broken probe must not lock a new user out.
@@ -119,7 +119,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const [probing, setProbing] = useState(false);
   const probeEngines = async () => {
     setProbing(true);
-    try { setEngines(await window.cth.toolsStatus()); }
+    try { setEngines(await window.apex.toolsStatus()); }
     catch { /* leave undefined: unknown, never blocking */ }
     finally { setProbing(false); }
   };
@@ -137,26 +137,26 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
 
   const toggleStrongKeepalive = async (v: boolean) => {
     setStrongKeepalive(v); // optimistic
-    try { setStrongKeepalive((await window.cth.updateConfig({ strongKeepalive: v })).strongKeepalive === true); }
+    try { setStrongKeepalive((await window.apex.updateConfig({ strongKeepalive: v })).strongKeepalive === true); }
     catch { setStrongKeepalive(!v); }
   };
   const toggleNotifications = async (v: boolean) => {
     setNotifications(v); // optimistic
-    try { await window.cth.setNotifications(v); }
+    try { await window.apex.setNotifications(v); }
     catch { setNotifications(!v); } // revert on failure
   };
   const toggleOpenAtLogin = async (v: boolean) => {
     setOpenAtLogin(v); // optimistic
-    try { setOpenAtLogin(await window.cth.setLoginItem(v)); } // reconcile to OS truth
+    try { setOpenAtLogin(await window.apex.setLoginItem(v)); } // reconcile to OS truth
     catch { setOpenAtLogin(!v); }
   };
-  const openSettings = (url: string) => { void window.cth.openExternal(url); };
+  const openSettings = (url: string) => { void window.apex.openExternal(url); };
 
   // Power-settings deep-link differs per OS (macOS/Windows have one, Linux
   // doesn't have a universal settings URI across desktop environments) —
   // drive the copy and the button off the actual platform instead of
   // hardcoding one OS's instructions.
-  const platform = window.cth.platform;
+  const platform = window.apex.platform;
   const stayAwakeOs: 'mac' | 'windows' | 'linux' =
     platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'linux';
   const stayAwakeUrl =
@@ -168,7 +168,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   //
   // This used to read `window.process.env.HOME`, which is ALWAYS undefined here:
   // the window runs with `contextIsolation: true` / `nodeIntegration: false` and
-  // the preload bridges exactly one object (`cth`), so the renderer's main world
+  // the preload bridges exactly one object (`apex`), so the renderer's main world
   // has no `process`. The suggestion therefore always collapsed to '' and the
   // field rendered empty "— leaving the copy above promising a default the user
   // could not accept, and Finish failing with "Pick a harness home folder first."
@@ -184,14 +184,14 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
 
   const pickHome = async () => {
     setError(undefined);
-    const res = await window.cth.chooseFolder();
+    const res = await window.apex.chooseFolder();
     if (res.ok) setHome(res.path);
     else if (res.error !== 'cancelled') setError(res.error);
   };
 
   const pickRepo = async () => {
     setError(undefined);
-    const res = await window.cth.chooseFolder();
+    const res = await window.apex.chooseFolder();
     if (res.ok && !repos.includes(res.path)) setRepos([...repos, res.path]);
     else if (!res.ok && res.error !== 'cancelled') setError(res.error);
   };
@@ -210,13 +210,13 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       setError(t('onboarding.errEngineNotInstalled', { label: providerPreset(godProvider).label }));
       setBusy(false); setStep('orchestrator'); return;
     }
-    const ensure = await window.cth.ensureHarnessHome(harnessHome);
+    const ensure = await window.apex.ensureHarnessHome(harnessHome);
     if (!ensure.ok) {
       setError(ensure.error ?? t('onboarding.errCreateHome'));
       setBusy(false);
       return;
     }
-    const next = await window.cth.updateConfig({
+    const next = await window.apex.updateConfig({
       onboardingComplete: true,
       audience: audience ?? 'technical',
       harnessHome, // the same trimmed value we just mkdir'd, not the raw field
@@ -233,7 +233,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   return (
     <div style={{
       position: 'fixed', inset: 0,
-      background: 'var(--cth-cream-200)',
+      background: 'var(--apex-cream-200)',
       backgroundImage:
         `repeating-linear-gradient(45deg, rgba(232, 217, 160, 0.4) 0 1px, transparent 1px 8px)`,
       // Scroll the overlay rather than clip the wizard. Step 2 lists every
@@ -270,24 +270,24 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     width: 56, height: 56, flexShrink: 0,
-                    background: 'var(--cth-sky-light)',
-                    boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                    background: 'var(--apex-sky-light)',
+                    boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                     display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden'
                   }}>
-                    <SpritePortrait character="michael" scale={2} />
+                    <SpritePortrait character="legend" scale={2} />
                   </div>
                   <div>
-                    <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 12, lineHeight: '18px' }}>
+                    <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 12, lineHeight: '18px' }}>
                       {t('onboarding.persona.headline')}
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '19px' }}>
+                    <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '19px' }}>
                       {t('onboarding.persona.body')}
-                      <span style={{ color: 'var(--cth-ink-500)' }}>{t('onboarding.persona.bodyLocal')}</span>
+                      <span style={{ color: 'var(--apex-ink-500)' }}>{t('onboarding.persona.bodyLocal')}</span>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, color: 'var(--cth-ink-700)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 10, color: 'var(--apex-ink-700)' }}>
                   {t('onboarding.persona.ask')}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -314,18 +314,18 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                   <div style={{
                     width: 56, height: 56, flexShrink: 0,
-                    background: 'var(--cth-sky-light)',
-                    boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                    background: 'var(--apex-sky-light)',
+                    boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                     display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden'
                   }}>
-                    <SpritePortrait character="michael" scale={2} />
+                    <SpritePortrait character="legend" scale={2} />
                   </div>
                   <div>
                     <div style={{
-                      fontFamily: 'var(--cth-font-display)',
+                      fontFamily: 'var(--apex-font-display)',
                       fontSize: 12, lineHeight: '18px'
                     }}>{t('onboarding.welcome.headline')}</div>
-                    <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', lineHeight: '18px' }}>
+                    <div style={{ fontSize: 12, color: 'var(--apex-ink-700)', lineHeight: '18px' }}>
                       {plain ? t('onboarding.welcome.descPlain') : t('onboarding.welcome.desc')}
                     </div>
                   </div>
@@ -342,19 +342,19 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       <div style={{
                         width: 28, height: 28, flexShrink: 0,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: 'var(--cth-paper-100)',
-                        boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                        background: 'var(--apex-paper-100)',
+                        boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                       }}>
                         <Icon name={f.icon} />
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div style={{
-                          fontFamily: 'var(--cth-font-display)',
+                          fontFamily: 'var(--apex-font-display)',
                           fontSize: 10, lineHeight: '14px', marginBottom: 3
                           // These labels are literal caps to match their siblings, so
                           // the orchestrator's name has to arrive upper-cased too.
                         }}>{t(f.labelKey, { godName: godName.toUpperCase() })}</div>
-                        <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+                        <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
                           {plain ? t(f.descPlainKey) : t(f.descKey)}
                         </div>
                       </div>
@@ -382,7 +382,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     </span>
                   </PixelButton>
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
                   {plain ? t('onboarding.home.notePlain') : t('onboarding.home.note')}
                 </div>
               </>
@@ -397,8 +397,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 {/* What is a CLI agent / your clone "— item 3 */}
                 <div style={{
                   display: 'flex', gap: 8, alignItems: 'flex-start', padding: 10,
-                  background: 'var(--cth-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                  fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-700)'
+                  background: 'var(--apex-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                  fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)'
                 }}>
                   <span style={{ flexShrink: 0, marginTop: 1 }}><Icon name="sparkle" /></span>
                   <span>
@@ -415,8 +415,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         Each option is a <strong>CLI engine</strong> (Claude Code, Codex,
                         Antigravity/Gemini, or a local proxy like Qwen). Engines marked
                         INSTALLED are already on this machine; INSTALLS ON FIRST RUN means the app
-                        sets it up when Michael first starts.
-                        <strong> Your clone</strong> (Michael) is the engine that orchestrates the whole
+                        sets it up when Legend first starts.
+                        <strong> Your clone</strong> (Legend) is the engine that orchestrates the whole
                         hive. Recommended: Claude Code · Opus 4.8 · 1M. Other providers can be wired
                         per agent later.
                       </Trans>
@@ -431,8 +431,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       <label key={p.id} style={{
                         display: 'flex', alignItems: 'center', gap: 10,
                         padding: '8px 10px',
-                        background: sel ? 'var(--cth-mint-light)' : 'var(--cth-paper-100)',
-                        boxShadow: `inset 0 0 0 ${sel ? 2 : 1}px ${sel ? 'var(--cth-mint)' : 'var(--cth-ink-300)'}`,
+                        background: sel ? 'var(--apex-mint-light)' : 'var(--apex-paper-100)',
+                        boxShadow: `inset 0 0 0 ${sel ? 2 : 1}px ${sel ? 'var(--apex-mint)' : 'var(--apex-ink-300)'}`,
                         cursor: 'pointer'
                       }}>
                         <input
@@ -450,16 +450,16 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         />
                         <span style={{
                           width: 22, height: 22, flexShrink: 0, display: 'flex',
-                          alignItems: 'center', justifyContent: 'center', color: 'var(--cth-ink-900)'
+                          alignItems: 'center', justifyContent: 'center', color: 'var(--apex-ink-900)'
                         }}>
                           <ProviderLogo provider={p.id} size={18} />
                         </span>
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ display: 'block', fontFamily: 'var(--cth-font-display)', fontSize: 11 }}>
+                          <span style={{ display: 'block', fontFamily: 'var(--apex-font-display)', fontSize: 11 }}>
                             {p.label.toUpperCase()}
                           </span>
                           {PROVIDER_BLURB_KEYS[p.id] && (
-                            <span style={{ display: 'block', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                            <span style={{ display: 'block', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                               {t(PROVIDER_BLURB_KEYS[p.id]!)}
                             </span>
                           )}
@@ -472,56 +472,56 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                           return (
                             <span title={a.path ?? undefined} style={{
                               fontSize: 10, padding: '1px 5px', lineHeight: '16px',
-                              background: a.state === 'installed' ? 'var(--cth-mint-light)' : bad ? 'var(--cth-paper-100)' : 'var(--cth-cream-200)',
-                              color: bad ? 'var(--cth-ink-500)' : 'var(--cth-ink-900)',
-                              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                              fontFamily: 'var(--cth-font-display)', flexShrink: 0
+                              background: a.state === 'installed' ? 'var(--apex-mint-light)' : bad ? 'var(--apex-paper-100)' : 'var(--apex-cream-200)',
+                              color: bad ? 'var(--apex-ink-500)' : 'var(--apex-ink-900)',
+                              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                              fontFamily: 'var(--apex-font-display)', flexShrink: 0
                             }}>{badge}</span>
                           );
                         })()}
                         {p.id === 'claude' && (
                           <span style={{
                             fontSize: 10, padding: '1px 5px', lineHeight: '16px',
-                            background: 'var(--cth-lemon)',
-                            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                            fontFamily: 'var(--cth-font-display)', flexShrink: 0
+                            background: 'var(--apex-lemon)',
+                            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                            fontFamily: 'var(--apex-font-display)', flexShrink: 0
                           }}>{t('onboarding.orchestrator.recommended')}</span>
                         )}
                       </label>
                     );
                   })}
-                  {/* Engines a WORKER can run but Michael cannot (issue #355): shown
+                  {/* Engines a WORKER can run but Legend cannot (issue #355): shown
                       disabled instead of hidden, so "Copilot is missing" reads as the
                       real constraint — no inbox drain path — not as "unsupported". */}
                   {onboardingEngineChoices().workersOnly.map((p) => (
                     <label key={p.id} aria-disabled title={t('onboarding.orchestrator.workersOnlyHint')} style={{
                       display: 'flex', alignItems: 'center', gap: 10,
                       padding: '8px 10px',
-                      background: 'var(--cth-paper-100)',
-                      boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+                      background: 'var(--apex-paper-100)',
+                      boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
                       cursor: 'not-allowed', opacity: 0.75
                     }}>
                       <input type="radio" name="godProvider" value={p.id} checked={false} disabled
                         style={{ width: 16, height: 16, flexShrink: 0 }} />
                       <span style={{
                         width: 22, height: 22, flexShrink: 0, display: 'flex',
-                        alignItems: 'center', justifyContent: 'center', color: 'var(--cth-ink-500)'
+                        alignItems: 'center', justifyContent: 'center', color: 'var(--apex-ink-500)'
                       }}>
                         <ProviderLogo provider={p.id} size={18} />
                       </span>
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: 'block', fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                        <span style={{ display: 'block', fontFamily: 'var(--apex-font-display)', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                           {p.label.toUpperCase()}
                         </span>
-                        <span style={{ display: 'block', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+                        <span style={{ display: 'block', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                           {t('onboarding.orchestrator.workersOnlyHint')}
                         </span>
                       </span>
                       <span style={{
                         fontSize: 10, padding: '1px 5px', lineHeight: '16px',
-                        background: 'var(--cth-paper-100)', color: 'var(--cth-ink-500)',
-                        boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                        fontFamily: 'var(--cth-font-display)', flexShrink: 0
+                        background: 'var(--apex-paper-100)', color: 'var(--apex-ink-500)',
+                        boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                        fontFamily: 'var(--apex-font-display)', flexShrink: 0
                       }}>{t('onboarding.orchestrator.workersOnly')}</span>
                     </label>
                   ))}
@@ -529,8 +529,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 {engineBlocked && (
                   <div style={{
                     display: 'flex', flexDirection: 'column', gap: 8, padding: 10,
-                    background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-900)',
-                    fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-900)'
+                    background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 2px var(--apex-ink-900)',
+                    fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-900)'
                   }}>
                     <span>{engineAvailabilityMessage(selectedEngine, providerPreset(godProvider).label)}</span>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -538,7 +538,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         {probing ? 'checking...' : 'check again'}
                       </PixelButton>
                       {selectedEngine.docsUrl && (
-                        <PixelButton variant="ghost" size="sm" onClick={() => { void window.cth.openExternal(selectedEngine.docsUrl!); }}>
+                        <PixelButton variant="ghost" size="sm" onClick={() => { void window.apex.openExternal(selectedEngine.docsUrl!); }}>
                           install instructions
                         </PixelButton>
                       )}
@@ -546,7 +546,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   </div>
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{t('onboarding.orchestrator.model')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>{t('onboarding.orchestrator.model')}</div>
                   <select
                     value={godModel ?? ''}
                     onChange={(e) => setGodModel(e.target.value || undefined)}
@@ -556,7 +556,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       <option key={m.label} value={m.id ?? ''}>{m.label}</option>
                     ))}
                   </select>
-                  <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
                     {t('onboarding.orchestrator.modelNote')}
                   </div>
                 </div>
@@ -576,8 +576,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     <div style={{
                       padding: 12,
                       fontSize: 13,
-                      color: 'var(--cth-ink-500)',
-                      background: 'var(--cth-paper-200)',
+                      color: 'var(--apex-ink-500)',
+                      background: 'var(--apex-paper-200)',
                       textAlign: 'center'
                     }}>
                       {plain ? t('onboarding.repos.emptyPlain') : t('onboarding.repos.empty')}
@@ -587,13 +587,13 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     <div key={r} style={{
                       display: 'flex', alignItems: 'center', gap: 8,
                       padding: '6px 10px',
-                      background: 'var(--cth-paper-100)',
-                      boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+                      background: 'var(--apex-paper-100)',
+                      boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
                     }}>
                       <Icon name="folder" />
                       <span style={{
                         flex: 1,
-                        fontFamily: 'var(--cth-font-mono)', fontSize: 13,
+                        fontFamily: 'var(--apex-font-mono)', fontSize: 13,
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                       }}>{r}</span>
                       <PixelButton variant="ghost" size="sm" onClick={() => removeRepo(r)}>
@@ -616,14 +616,14 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     that maps to each engine's flag (item 6): autoMode → claude
                     bypassPermissions / codex -a never -s workspace-write (sandbox kept),
                     etc.; off → each engine's ask-first default. */}
-                <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, color: 'var(--cth-ink-700)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 10, color: 'var(--apex-ink-700)' }}>
                   {t('onboarding.permissions.autonomyHead')}
                 </div>
                 <label style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: 12,
-                  background: autoMode ? 'var(--cth-mint-light)' : 'var(--cth-cream-200)',
-                  boxShadow: `inset 0 0 0 2px ${autoMode ? 'var(--cth-mint)' : 'var(--cth-ink-500)'}`,
+                  background: autoMode ? 'var(--apex-mint-light)' : 'var(--apex-cream-200)',
+                  boxShadow: `inset 0 0 0 2px ${autoMode ? 'var(--apex-mint)' : 'var(--apex-ink-500)'}`,
                   cursor: 'pointer'
                 }}>
                   <input
@@ -633,27 +633,27 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     style={{ width: 18, height: 18, flexShrink: 0 }}
                   />
                   <div>
-                    <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px' }}>
+                    <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px' }}>
                       {plain ? t('onboarding.permissions.autoLabelPlain') : t('onboarding.permissions.autoLabel')}
                     </div>
-                    <div style={{ fontSize: 13, color: 'var(--cth-ink-700)' }}>
+                    <div style={{ fontSize: 13, color: 'var(--apex-ink-700)' }}>
                       {plain
                         ? (autoMode ? t('onboarding.permissions.autoOnPlain') : t('onboarding.permissions.autoOffPlain'))
                         : (autoMode ? t('onboarding.permissions.autoOn') : t('onboarding.permissions.autoOff'))}
                     </div>
                   </div>
                 </label>
-                <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
                   {plain ? t('onboarding.permissions.autoNotePlain') : t('onboarding.permissions.autoNote')}
                 </div>
 
-                <div style={{ height: 1, background: 'var(--cth-ink-300)', margin: '2px 0' }} />
+                <div style={{ height: 1, background: 'var(--apex-ink-300)', margin: '2px 0' }} />
 
                 {/* RELIABILITY "— keeping work firing while you're away. */}
-                <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, color: 'var(--cth-ink-700)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 10, color: 'var(--apex-ink-700)' }}>
                   {t('onboarding.permissions.reliabilityHead')}
                 </div>
-                <p style={{ margin: 0, lineHeight: '20px', fontSize: 12, color: 'var(--cth-ink-700)' }}>
+                <p style={{ margin: 0, lineHeight: '20px', fontSize: 12, color: 'var(--apex-ink-700)' }}>
                   {plain ? t('onboarding.permissions.reliabilityDescPlain') : t('onboarding.permissions.reliabilityDesc')}
                 </p>
 
@@ -662,8 +662,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   label={t('onboarding.permissions.keepAwake')}
                   desc={t('onboarding.permissions.keepAwakeDesc')}
                   on={strongKeepalive}
-                  tint="var(--cth-mint-light)"
-                  edge="var(--cth-mint)"
+                  tint="var(--apex-mint-light)"
+                  edge="var(--apex-mint)"
                   onChange={toggleStrongKeepalive}
                 />
 
@@ -672,8 +672,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   label={t('onboarding.permissions.notifications')}
                   desc={t('onboarding.permissions.notificationsDesc')}
                   on={notifications}
-                  tint="var(--cth-peach-light)"
-                  edge="var(--cth-peach)"
+                  tint="var(--apex-peach-light)"
+                  edge="var(--apex-peach)"
                   onChange={toggleNotifications}
                 />
 
@@ -682,8 +682,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   label={t('onboarding.permissions.openAtLogin')}
                   desc={t('onboarding.permissions.openAtLoginDesc')}
                   on={openAtLogin}
-                  tint="var(--cth-sky-light)"
-                  edge="var(--cth-sky)"
+                  tint="var(--apex-sky-light)"
+                  edge="var(--apex-sky)"
                   onChange={toggleOpenAtLogin}
                 />
 
@@ -692,30 +692,30 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   label={t('onboarding.permissions.shareStats')}
                   desc={t('onboarding.permissions.shareStatsDesc')}
                   on={shareStats}
-                  tint="var(--cth-lemon-light)"
-                  edge="var(--cth-lemon)"
+                  tint="var(--apex-lemon-light)"
+                  edge="var(--apex-lemon)"
                   onChange={() => setShareStats(!shareStats)}
                 />
 
                 {/* LEVER 4 "— instruction-only: the OS won't let the app flip its sleep setting itself, so we deep-link the pane where one exists (macOS/Windows) and fall back to text-only guidance on Linux. */}
                 <div style={{
                   display: 'flex', gap: 10, alignItems: 'flex-start', padding: 10,
-                  background: 'var(--cth-lemon-light)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                  background: 'var(--apex-lemon-light)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                 }}>
                   <span style={{
                     width: 28, height: 28, flexShrink: 0, display: 'flex',
                     alignItems: 'center', justifyContent: 'center',
-                    background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                    background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                   }}>
                     <Icon name="gear" />
                   </span>
                   <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div>
-                      <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px', marginBottom: 3 }}>
+                      <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px', marginBottom: 3 }}>
                         {t('onboarding.permissions.stayAwake')}
                       </div>
-                      <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+                      <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
                         {t(`onboarding.permissions.stayAwakeDesc${stayAwakeOs === 'mac' ? 'Mac' : stayAwakeOs === 'windows' ? 'Windows' : 'Linux'}`)}
                       </div>
                     </div>
@@ -735,10 +735,10 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             {error && (
               <div style={{
                 padding: '6px 10px',
-                background: 'var(--cth-coral-light)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-coral)',
+                background: 'var(--apex-coral-light)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-coral)',
                 fontSize: 13,
-                color: 'var(--cth-ink-900)',
+                color: 'var(--apex-ink-900)',
                 overflowWrap: 'anywhere'
               }}>{error}</div>
             )}
@@ -771,7 +771,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       }
                       // Same idea for the engine: refuse here, with the reason on
                       // screen, instead of letting a pick that cannot boot through
-                      // to a Michael that never starts.
+                      // to a Legend that never starts.
                       if (step === 'orchestrator' && engineBlocked) {
                         setError(`${providerPreset(godProvider).label} is not installed. Install it and press "check again", or pick another engine.`);
                         return;
@@ -811,20 +811,20 @@ function PersonaCard({ icon, title, desc, selected, onClick }: {
       style={{
         textAlign: 'left', cursor: 'pointer', border: 'none',
         padding: 12, display: 'flex', flexDirection: 'column', gap: 6,
-        background: selected ? 'var(--cth-mint-light)' : 'var(--cth-paper-100)',
-        boxShadow: `inset 0 0 0 ${selected ? 2 : 1}px ${selected ? 'var(--cth-mint)' : 'var(--cth-ink-300)'}`
+        background: selected ? 'var(--apex-mint-light)' : 'var(--apex-paper-100)',
+        boxShadow: `inset 0 0 0 ${selected ? 2 : 1}px ${selected ? 'var(--apex-mint)' : 'var(--apex-ink-300)'}`
       }}
     >
       <span style={{
         width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+        background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
       }}>
         <Icon name={icon} />
       </span>
-      <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, lineHeight: '15px', color: 'var(--cth-ink-900)' }}>
+      <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 11, lineHeight: '15px', color: 'var(--apex-ink-900)' }}>
         {title}
       </span>
-      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
         {desc}
       </span>
     </button>
@@ -843,8 +843,8 @@ function ToggleRow({ icon, label, desc, on, tint, edge, onChange }: {
   return (
     <label style={{
       display: 'flex', gap: 10, alignItems: 'flex-start', padding: 10,
-      background: on ? tint : 'var(--cth-paper-100)',
-      boxShadow: `inset 0 0 0 ${on ? 2 : 1}px ${on ? edge : 'var(--cth-ink-300)'}`,
+      background: on ? tint : 'var(--apex-paper-100)',
+      boxShadow: `inset 0 0 0 ${on ? 2 : 1}px ${on ? edge : 'var(--apex-ink-300)'}`,
       cursor: 'pointer'
     }}>
       <input
@@ -856,15 +856,15 @@ function ToggleRow({ icon, label, desc, on, tint, edge, onChange }: {
       <span style={{
         width: 28, height: 28, flexShrink: 0, display: 'flex',
         alignItems: 'center', justifyContent: 'center',
-        background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+        background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
       }}>
         <Icon name={icon} />
       </span>
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px', marginBottom: 3 }}>
+        <span style={{ display: 'block', fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px', marginBottom: 3 }}>
           {label}
         </span>
-        <span style={{ display: 'block', fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+        <span style={{ display: 'block', fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
           {desc}
         </span>
       </span>
@@ -879,8 +879,8 @@ function Dots({ step }: { step: Step }) {
       {order.map((s) => (
         <span key={s} style={{
           width: 8, height: 8,
-          background: s === step ? 'var(--cth-ink-900)' : 'var(--cth-cream-300)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+          background: s === step ? 'var(--apex-ink-900)' : 'var(--apex-cream-300)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
         }} />
       ))}
     </div>
@@ -907,11 +907,11 @@ function prevStep(s: Step): Step {
 const inputStyle: React.CSSProperties = {
   flex: 1,
   padding: '6px 8px 4px',
-  background: 'var(--cth-paper-100)',
+  background: 'var(--apex-paper-100)',
   border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-mono)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-mono)',
   fontSize: 13,
-  color: 'var(--cth-ink-900)',
+  color: 'var(--apex-ink-900)',
   outline: 'none'
 };

@@ -19,15 +19,15 @@ import {
 
 export const inputStyle: CSSProperties = {
   width: '100%', boxSizing: 'border-box', padding: '6px 8px',
-  background: 'var(--cth-paper-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '17px',
-  color: 'var(--cth-ink-900)', outline: 'none'
+  background: 'var(--apex-paper-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '17px',
+  color: 'var(--apex-ink-900)', outline: 'none'
 };
 
 export const monoInputStyle: CSSProperties = {
   ...inputStyle,
-  fontFamily: 'var(--cth-font-mono)'
+  fontFamily: 'var(--apex-font-mono)'
 };
 
 export const textareaStyle: CSSProperties = {
@@ -36,32 +36,32 @@ export const textareaStyle: CSSProperties = {
 };
 
 export const selectStyle: CSSProperties = {
-  padding: '3px 6px', background: 'var(--cth-paper-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
+  padding: '3px 6px', background: 'var(--apex-paper-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)',
   cursor: 'pointer', minWidth: 0, maxWidth: '100%'
 };
 
 /* ───────────────────────────── text helpers ──────────────────────────────── */
 
 export function Muted({ children }: { children: ReactNode }) {
-  return <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>{children}</div>;
+  return <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>{children}</div>;
 }
 
 /** One line of explanation under a control. Smaller than Muted, never a tooltip —
  *  a sidebar hides tooltips behind the window edge half the time. */
 export function Hint({ children }: { children: ReactNode }) {
-  return <div style={{ fontSize: 11, lineHeight: '15px', color: 'var(--cth-ink-500)', marginTop: 3 }}>{children}</div>;
+  return <div style={{ fontSize: 11, lineHeight: '15px', color: 'var(--apex-ink-500)', marginTop: 3 }}>{children}</div>;
 }
 
 export function Chip({ children, tone = 'plain' }: { children: ReactNode; tone?: 'plain' | 'on' | 'off' }) {
-  const bg = tone === 'on' ? 'var(--cth-lemon)' : tone === 'off' ? 'var(--cth-cream-200)' : 'var(--cth-cream-100)';
-  const line = tone === 'on' ? 'var(--cth-ink-900)' : 'var(--cth-ink-100)';
+  const bg = tone === 'on' ? 'var(--apex-lemon)' : tone === 'off' ? 'var(--apex-cream-200)' : 'var(--apex-cream-100)';
+  const line = tone === 'on' ? 'var(--apex-ink-900)' : 'var(--apex-ink-100)';
   return (
     <span style={{
       flexShrink: 0, padding: '2px 5px 1px',
-      fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-      background: bg, boxShadow: `inset 0 0 0 1px ${line}`, color: 'var(--cth-ink-900)'
+      fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+      background: bg, boxShadow: `inset 0 0 0 1px ${line}`, color: 'var(--apex-ink-900)'
     }}>{children}</span>
   );
 }
@@ -71,9 +71,9 @@ export function Callout({ children, tone = 'warn' }: { children: ReactNode; tone
   return (
     <div style={{
       marginTop: 6, padding: '6px 8px',
-      fontSize: 11, lineHeight: '15px', color: 'var(--cth-ink-900)',
-      background: warn ? 'var(--cth-coral-light)' : 'var(--cth-cream-200)',
-      boxShadow: `inset 0 0 0 1px ${warn ? 'var(--cth-coral)' : 'var(--cth-ink-100)'}`
+      fontSize: 11, lineHeight: '15px', color: 'var(--apex-ink-900)',
+      background: warn ? 'var(--apex-coral-light)' : 'var(--apex-cream-200)',
+      boxShadow: `inset 0 0 0 1px ${warn ? 'var(--apex-coral)' : 'var(--apex-ink-100)'}`
     }}>{children}</div>
   );
 }
@@ -89,9 +89,9 @@ export function Toggle({ on, onClick, onLabel, offLabel }: {
       onClick={onClick}
       style={{
         padding: '2px 8px 1px', border: 'none', cursor: 'pointer', flexShrink: 0,
-        background: on ? 'var(--cth-lemon)' : 'var(--cth-cream-200)',
-        boxShadow: `inset 0 0 0 1px ${on ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)'}`,
-        fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+        background: on ? 'var(--apex-lemon)' : 'var(--apex-cream-200)',
+        boxShadow: `inset 0 0 0 1px ${on ? 'var(--apex-ink-900)' : 'var(--apex-ink-700)'}`,
+        fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
       }}
     >{on ? (onLabel ?? t('common.on')) : (offLabel ?? t('common.off'))}</button>
   );
@@ -107,10 +107,10 @@ export function MiniButton({ children, onClick, tone = 'plain', disabled }: {
       style={{
         flexShrink: 0, padding: '2px 7px 1px', border: 'none',
         cursor: disabled ? 'default' : 'pointer',
-        background: tone === 'good' ? 'var(--cth-mint)' : 'var(--cth-cream-200)',
-        boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-        fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-        color: disabled ? 'var(--cth-ink-300)' : tone === 'danger' ? 'var(--cth-coral)' : 'var(--cth-ink-900)'
+        background: tone === 'good' ? 'var(--apex-mint)' : 'var(--apex-cream-200)',
+        boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+        fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+        color: disabled ? 'var(--apex-ink-300)' : tone === 'danger' ? 'var(--apex-coral)' : 'var(--apex-ink-900)'
       }}
     >{children}</button>
   );
@@ -134,8 +134,8 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-500)', marginBottom: 4
+        fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+        color: 'var(--apex-ink-500)', marginBottom: 4
       }}>{label}</div>
       {children}
     </div>
@@ -148,7 +148,7 @@ export function Scroll({ children }: { children: ReactNode }) {
   return (
     <div style={{
       flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto', overflowX: 'hidden',
-      padding: 10, background: 'var(--cth-paper-200)'
+      padding: 10, background: 'var(--apex-paper-200)'
     }}>{children}</div>
   );
 }
@@ -167,24 +167,24 @@ export function TriggerCard({ title, blurb, summary, defaultOpen = false, childr
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div style={{ marginBottom: 8, background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)' }}>
+    <div style={{ marginBottom: 8, background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)' }}>
       <button
         onClick={() => setOpen((o) => !o)}
         style={{
           width: '100%', display: 'flex', alignItems: 'flex-start', gap: 6, textAlign: 'left',
           padding: '8px 10px', border: 'none', cursor: 'pointer',
-          background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+          background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
         }}
       >
-        <span style={{ flexShrink: 0, width: 8, fontSize: 11, lineHeight: '13px', color: 'var(--cth-ink-500)' }}>
+        <span style={{ flexShrink: 0, width: 8, fontSize: 11, lineHeight: '13px', color: 'var(--apex-ink-500)' }}>
           {open ? '▾' : '▸'}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{
-            display: 'block', fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '13px',
-            color: 'var(--cth-ink-900)'
+            display: 'block', fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '13px',
+            color: 'var(--apex-ink-900)'
           }}>{title}</span>
-          <span style={{ display: 'block', fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)', marginTop: 2 }}>
+          <span style={{ display: 'block', fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)', marginTop: 2 }}>
             {blurb}
           </span>
         </span>
@@ -200,7 +200,7 @@ export function SubCard({ children }: { children: ReactNode }) {
   return (
     <div style={{
       marginBottom: 6, padding: '8px 10px 10px',
-      background: 'var(--cth-cream-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+      background: 'var(--apex-cream-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
     }}>{children}</div>
   );
 }
@@ -218,15 +218,15 @@ export function SubHeader({ open, onToggle, title, sub, right }: {
           padding: 0, border: 'none', background: 'transparent', cursor: 'pointer'
         }}
       >
-        <span style={{ flexShrink: 0, width: 8, fontSize: 11, color: 'var(--cth-ink-500)' }}>{open ? '▾' : '▸'}</span>
+        <span style={{ flexShrink: 0, width: 8, fontSize: 11, color: 'var(--apex-ink-500)' }}>{open ? '▾' : '▸'}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{
-            display: 'block', fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '16px',
-            color: 'var(--cth-ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+            display: 'block', fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '16px',
+            color: 'var(--apex-ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
           }}>{title}</span>
           {sub !== undefined && (
             <span style={{
-              display: 'block', fontSize: 11, lineHeight: '15px', color: 'var(--cth-ink-500)',
+              display: 'block', fontSize: 11, lineHeight: '15px', color: 'var(--apex-ink-500)',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
             }}>{sub}</span>
           )}
@@ -328,7 +328,7 @@ export function IntervalPicker({ value, onChange, minMs = MINUTE, maxMs = Number
             }}
             style={{ ...monoInputStyle, width: 68, padding: '3px 5px' }}
           />
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('triggersUi.min')}</span>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('triggersUi.min')}</span>
         </span>
       )}
     </div>
@@ -352,12 +352,12 @@ export function PctField({ value, onChange }: { value: number; onChange: (pct: n
         }}
         style={{ ...monoInputStyle, width: 60, padding: '3px 5px' }}
       />
-      <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>%</span>
+      <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>%</span>
       <div style={{
         flex: 1, minWidth: 40, height: 8,
-        background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+        background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
       }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: pct === 0 ? 'var(--cth-ink-300)' : 'var(--cth-lemon)' }} />
+        <div style={{ width: `${pct}%`, height: '100%', background: pct === 0 ? 'var(--apex-ink-300)' : 'var(--apex-lemon)' }} />
       </div>
     </div>
   );
@@ -444,19 +444,19 @@ export function WeeklyPicker({ value, onChange }: {
               aria-pressed={on}
               style={{
                 width: 26, height: 24, border: 'none', cursor: 'pointer',
-                background: on ? 'var(--cth-mint)' : 'var(--cth-cream-200)',
+                background: on ? 'var(--apex-mint)' : 'var(--apex-cream-200)',
                 boxShadow: on
-                  ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                  : 'inset 0 0 0 1px var(--cth-ink-100)',
-                fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-                color: on ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)'
+                  ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                  : 'inset 0 0 0 1px var(--apex-ink-100)',
+                fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+                color: on ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)'
               }}
             >{initial}</button>
           );
         })}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('triggersUi.at')}</span>
+        <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('triggersUi.at')}</span>
         {/* A native time field, so typing 0930 works and the value is already
             the HH:MM the schedule stores. Minute granularity, not 5-minute
             steps: "09:47 on Tuesdays" is a legitimate thing to want. */}
@@ -495,10 +495,10 @@ export function SchedulePicker({ intervalMs, weekly, onInterval, onWeekly }: {
   const { t } = useTranslation();
   const tab = (active: boolean): CSSProperties => ({
     padding: '3px 10px 2px', border: 'none', cursor: 'pointer',
-    background: active ? 'var(--cth-cream-100)' : 'transparent',
-    boxShadow: active ? 'inset 0 0 0 1.5px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-100)',
-    fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-    color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)'
+    background: active ? 'var(--apex-cream-100)' : 'transparent',
+    boxShadow: active ? 'inset 0 0 0 1.5px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-100)',
+    fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+    color: active ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)'
   });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

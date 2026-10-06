@@ -90,7 +90,7 @@ test('the terminal grid is pinned LTR under an RTL page', () => {
   // `direction` inherits. Without this the xterm viewport picks up rtl from
   // <html>, right-aligns the whole cell grid, and reverses every box-drawing
   // frame — while the pty still addresses columns from the left. Per-row
-  // direction is a different layer (.cth-bidi) and is not affected.
+  // direction is a different layer (.apex-bidi) and is not affected.
   const css = strip(read('src/renderer/src/design/global.css'));
   // Every part of the grid, checked one at a time. A single regex over the whole
   // rule passes while three of the four selectors are missing — the root alone

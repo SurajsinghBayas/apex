@@ -9,7 +9,7 @@ Two different queues get called "the queue". They are not the same thing:
 
 | Name | Lives in | Holds |
 |---|---|---|
-| **MD queue** | the harness (zustand store, per agent) | messages parked by *Munder Difflin* until that agent's terminal is free |
+| **MD queue** | the harness (zustand store, per agent) | messages parked by *Apex* until that agent's terminal is free |
 | **Claude queue** | inside Claude Code itself | text Claude Code has accepted but not started on yet |
 
 Everything below is about the **MD queue**. The harness cannot see the Claude queue
@@ -129,7 +129,7 @@ nothing.
 ## 5. Seeing why nothing is being delivered
 
 A held MD queue used to look exactly like an idle agent with nothing to do. The
-`typing` badge (`--cth-status-typing`, label **"your draft"**) fixes that: it renders
+`typing` badge (`--apex-status-typing`, label **"your draft"**) fixes that: it renders
 on agent cards and in the fullscreen roster whenever `hasTerminalDraft(ptyId)` is
 true.
 

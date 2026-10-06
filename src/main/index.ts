@@ -25,7 +25,13 @@ import {
   getLogGraph, getCommitFiles, getFileAtRev, compareRefs, listWorktrees, checkoutRef
 } from './git';
 import { linkWorktreeDeps, unlinkWorktreeDeps } from './worktreeDeps';
+import { MANTLE_DEFAULT_BASE_URL, mantleProviderBlock, withMantleEnglish } from './mantle';
 import { HiveManager, type AgentMeta, type HiveMessage, type HiveTask } from './hive';
+import { TaskBus } from './taskBus';
+import {
+  buildCardDispatch, depsSatisfied, isFlowTask, pendingCardsFor, planFlow, spawnWindow, statusOf,
+  type FlowTask, type Transition
+} from '../shared/taskFlow';
 import { HookServer } from './hooks';
 import { CircuitBreaker, type BreakerInput } from './breaker';
 import type { UsageProvider } from './usage';
@@ -51,7 +57,7 @@ import {
 } from './triggerHistory';
 import { transcribeWithGroq, DEFAULT_GROQ_MODEL } from './freeflow';
 import { registerRealtimeIpc } from './realtime';
-import { registerRealtimeActionIpc } from './realtimeActions';
+import { registerRealtimeActionIpc, resolveAgent } from './realtimeActions';
 import { initCompletionWatcher } from './realtimeCompletionWatcher';
 import type { TaskCard, InboxMessage } from './realtimeCompletionWatcher';
 import { TelemetryCollector } from './telemetry';
@@ -371,6 +377,8 @@ interface WorkerRec {
   /** Per-worker TOTAL-token cap from the spawn-request (overrides the config
    *  default). 0/undefined = no per-request cap. P4 plumbing — unlimited today. */
   tokenCap?: number;
+  /** Kanban card the worker was spawned for, if any. */
+  taskId?: string;
 }
 /** Live ephemeral workers by id. Populated by the spawn-request watcher; consulted
  *  by teardownPty so a finished/crashed/reaped worker's worktree is PRESERVED (not
@@ -395,7 +403,8 @@ const BACKEND_KEY_ENV: Record<string, string> = {
   openai: 'OPENAI_API_KEY',
   google: 'GEMINI_API_KEY',
   openrouter: 'OPENROUTER_API_KEY',
-  groq: 'GROQ_API_KEY'
+  groq: 'GROQ_API_KEY',
+  mantle: 'MANTLE_API_KEY'
 };
 const providerKeyRef = (backend: string): string => `apikey:${backend}`;
 
@@ -1412,13 +1421,13 @@ let slackDoneBaseline: Set<string> | null = null;
  *  duplicator (this is what stops the bare/duplicate `:white_check_mark:` posts). */
 const directlyRepliedThreads = new Set<string>();
 
-/** Absolute path to the bundled `md-slack-reply.cjs` helper. Packaged: under
+/** Absolute path to the bundled `apex-slack-reply.cjs` helper. Packaged: under
  *  `process.resourcesPath` (electron-builder extraResources). Dev: the repo's
  *  `resources/` dir, resolved from the app path. */
 function slackReplyScriptPath(): string {
   return app.isPackaged
-    ? join(process.resourcesPath, 'md-slack-reply.cjs')
-    : join(app.getAppPath(), 'resources', 'md-slack-reply.cjs');
+    ? join(process.resourcesPath, 'apex-slack-reply.cjs')
+    : join(app.getAppPath(), 'resources', 'apex-slack-reply.cjs');
 }
 
 /** W3 — the bundled read-only `skills/` source dir copied into each agent's
@@ -1710,7 +1719,7 @@ async function startSlackServer(): Promise<{ ok: boolean; url?: string; error?: 
 }
 
 /** Start the loopback reply endpoint and write its `{ port, token }` to userData
- *  so `md-slack-reply.cjs` can reach it. The bot token is read lazily from config
+ *  so `apex-slack-reply.cjs` can reach it. The bot token is read lazily from config
  *  at reply time and never written to this file. */
 async function startSlackReplyServer(): Promise<void> {
   slackReplyServer?.stop();
@@ -2167,7 +2176,7 @@ function floorCascade(): WindowBounds | null {
   return clampBounds({ x: b.x + OFFSET, y: b.y + OFFSET, width: b.width, height: b.height });
 }
 
-// ─── Shareable hires: munderdifflin:// deep link + file import ──────────────
+// ─── Shareable hires: apex:// deep link + file import ──────────────
 // A hire manifest NEVER auto-spawns: it is validated, then handed to the
 // renderer, which pre-fills the Add-Agent modal for human review. See
 // src/shared/hire.ts for the spec + security model.
@@ -2212,10 +2221,10 @@ async function handleHireLink(link: string): Promise<void> {
 // exe+args form or the registration points at electron.exe with no entry.
 if (process.defaultApp) {
   if (process.argv.length >= 2) {
-    app.setAsDefaultProtocolClient('munderdifflin', process.execPath, [resolve(process.argv[1])]);
+    app.setAsDefaultProtocolClient('apex', process.execPath, [resolve(process.argv[1])]);
   }
 } else {
-  app.setAsDefaultProtocolClient('munderdifflin');
+  app.setAsDefaultProtocolClient('apex');
 }
 
 // Deep links on Windows/Linux arrive as the argv of a SECOND process — take the
@@ -2232,7 +2241,7 @@ if (!gotInstanceLock) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
-    const link = argv.find((a) => a.startsWith('munderdifflin://'));
+    const link = argv.find((a) => a.startsWith('apex://'));
     if (link) void handleHireLink(link);
   });
 }
@@ -2292,7 +2301,7 @@ function createWindow(opts: { floor?: boolean } = {}): BrowserWindow {
     ...(geom && geom.x !== undefined && geom.y !== undefined ? { x: geom.x, y: geom.y } : {}),
     minWidth: MIN_WIN.width,
     minHeight: MIN_WIN.height,
-    title: isFloor ? 'Munder Difflin — Floor' : 'Munder Difflin',
+    title: isFloor ? 'Apex — Floor' : 'Apex',
     backgroundColor: '#FFF8E7',
     titleBarStyle: 'hiddenInset',
     show: false,
@@ -2951,7 +2960,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
     const modelSlug = modelIdx >= 0 ? (opts.args?.[modelIdx + 1] ?? '') : '';
     const prefix = modelSlug.includes('/') ? modelSlug.split('/')[0].toLowerCase() : '';
     const PREFIX_BACKEND: Record<string, string> = {
-      anthropic: 'anthropic', openai: 'openai', google: 'google', gemini: 'google', groq: 'groq', openrouter: 'openrouter'
+      anthropic: 'anthropic', openai: 'openai', google: 'google', gemini: 'google', groq: 'groq', openrouter: 'openrouter', mantle: 'mantle'
     };
     const scoped = PREFIX_BACKEND[prefix];
     const backends = scoped ? [scoped] : Object.keys(BACKEND_KEY_ENV);
@@ -2981,6 +2990,23 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
         oc.provider = {
           local: { npm: '@ai-sdk/openai-compatible', name: 'Local (self-hosted)', options: { baseURL: baseUrl }, models: { [localModel]: { name: localModel } } }
         };
+      }
+      // 4) Mantle · Bedrock gateway (mantle.ts): `--model mantle/<id>` resolves
+      //    against a per-agent `mantle` provider block. Unlike Ollama the gateway
+      //    needs auth, so apiKey is explicit — @ai-sdk/openai-compatible sends NO
+      //    auth header from env alone (proven live), and an unauthenticated block
+      //    would re-create the silent-fallback class of bug (wrong model, no
+      //    signal). Fail FAST with no key: there is nothing sensible to fall back
+      //    to, and a clear error beats a quietly wrong model.
+      if (prefix === 'mantle') {
+        const mantleKey = integrations.getSecret(providerKeyRef('mantle'));
+        if (!mantleKey) {
+          return { ok: false, error: 'Mantle API key is not set — save it under AI Engines → Mantle, then hire again.' };
+        }
+        const mantleBase = (cfg.mantleBaseUrl || '').trim() || MANTLE_DEFAULT_BASE_URL;
+        oc.provider = { ...(oc.provider as Record<string, unknown> ?? {}), mantle: mantleProviderBlock(mantleBase, mantleKey) };
+        // DeepSeek/Kimi answer bare prompts in Chinese — pin English on the seed.
+        opts.args = withMantleEnglish(opts.args ?? []);
       }
       extra.OPENCODE_CONFIG_CONTENT = JSON.stringify(oc);
     }
@@ -3255,6 +3281,7 @@ ipcMain.handle('config:changeHome', async (_evt, payload: unknown) => {
   try { clearContextTimers(); } catch (e) { console.error('[changeHome] clearContextTimers:', e); }
   try { stopWebhookDoneObserver(); } catch (e) { console.error('[changeHome] stopWebhookDoneObserver:', e); }
   try { stopEphemeralWorkerWatcher(); } catch (e) { console.error('[changeHome] stopWorkerWatcher:', e); }
+  try { taskBus.stop(); } catch (e) { console.error('[changeHome] stopTaskBus:', e); }
   try { integrationBroker.stop(); } catch (e) { console.error('[changeHome] broker.stop:', e); }
   try { hive.stopRouter(); } catch (e) { console.error('[changeHome] stopRouter:', e); }
   try { hookServer.stop(); } catch (e) { console.error('[changeHome] hookServer.stop:', e); }
@@ -3716,7 +3743,7 @@ ipcMain.handle('clipboard:saveImage', async () => {
   try {
     const img = clipboard.readImage();
     if (img.isEmpty()) return { ok: false as const, error: 'no image in clipboard' };
-    const dir = join(app.getPath('temp'), 'cth-pastes');
+    const dir = join(app.getPath('temp'), 'apex-pastes');
     mkdirSync(dir, { recursive: true });
     const name = `paste-${Date.now()}.png`;
     const dest = join(dir, name);
@@ -3755,6 +3782,7 @@ function teardownAndQuit(): void {
   try { clearContextTimers(); } catch (e) { console.error('[quit] clearContextTimers:', e); }
   try { stopWebhookDoneObserver(); } catch (e) { console.error('[quit] stopWebhookDoneObserver:', e); }
   try { stopEphemeralWorkerWatcher(); } catch (e) { console.error('[quit] stopWorkerWatcher:', e); }
+  try { taskBus.stop(); } catch (e) { console.error('[quit] stopTaskBus:', e); }
   try { integrationBroker.stop(); } catch (e) { console.error('[quit] broker.stop:', e); }
   try { hive.stopRouter(); } catch (e) { console.error('[quit] stopRouter:', e); }
   try { hookServer.stop(); } catch (e) { console.error('[quit] hookServer.stop:', e); }
@@ -3816,6 +3844,7 @@ ipcMain.handle('app:resetAll', () => {
   try { clearContextTimers(); } catch (e) { console.error('[reset] clearContextTimers:', e); }
   try { stopWebhookDoneObserver(); } catch (e) { console.error('[reset] stopWebhookDoneObserver:', e); }
   try { stopEphemeralWorkerWatcher(); } catch (e) { console.error('[reset] stopWorkerWatcher:', e); }
+  try { taskBus.stop(); } catch (e) { console.error('[reset] stopTaskBus:', e); }
   try { integrationBroker.stop(); } catch (e) { console.error('[reset] broker.stop:', e); }
   try { hive.stopRouter(); } catch (e) { console.error('[reset] stopRouter:', e); }
   try { hookServer.stop(); } catch (e) { console.error('[reset] hookServer.stop:', e); }
@@ -4426,7 +4455,7 @@ const completionWatcher = initCompletionWatcher({
     // inbox — but an assignee may address god out of habit. Merge both inboxes (de-dupe
     // by id) so a god-addressed completion isn't missed; the detector filters by sender.
     try {
-      const mv = hive.inbox('michael-voice') as unknown as InboxMessage[];
+      const mv = hive.inbox('apex-voice') as unknown as InboxMessage[];
       const godId = hive.registry().godId;
       const god = godId ? (hive.inbox(godId) as unknown as InboxMessage[]) : [];
       const seen = new Set<string>();
@@ -4586,10 +4615,16 @@ interface SpawnRequest {
   // from the worker id.
   character?: string;
   accent?: string;
+  /** Kanban card this worker owns: it is assigned the card at spawn and told to
+   *  close it (status done + result) before signalling act:done. */
+  taskId?: string;
 }
 
 /** Polling cadence — matches the hive router. */
 const WORKER_TICK_MS = 1500;
+/** Sliding-hour spawn stamps for config.maxSpawnsPerHour (attempts, not successes). */
+let spawnStamps: number[] = [];
+let spawnCapNoticeAt = 0;
 let workerWatchTimer: ReturnType<typeof setInterval> | null = null;
 /** Re-entrancy guard so a slow tick (await spawn / git checks) never overlaps. */
 let workerTickRunning = false;
@@ -4776,7 +4811,8 @@ async function processSpawnRequest(filePath: string): Promise<void> {
   // tokenCap is optional plumbing (default unlimited) — only a positive finite cap is kept.
   const tokenCap = typeof raw.tokenCap === 'number' && Number.isFinite(raw.tokenCap) && raw.tokenCap > 0
     ? raw.tokenCap : undefined;
-  liveWorkers.set(workerId, { workerId, reqId, name: meta.name, slack, baseBranch, spawnedAt: Date.now(), tokenCap });
+  const taskId = typeof raw.taskId === 'string' && raw.taskId.trim() ? raw.taskId.trim() : undefined;
+  liveWorkers.set(workerId, { workerId, reqId, name: meta.name, slack, baseBranch, spawnedAt: Date.now(), tokenCap, taskId });
 
   // Dispatch the objective via the standard inbox path (zero new transport),
   // reusing the autonomous-request preamble so the worker gets the exact Slack
@@ -4786,8 +4822,15 @@ async function processSpawnRequest(filePath: string): Promise<void> {
     const prefix = slack
       ? buildAutonomousRequestProtocol(slack.channel, slack.thread_ts, slackReplyScriptPath())
       : '[AUTONOMOUS WORKER TASK — no interactive human is watching. Work autonomously; do not ask interactive questions.] The task starts now: ';
-    const suffix = `\n\n[CAPABILITIES] Before you start, consult your capability catalog — run the \`/capabilities\` skill (or read \`$AGENT_DIR/.claude/skills/capabilities/SKILL.md\`). It lists your temporal date-range skills (\`/today\`, \`/last30Days\`, \`/lastQuarter\`, …) and the integrations available to you (reached via the loopback broker) and how to call each. For any time-scoped work, resolve the dates with those skills instead of computing them by hand.\n\n[WORKER COMPLETION] When finished, signal done by sending ONE outbox message to god with "act":"done" and a short result summary — that releases this ephemeral worker (terminal closed; your branch is handed to god). Do NOT push to any remote; god is the sole integrator.`;
+    const cardLine = taskId
+      ? ` You OWN kanban card \`${taskId}\` in \`$HIVE_ROOT/tasks.json\`: BEFORE signalling done, set that card's "status" to "done" and write a short, concrete "result" (what changed, where, how to verify) — the next card in the plan is dispatched from it. If more cards are assigned to you afterwards, you are kept alive and handed the next one.`
+      : '';
+    const suffix = `\n\n[CAPABILITIES] Before you start, consult your capability catalog — run the \`/capabilities\` skill (or read \`$AGENT_DIR/.claude/skills/capabilities/SKILL.md\`). It lists your temporal date-range skills (\`/today\`, \`/last30Days\`, \`/lastQuarter\`, …) and the integrations available to you (reached via the loopback broker) and how to call each. For any time-scoped work, resolve the dates with those skills instead of computing them by hand.\n\n[WORKER COMPLETION] When finished, signal done by sending ONE outbox message to god with "act":"done" and a short result summary — that releases this ephemeral worker (terminal closed; your branch is handed to god). Do NOT push to any remote; god is the sole integrator.${cardLine}`;
     hive.send({ to: workerId, conversation: `worker-${reqId}`, act: 'request', subject: meta.name, body: `${prefix}${objective}${suffix}` }, 'god');
+    if (taskId) {
+      hive.patchTask(taskId, { assignee: workerId, status: 'doing', dispatchedAt: new Date().toISOString() });
+      taskBus.invalidate();
+    }
   } catch (e) {
     console.error('[worker] dispatch send failed:', e);
   }
@@ -4880,6 +4923,19 @@ async function ephemeralWorkerTick(): Promise<void> {
     for (const [workerId, rec] of [...liveWorkers]) {
       if (rec.releasing) continue;
       if (workerSignaledDone(workerId, rec.spawnedAt)) {
+        // A worker with more cards assigned is kept alive and handed the next
+        // one; only a worker with nothing left is released. Resetting spawnedAt
+        // means only a NEW done counts from here, so the stale-done guard holds.
+        const all = currentFlowTasks();
+        const byId = new Map(all.map((t) => [t.id, t]));
+        const next = pendingCardsFor(workerId, all)
+          .find((t) => statusOf(t) === 'todo' && !t.dispatchedAt && depsSatisfied(t, byId));
+        if (next) {
+          rec.spawnedAt = Date.now();
+          console.log(`[worker] ${workerId} signaled done — has card ${next.id} queued, dispatching instead of releasing`);
+          try { dispatchCard(next, workerId); } catch (e) { console.error('[worker] chained dispatch failed:', e); }
+          continue;
+        }
         // Success: the worker already replied in-thread; just release it.
         rec.releasing = true;
         console.log(`[worker] ${workerId} signaled done — releasing`);
@@ -4937,8 +4993,21 @@ async function ephemeralWorkerTick(): Promise<void> {
     if (dir && existsSync(dir)) {
       let files: string[] = [];
       try { files = readdirSync(dir).filter(f => f.endsWith('.json')).sort(); } catch { /* dir vanished */ }
+      const maxPerHour = Math.max(0, cfg.maxSpawnsPerHour ?? 12);
       for (const f of files) {
         if (liveWorkers.size >= maxWorkers) break;
+        const win = spawnWindow(spawnStamps, Date.now(), maxPerHour, 3_600_000);
+        spawnStamps = win.stamps;
+        if (!win.allowed) {
+          // Tell god once per window, not every 1.5 s tick; the request stays queued.
+          if (Date.now() - spawnCapNoticeAt > 3_600_000) {
+            spawnCapNoticeAt = Date.now();
+            informGod('[worker spawn deferred] hourly cap reached',
+              `${spawnStamps.length} worker spawns in the last hour hit the cap (${maxPerHour}/h, Settings → Autonomy & Budgets). ${files.length} request(s) remain queued in spawn-requests/ and will run as the window frees. Prefer routing work to agents already on the floor.`);
+          }
+          break;
+        }
+        spawnStamps.push(Date.now());
         await processSpawnRequest(join(dir, f));
       }
     }
@@ -4956,6 +5025,129 @@ async function ephemeralWorkerTick(): Promise<void> {
     workerTickRunning = false;
   }
 }
+
+// ─── task flow: dependency unblocking + auto-dispatch ───────────────────────
+// The ledger is hand-edited by god, workers, the renderer and voice, so the bus
+// POLLS tasks.json (taskBus.ts) and this handler turns status changes into
+// actions via the pure rules in shared/taskFlow.ts: unblock dependents, hand a
+// ready card to its live assignee, queue a worker spawn for a card that carries
+// one, and tell god about finished cards and anything stranded.
+
+function currentFlowTasks(): FlowTask[] {
+  const ledger = hive.tasks() as { tasks?: unknown } | null;
+  return Array.isArray(ledger?.tasks) ? ledger!.tasks.filter(isFlowTask) : [];
+}
+
+/** Resolve a card's assignee (agent id or display name) to an agent with a live PTY. */
+function resolveLiveAssignee(assignee: string): string | null {
+  const live = new Set(ptyToAgent.values());
+  if (live.has(assignee)) return assignee;
+  const r = resolveAgent(assignee, hive.registry());
+  return 'error' in r || !live.has(r.id) ? null : r.id;
+}
+
+/** Deliver a card's 4-part contract to an agent and mark the card dispatched. */
+function dispatchCard(task: FlowTask, agentId: string): void {
+  const { subject, body } = buildCardDispatch(task, { from: 'god' });
+  hive.send({ to: agentId, conversation: `card-${task.id}`, act: 'request', subject, body, requires_reply: false }, 'god');
+  hive.patchTask(task.id, { status: 'doing', assignee: agentId, dispatchedAt: new Date().toISOString() });
+  taskBus.invalidate();
+}
+
+/** Queue a spawn-request for a card that names a worker to create. */
+function queueSpawnForCard(task: FlowTask, spawn: NonNullable<FlowTask['spawn']>): void {
+  const dir = spawnRequestsDir();
+  if (!dir) throw new Error('no hive root');
+  mkdirSync(dir, { recursive: true });
+  const id = `card-${task.id}`.replace(/[^A-Za-z0-9._-]/g, '-');
+  const req: SpawnRequest = {
+    id,
+    objective: buildCardDispatch(task, { from: 'god' }).body,
+    taskId: task.id,
+    cwd: spawn.cwd,
+    name: spawn.name ?? task.title,
+    command: spawn.command,
+    provider: spawn.provider as AgentProvider | undefined,
+    model: spawn.model,
+    isolate: spawn.isolate,
+    tokenCap: spawn.tokenCap,
+    character: spawn.character,
+    accent: spawn.accent
+  };
+  writeFileSync(join(dir, `${id}.json`), JSON.stringify(req, null, 2), 'utf8');
+  hive.patchTask(task.id, { dispatchedAt: new Date().toISOString() });
+  taskBus.invalidate();
+}
+
+/** Stranded cards already reported, by reason — so god hears about each once. */
+const strandedReported = new Map<string, string>();
+
+async function onTaskLedgerChange(transitions: Transition[], tasks: FlowTask[]): Promise<void> {
+  const cfg = readConfig();
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const finished = transitions.filter((t) => t.to === 'done' && t.from !== null && t.from !== 'done');
+  const actions = planFlow(tasks, {
+    resolveLive: resolveLiveAssignee,
+    maySpawn: cfg.orchestratorMaySpawn === true
+  });
+
+  const notes: string[] = [];
+  const strandedNow = new Set<string>();
+  for (const a of actions) {
+    const task = byId.get(a.id);
+    if (!task) continue;
+    try {
+      if (a.kind === 'unblock') {
+        hive.patchTask(a.id, { status: 'todo' });
+        taskBus.invalidate();
+        notes.push(`unblocked \`${a.id}\``);
+      } else if (a.kind === 'dispatch') {
+        dispatchCard(task, a.agentId);
+        notes.push(`dispatched \`${a.id}\` → ${a.agentId}`);
+      } else if (a.kind === 'spawn') {
+        queueSpawnForCard(task, a.spawn);
+        notes.push(`queued a worker spawn for \`${a.id}\` (cwd ${a.spawn.cwd})`);
+      } else {
+        strandedNow.add(a.id);
+        if (strandedReported.get(a.id) !== a.reason) {
+          strandedReported.set(a.id, a.reason);
+          notes.push(`STRANDED \`${a.id}\`: ${a.reason} — assign it to a live agent, add a "spawn" spec, or dispatch it yourself`);
+        }
+      }
+    } catch (e) {
+      console.error('[task flow] action failed:', a, e);
+    }
+  }
+  for (const id of [...strandedReported.keys()]) if (!strandedNow.has(id)) strandedReported.delete(id);
+
+  if (!finished.length && !notes.length) return;
+  const finishedLines = finished.map((t) => {
+    const c = byId.get(t.id);
+    const who = c?.assignee ? ` (by ${c.assignee})` : '';
+    const result = c?.result ? `\n  result: ${String(c.result).slice(0, 400)}` : '';
+    return `- \`${t.id}\` ${c?.title ?? ''}${who}${result}`;
+  });
+  const body = [
+    finished.length ? `Finished:\n${finishedLines.join('\n')}` : '',
+    notes.length ? `Harness actions:\n${notes.map((n) => `- ${n}`).join('\n')}` : '',
+    'Chained cards were handled for you; only STRANDED cards need you.'
+  ].filter(Boolean).join('\n\n');
+  try {
+    hive.send({
+      to: 'god', act: 'inform',
+      subject: finished.length ? `[task flow] ${finished.length} card${finished.length > 1 ? 's' : ''} done` : '[task flow] board update',
+      body
+    }, 'task-flow');
+  } catch (e) {
+    console.error('[task flow] inform god failed:', e);
+  }
+}
+
+const taskBus = new TaskBus({
+  ledgerPath: () => { const root = hive.root(); return root ? join(root, 'tasks.json') : null; },
+  readLedger: () => hive.tasks(),
+  onChange: onTaskLedgerChange
+});
 
 function startEphemeralWorkerWatcher(): void {
   if (workerWatchTimer || !hive.enabled()) return;
@@ -5075,6 +5267,7 @@ function bootstrapHiveServices(): void {
   archiveOrphanedAgents(); // #57/#58: archive stale archived:false entries with no live PTY
   hive.startRouter();
   startEphemeralWorkerWatcher(); // poll HIVE_ROOT/spawn-requests → ephemeral workers
+  taskBus.start();               // poll HIVE_ROOT/tasks.json → dependency unblock + auto-dispatch
   // Phase 2: the loopback secret broker. Bind it BEFORE workers spawn so each spawn can
   // be granted a capability token + the broker URL in its env. Loopback-only, idempotent.
   void integrationBroker.start().then((r) => {
@@ -5293,7 +5486,7 @@ app.whenReady().then(() => {
   void loadModelCatalog(MODEL_CATALOG_CACHE()).catch(() => { /* never fatal */ });
 
   // A cold-start deep link (Windows/Linux) rides in on OUR argv.
-  const startupHireLink = process.argv.find((a) => a.startsWith('munderdifflin://'));
+  const startupHireLink = process.argv.find((a) => a.startsWith('apex://'));
   if (startupHireLink) void handleHireLink(startupHireLink);
 
   // Hand every spawned agent the path to the Slack reply discovery file via the

@@ -1,6 +1,6 @@
 # The Hive — autonomous multi-agent layer
 
-> How Munder Difflin turns a room full of independent `claude`
+> How Apex turns a room full of independent `claude`
 > processes into a collaborating, self-coordinating team with persistent memory,
 > a shared blackboard, and a "god" orchestrator that runs the floor.
 
@@ -171,7 +171,7 @@ is the primary control surface — tune the prompt, not the code.
   (identity, protocol, env) + IPC to read hive state. Agents are hive-aware: they
   read their memory/inbox at task start and send via outbox; the router delivers;
   everything is committed and visible.
-- **Phase 1 — Autonomy** ✅: `hooks.ts` UDS server + `cth-hook` shim (attached per
+- **Phase 1 — Autonomy** ✅: `hooks.ts` UDS server + `apex-hook` shim (attached per
   agent via `--settings`) + `Stop`-loop so agents drain their inbox automatically
   and keep running (guarded by `stop_hook_active` + cursor); hook events stream to
   the renderer to drive avatars.

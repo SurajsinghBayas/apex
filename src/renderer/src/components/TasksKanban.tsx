@@ -55,10 +55,10 @@ export function waitsOnHuman(t: HiveTask): boolean {
 type Status = HiveTask['status'];
 
 const COLUMNS: { key: Status; labelKey: string; accent: string }[] = [
-  { key: 'todo',    labelKey: 'kanban.colTodo',    accent: 'var(--cth-sky)' },
-  { key: 'doing',   labelKey: 'kanban.colDoing',   accent: 'var(--cth-lemon)' },
-  { key: 'blocked', labelKey: 'kanban.colBlocked', accent: 'var(--cth-coral)' },
-  { key: 'done',    labelKey: 'kanban.colDone',    accent: 'var(--cth-mint)' }
+  { key: 'todo',    labelKey: 'kanban.colTodo',    accent: 'var(--apex-sky)' },
+  { key: 'doing',   labelKey: 'kanban.colDoing',   accent: 'var(--apex-lemon)' },
+  { key: 'blocked', labelKey: 'kanban.colBlocked', accent: 'var(--apex-coral)' },
+  { key: 'done',    labelKey: 'kanban.colDone',    accent: 'var(--apex-mint)' }
 ];
 
 const POLL_MS = 5000;
@@ -129,7 +129,7 @@ export function TasksKanban() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
-    try { setTasks(parseTasks(await window.cth.hiveTasks())); } catch { /* keep last good */ }
+    try { setTasks(parseTasks(await window.apex.hiveTasks())); } catch { /* keep last good */ }
   }, []);
 
   // Dismiss a card off the board (human-initiated). The kanban is otherwise the
@@ -139,7 +139,7 @@ export function TasksKanban() {
   const dismissTask = useCallback(async (id: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== id)); // optimistic
     try {
-      const result = await window.cth.hiveDeleteTask(id);
+      const result = await window.apex.hiveDeleteTask(id);
       if (!result.ok) void refresh();
     } catch { /* keep last good; the next poll re-syncs from disk */ }
   }, [refresh]);
@@ -162,18 +162,18 @@ export function TasksKanban() {
       : undefined;
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--cth-paper-200)', position: 'relative' }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--apex-paper-200)', position: 'relative' }}>
       {/* Toolbar — read-only: the god is the ledger's writer. New work enters
           through the dispatch box (which mails the god), not by the human
           inserting cards the orchestrator never heard about. */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', flexShrink: 0,
-        borderBottom: '1px solid var(--cth-ink-300)'
+        borderBottom: '1px solid var(--apex-ink-300)'
       }}>
-        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 9, color: 'var(--cth-ink-500)' }}>
+        <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 9, color: 'var(--apex-ink-500)' }}>
           {t('kanban.count', { count: tasks.length })}
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--cth-ink-300)' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--apex-ink-300)' }}>
           {t('kanban.newWorkHint')}
         </span>
       </div>
@@ -187,19 +187,19 @@ export function TasksKanban() {
           return (
             <div key={col.key} style={{
               flex: '1 1 0', minWidth: 170, display: 'flex', flexDirection: 'column',
-              background: 'var(--cth-cream-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+              background: 'var(--apex-cream-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
             }}>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px 4px',
-                background: col.accent, boxShadow: 'inset 0 -1px 0 var(--cth-ink-900)',
-                fontFamily: 'var(--cth-font-display)', fontSize: 9, color: 'var(--cth-ink-900)'
+                background: col.accent, boxShadow: 'inset 0 -1px 0 var(--apex-ink-900)',
+                fontFamily: 'var(--apex-font-display)', fontSize: 9, color: 'var(--apex-ink-900)'
               }}>
                 {t(col.labelKey)}
-                <span style={{ marginLeft: 'auto', fontSize: 11, fontFamily: 'var(--cth-font-ui)' }}>{cards.length}</span>
+                <span style={{ marginLeft: 'auto', fontSize: 11, fontFamily: 'var(--apex-font-ui)' }}>{cards.length}</span>
               </div>
               <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {cards.length === 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--cth-ink-300)', textAlign: 'center', padding: '8px 0' }}>—</div>
+                  <div style={{ fontSize: 12, color: 'var(--apex-ink-300)', textAlign: 'center', padding: '8px 0' }}>—</div>
                 )}
                 {cards.map((t) => (
                   <TaskCard
@@ -243,11 +243,11 @@ function TaskCard({ task, accent, assigneeName, onOpen, onDismiss }: {
           flex: 1, minWidth: 0,
           display: 'flex', alignItems: 'stretch', gap: 0, padding: 0,
           border: 'none', cursor: 'pointer', textAlign: 'left',
-          background: 'var(--cth-paper-100)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+          background: 'var(--apex-paper-100)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
         }}
       >
-        <span style={{ width: 4, flexShrink: 0, background: accent, boxShadow: 'inset -1px 0 0 var(--cth-ink-700)' }} />
+        <span style={{ width: 4, flexShrink: 0, background: accent, boxShadow: 'inset -1px 0 0 var(--apex-ink-700)' }} />
         <span style={{ flex: 1, minWidth: 0, padding: '6px 18px 6px 7px', display: 'flex', flexDirection: 'column', gap: 2 }}>
           {/* The id the god writes into tasks.json (bmt-12, or a synthetic
               t-xxxx). Cards get referred to by id in dispatches and in Slack,
@@ -256,16 +256,16 @@ function TaskCard({ task, accent, assigneeName, onOpen, onDismiss }: {
               column, so the 18px right padding keeps it clear of the ✕ and
               the '?' badge. */}
           <span style={{
-            fontFamily: 'var(--cth-font-mono)', fontSize: 10,
-            color: 'var(--cth-ink-500)'
+            fontFamily: 'var(--apex-font-mono)', fontSize: 10,
+            color: 'var(--apex-ink-500)'
           }}>{task.id}</span>
           <span style={{
-            fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '16px',
-            color: 'var(--cth-ink-900)',
+            fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '16px',
+            color: 'var(--apex-ink-900)',
             display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden'
           }}>{task.title}</span>
           {assigneeName && (
-            <span style={{ fontSize: 10, color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-display)' }}>
+            <span style={{ fontSize: 10, color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-display)' }}>
               {assigneeName.toUpperCase()}
             </span>
           )}
@@ -273,9 +273,9 @@ function TaskCard({ task, accent, assigneeName, onOpen, onDismiss }: {
         {waitsOnHuman(task) && (
           <span title={t('kanban.needsYouTitle')} style={{
             alignSelf: 'center', marginRight: 18, flexShrink: 0,
-            fontFamily: 'var(--cth-font-display)', fontSize: 10, padding: '2px 5px 1px',
-            background: 'var(--cth-lilac)', color: 'var(--cth-ink-900)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+            fontFamily: 'var(--apex-font-display)', fontSize: 10, padding: '2px 5px 1px',
+            background: 'var(--apex-lilac)', color: 'var(--apex-ink-900)',
+            boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
           }}>?</span>
         )}
       </button>
@@ -288,10 +288,10 @@ function TaskCard({ task, accent, assigneeName, onOpen, onDismiss }: {
           position: 'absolute', top: 0, right: 0, width: 16, height: 16, padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
           border: 'none', cursor: 'pointer', background: 'transparent',
-          color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-ui)', fontSize: 12
+          color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-ui)', fontSize: 12
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--cth-coral)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--cth-ink-500)'; }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--apex-coral)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--apex-ink-500)'; }}
       >✕</button>
     </div>
   );
@@ -337,7 +337,7 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
           <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0, overflowY: 'auto' }}>
             {/* Title under a status-colored bar */}
             <div style={{ borderLeft: `4px solid ${col.accent}`, paddingLeft: 8 }}>
-              <div style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 15, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+              <div style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 15, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
                 {task.title}
               </div>
             </div>
@@ -348,29 +348,29 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
                   it is the handle every dispatch and every message uses to name
                   this task, so it should be the first thing here too. */}
               <span style={{
-                fontFamily: 'var(--cth-font-mono)', fontSize: 10, color: 'var(--cth-ink-500)'
+                fontFamily: 'var(--apex-font-mono)', fontSize: 10, color: 'var(--apex-ink-500)'
               }}>{task.id}</span>
               <span style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 8, padding: '2px 6px 1px',
-                background: col.accent, color: 'var(--cth-ink-900)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                fontFamily: 'var(--apex-font-display)', fontSize: 8, padding: '2px 6px 1px',
+                background: col.accent, color: 'var(--apex-ink-900)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
               }}>{t(col.labelKey)}</span>
               {assigneeName
                 ? <PixelBadge status="working" label={assigneeName} />
-                : <span style={{ fontSize: 11, color: 'var(--cth-ink-300)' }}>{t('kanban.unassigned')}</span>}
+                : <span style={{ fontSize: 11, color: 'var(--apex-ink-300)' }}>{t('kanban.unassigned')}</span>}
               <PriorityDots level={Math.max(1, Math.min(5, task.priority))} />
-              <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--cth-ink-500)', fontFamily: 'var(--cth-font-display)' }}>
+              <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--apex-ink-500)', fontFamily: 'var(--apex-font-display)' }}>
                 {isNaN(created.getTime()) ? '' : created.toLocaleString()}
               </span>
             </div>
 
             {/* The contract — preserved line by line */}
             <div style={{
-              padding: 10, background: 'var(--cth-paper-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-              fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '18px',
-              color: 'var(--cth-ink-900)', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
+              padding: 10, background: 'var(--apex-paper-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+              fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '18px',
+              color: 'var(--apex-ink-900)', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
             }} dir={rtl ? 'auto' : undefined}>
-              {task.description?.trim() || <span style={{ color: 'var(--cth-ink-300)' }}>{t('kanban.noDescription')}</span>}
+              {task.description?.trim() || <span style={{ color: 'var(--apex-ink-300)' }}>{t('kanban.noDescription')}</span>}
             </div>
 
             {/* The human Q&A trail — every decision documented on the card.
@@ -378,18 +378,18 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
                 "view earlier answers" link arrives from. */}
             {(task.humanQA?.length ?? 0) > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-500)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-ink-500)' }}>
                   {t('kanban.humanQA')}
                 </div>
                 {task.humanQA!.map((e, i) => (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <div style={{
                       display: 'flex', gap: 6, padding: '5px 7px',
-                      background: 'var(--cth-lilac-light, #ece2f5)',
-                      boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                      fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-900)'
+                      background: 'var(--apex-lilac-light, #ece2f5)',
+                      boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                      fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-900)'
                     }}>
-                      <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, flexShrink: 0, marginTop: 2 }}>Q</span>
+                      <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, flexShrink: 0, marginTop: 2 }}>Q</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <MarkdownPreview source={e.q} variant="card" />
                       </div>
@@ -397,17 +397,17 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
                     {e.a ? (
                       <div style={{
                         display: 'flex', gap: 6, padding: '5px 7px',
-                        background: 'var(--cth-mint-light, #d9eed9)',
-                        boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                        fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-900)'
+                        background: 'var(--apex-mint-light, #d9eed9)',
+                        boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                        fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-900)'
                       }}>
-                        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, flexShrink: 0, marginTop: 2 }}>A</span>
+                        <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, flexShrink: 0, marginTop: 2 }}>A</span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <MarkdownPreview source={e.a} variant="card" />
                         </div>
                       </div>
                     ) : (
-                      <div style={{ fontSize: 11, color: 'var(--cth-coral)', fontFamily: 'var(--cth-font-display)' }}>
+                      <div style={{ fontSize: 11, color: 'var(--apex-coral)', fontFamily: 'var(--apex-font-display)' }}>
                         {t('kanban.awaitingAnswer')}
                       </div>
                     )}
@@ -419,7 +419,7 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
             {/* Dependencies, resolved to titles */}
             {deps.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-500)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-ink-500)' }}>
                   {t('kanban.dependsOn')}
                 </div>
                 {deps.map((d) => {
@@ -427,10 +427,10 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
                   return (
                     <div key={d.id} style={{
                       display: 'flex', alignItems: 'center', gap: 6, padding: '3px 6px',
-                      background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-                      fontSize: 12, color: 'var(--cth-ink-700)'
+                      background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+                      fontSize: 12, color: 'var(--apex-ink-700)'
                     }}>
-                      <span style={{ width: 8, height: 8, background: dc.accent, boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', flexShrink: 0 }} />
+                      <span style={{ width: 8, height: 8, background: dc.accent, boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', flexShrink: 0 }} />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.title}</span>
                     </div>
                   );
@@ -444,9 +444,9 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
                 value={task.status}
                 onChange={(e) => onMove(e.target.value as Status)}
                 style={{
-                  flex: 1, padding: '4px 6px', background: 'var(--cth-paper-100)', border: 'none',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', fontFamily: 'var(--cth-font-ui)',
-                  fontSize: 12, color: 'var(--cth-ink-900)', cursor: 'pointer'
+                  flex: 1, padding: '4px 6px', background: 'var(--apex-paper-100)', border: 'none',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)', fontFamily: 'var(--apex-font-ui)',
+                  fontSize: 12, color: 'var(--apex-ink-900)', cursor: 'pointer'
                 }}
               >
                 {COLUMNS.map((c) => (<option key={c.key} value={c.key}>{t(c.labelKey).toLowerCase()}</option>))}
@@ -468,14 +468,14 @@ export function TaskDetail({ task, all, assigneeName, onMove, onAssign, onClose 
 function PriorityDots({ level }: { level: number }) {
   const { t } = useTranslation();
   // 1 = lowest, 5 = highest. Warmer fill as priority climbs.
-  const color = level >= 4 ? 'var(--cth-coral)' : level === 3 ? 'var(--cth-lemon)' : 'var(--cth-mint)';
+  const color = level >= 4 ? 'var(--apex-coral)' : level === 3 ? 'var(--apex-lemon)' : 'var(--apex-mint)';
   return (
     <span title={t('kanban.priority', { level })} style={{ display: 'inline-flex', gap: 1, flexShrink: 0, marginTop: 2 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} style={{
           width: 4, height: 8,
-          background: i <= level ? color : 'var(--cth-cream-200)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+          background: i <= level ? color : 'var(--apex-cream-200)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
         }} />
       ))}
     </span>
@@ -483,17 +483,17 @@ function PriorityDots({ level }: { level: number }) {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '6px 8px', background: 'var(--cth-paper-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', fontFamily: 'var(--cth-font-ui)',
-  fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-900)', outline: 'none', boxSizing: 'border-box'
+  width: '100%', padding: '6px 8px', background: 'var(--apex-paper-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', fontFamily: 'var(--apex-font-ui)',
+  fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-900)', outline: 'none', boxSizing: 'border-box'
 };
 
 const selectStyle: React.CSSProperties = {
-  padding: '3px 6px', background: 'var(--cth-paper-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', fontFamily: 'var(--cth-font-ui)',
-  fontSize: 12, color: 'var(--cth-ink-900)', cursor: 'pointer'
+  padding: '3px 6px', background: 'var(--apex-paper-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', fontFamily: 'var(--apex-font-ui)',
+  fontSize: 12, color: 'var(--apex-ink-900)', cursor: 'pointer'
 };
 
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-500)'
+  fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-ink-500)'
 };

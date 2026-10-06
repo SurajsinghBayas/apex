@@ -17,21 +17,21 @@ import type { CSSProperties } from 'react';
 /** The horizontal bar above an editor / preview body. */
 export const ideBarStyle: CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px',
-  background: 'var(--cth-cream-200)', borderBottom: '1px solid var(--cth-ink-700)',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-700)'
+  background: 'var(--apex-cream-200)', borderBottom: '1px solid var(--apex-ink-700)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-700)'
 };
 
 /** Square, borderless button that holds only an icon. */
 export const ideIconBtn: CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
   padding: 0, width: 18, height: 18, background: 'transparent', border: 'none',
-  cursor: 'pointer', color: 'var(--cth-ink-500)'
+  cursor: 'pointer', color: 'var(--apex-ink-500)'
 };
 
 /** Small labelled button used for bar actions (save, copy path, view toggles). */
 export const ideTextBtn: CSSProperties = {
-  padding: '0 6px', height: 20, fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-  color: 'var(--cth-ink-900)', background: 'var(--cth-cream-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', cursor: 'pointer',
+  padding: '0 6px', height: 20, fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+  color: 'var(--apex-ink-900)', background: 'var(--apex-cream-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 4
 };

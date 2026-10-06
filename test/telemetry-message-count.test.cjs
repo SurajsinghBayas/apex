@@ -216,7 +216,7 @@ test('the terminal counts at the submit boundary, not at pty:write', () => {
   assert.ok(!main.includes("ipcMain.handle('pty:write'") ||
     !/pty:write[\s\S]{0,400}?trackMessageSent/.test(main), 'pty:write must not count messages');
   // The count sits in the onData handler, gated on an actual submitted line.
-  assert.match(pool, /if \(submitted && !pasted\) void window\.cth\.trackMessageSent\('terminal'\);/);
+  assert.match(pool, /if \(submitted && !pasted\) void window\.apex\.trackMessageSent\('terminal'\);/);
   // …and `submitted` is only ever set where a non-trivial line was flushed.
   assert.match(pool, /if \(t\.length >= 2\) \{\s*entry\.onPrompt\?\.\(t\);\s*submitted = true;\s*\}/);
   // …and a bracketed paste is excluded, so a multi-line paste is not N messages.
@@ -227,7 +227,7 @@ test('the composer counts its own submit, not the shared enqueue action', () => 
   const composer = read('src/renderer/src/components/MessageQueueComposer.tsx');
   // enqueueMessage is also how work orders, Slack inbound, nudges and compact
   // commands reach an agent. Counting inside it would count all of those.
-  assert.match(composer, /enqueueMessage\(agent\.id, body\);\n(?:\s*\/\/.*\n)*\s*void window\.cth\.trackMessageSent\('composer'\);/);
+  assert.match(composer, /enqueueMessage\(agent\.id, body\);\n(?:\s*\/\/.*\n)*\s*void window\.apex\.trackMessageSent\('composer'\);/);
   const store = read('src/renderer/src/store/store.ts');
   assert.ok(!store.includes('trackMessageSent'), 'the store action must not count');
 });

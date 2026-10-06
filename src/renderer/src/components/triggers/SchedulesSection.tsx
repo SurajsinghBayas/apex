@@ -65,10 +65,10 @@ export function SchedulesSection({ onSummary }: { onSummary?: (s: string) => voi
   const [mBody, setMBody] = useState('');
 
   useEffect(() => {
-    const load = () => { window.cth.listMissions().then(setMissions).catch(() => { /* noop */ }); };
+    const load = () => { window.apex.listMissions().then(setMissions).catch(() => { /* noop */ }); };
     load();
     // Refresh "last fired" when the scheduler stamps a beat/dispatch.
-    return window.cth.onMissionsUpdated(load);
+    return window.apex.onMissionsUpdated(load);
   }, []);
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export function SchedulesSection({ onSummary }: { onSummary?: (s: string) => voi
   // write is fire-and-forget (the house pattern across the Command Center).
   const persist = (next: ScheduledMission[]) => {
     setMissions(next);
-    void window.cth.saveMissions(next).catch(() => { /* noop */ });
+    void window.apex.saveMissions(next).catch(() => { /* noop */ });
   };
   const patch = (id: string, fields: Partial<ScheduledMission>) =>
     persist(missions.map((m) => (m.id === id ? { ...m, ...fields } : m)));
@@ -132,7 +132,7 @@ export function SchedulesSection({ onSummary }: { onSummary?: (s: string) => voi
       )}
       {adding && (
         <SubCard>
-          <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-500)' }}>{t('schedulesSection.newSchedule')}</div>
+          <div style={{ fontFamily: 'var(--apex-font-display)', fontSize: 8, color: 'var(--apex-ink-500)' }}>{t('schedulesSection.newSchedule')}</div>
           <Field label={t('schedulesSection.label')}>
             <input
               value={mLabel}
@@ -275,9 +275,9 @@ function MissionRow({ mission, targetName, agents, onPatch, onDelete }: {
       {!open && (
         <div style={{
           marginTop: 6, padding: '4px 6px',
-          background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-          fontFamily: 'var(--cth-font-mono)', fontSize: 11, lineHeight: '15px',
-          color: 'var(--cth-ink-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+          background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+          fontFamily: 'var(--apex-font-mono)', fontSize: 11, lineHeight: '15px',
+          color: 'var(--apex-ink-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
         }}>{mission.body.trim() || t('schedulesSection.noPrompt')}</div>
       )}
 

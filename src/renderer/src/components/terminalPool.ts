@@ -115,7 +115,7 @@ export function notifyThemeChangeAll(theme: 'light' | 'dark'): void {
 function notifyThemeChange(ptyId: string, theme: 'light' | 'dark'): void {
   const entry = pool.get(ptyId);
   if (!entry || entry.exited || !entry.themeNotify) return;
-  window.cth.writePty(ptyId, `\x1b[?997;${theme === 'dark' ? 1 : 2}n`);
+  window.apex.writePty(ptyId, `\x1b[?997;${theme === 'dark' ? 1 : 2}n`);
 }
 
 /** Get (or lazily create) the persistent terminal for a pty. Theme/font are
@@ -130,9 +130,9 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
 
   const term = new Terminal({
     theme,
-    // v0.3.4: JetBrains Mono replaces VT323 — the narrow CRT face strained at
-    // data density. lineHeight stays 1.0 so TUI box-drawing rows stay joined.
-    fontFamily: '"JetBrains Mono", "SF Mono", Menlo, monospace',
+    // IBM Plex Mono carries terminals and the IDE — clean apertures at data density.
+    // lineHeight stays 1.0 so TUI box-drawing rows stay joined.
+    fontFamily: '"IBM Plex Mono", "SF Mono", Menlo, monospace',
     fontSize,
     lineHeight: 1.0,
     cursorBlink: true,
@@ -183,7 +183,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
 
   // Subscribe to the pty stream ONCE for the terminal's whole lifetime, so the
   // buffer keeps filling even while this terminal isn't mounted in any view.
-  entry.unsub.push(window.cth.onPtyData(ptyId, (rawChunk) => {
+  entry.unsub.push(window.apex.onPtyData(ptyId, (rawChunk) => {
     const chunk = normalizePtyChunk(rawChunk);
     if (!chunk) return;
     const active = term.buffer.active;
@@ -201,7 +201,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
   // removes the session from the map synchronously (main/pty.ts kill), and the
   // process's own onExit checks it still owns that id before emitting — so the
   // stale event is suppressed in the main process and never reaches here.
-  entry.unsub.push(window.cth.onPtyExit(ptyId, ({ exitCode, signal }) => {
+  entry.unsub.push(window.apex.onPtyExit(ptyId, ({ exitCode, signal }) => {
     entry.exited = true;
     term.writeln(`\r\n\x1b[2m─ process exited (code ${exitCode}${signal ? `, signal ${signal}` : ''}) ─\x1b[0m`);
   }));
@@ -210,7 +210,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
   // terminal in place — clear the latched exit (so keystrokes flow again) and wipe
   // the install banner + "process exited" line — so the relaunched CLI's TUI paints
   // onto a clean, typeable grid. Mirrors resetTerminal but works on this closure.
-  entry.unsub.push(window.cth.onPtyRelaunch(ptyId, () => {
+  entry.unsub.push(window.apex.onPtyRelaunch(ptyId, () => {
     entry.exited = false;
     try { term.reset(); } catch { /* not yet open */ }
   }));
@@ -230,7 +230,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
     const text = sanitizeTerminalSelection(term.getSelection());
     // Still `true` when a rail-only selection sanitizes to nothing: the gesture
     // was a copy and must stay one, or right-click would fall through to paste.
-    if (text) void window.cth.copyToClipboard(text);
+    if (text) void window.apex.copyToClipboard(text);
     return true;
   };
   /** Paste the clipboard into the terminal.
@@ -248,10 +248,10 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
   const pasteClipboard = (): void => {
     if (entry.exited) return;
     try {
-      const text = window.cth.readClipboardSync?.();
+      const text = window.apex.readClipboardSync?.();
       if (typeof text === 'string') { if (text) term.paste(text); return; }
     } catch { /* fall through to the async path */ }
-    void window.cth.readClipboard().then((t) => { if (t) term.paste(t); });
+    void window.apex.readClipboard().then((t) => { if (t) term.paste(t); });
   };
   term.attachCustomKeyEventHandler((ev) => {
     if (ev.type !== 'keydown') return true;
@@ -297,7 +297,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
     const hex = index === 11 ? map?.background : map?.foreground;
     const rgb = hex && parseHexColor(hex);
     if (!rgb) return false;                  // unknown colour: stay silent rather than lie
-    window.cth.writePty(ptyId, `\x1b]${index};${oscColorBody(rgb)}\x1b\\`);
+    window.apex.writePty(ptyId, `\x1b]${index};${oscColorBody(rgb)}\x1b\\`);
     return true;
   };
   term.parser.registerOscHandler(10, oscColorReply(10));
@@ -334,7 +334,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
   // path resets it too.
   term.onData((data) => {
     if (entry.exited) return;
-    window.cth.writePty(ptyId, data);
+    window.apex.writePty(ptyId, data);
     // A lone Escape or Ctrl-C closes interactive pickers. Arrow-key escape
     // sequences must NOT clear the block while the user navigates a picker.
     if (data === '\x1b' || data === '\x03') {
@@ -388,7 +388,7 @@ export function acquireTerminal(ptyId: string, theme?: ThemeMap, fontSize = 14):
     // (that is what `pty:write` sees, and counting there would meter typing) and
     // not per line inside a paste. This is the only place the renderer can cause
     // an analytics event; it sends a surface name and nothing else.
-    if (submitted && !pasted) void window.cth.trackMessageSent('terminal');
+    if (submitted && !pasted) void window.apex.trackMessageSent('terminal');
     entry.inputDirty = entry.lineBuf.length > 0;
     // Re-stamped on every keystroke, so the staleness clock measures time since
     // the user last touched the draft — not since they started it.
@@ -525,7 +525,7 @@ export function clearTerminalDraft(ptyId: string): string {
   // again. Ctrl-U is not undoable in a TUI, so silently discarding it was data
   // loss every time an abandoned-looking draft turned out to be a real one.
   const discarded = entry.lineBuf;
-  void window.cth.writePty(ptyId, '\x15');
+  void window.apex.writePty(ptyId, '\x15');
   entry.inputDirty = false;
   entry.inputDirtyAt = 0;
   // Reset our model of the line too. Leaving it set made the very next keystroke
@@ -551,16 +551,15 @@ export function clearTerminalDraft(ptyId: string): string {
 export function dismissTerminalPicker(ptyId: string): void {
   const entry = pool.get(ptyId);
   if (!entry || entry.exited) return;
-  void window.cth.writePty(ptyId, '\x1b');
+  void window.apex.writePty(ptyId, '\x1b');
   releasePickerBlock(entry);
 }
 
 /** Give this terminal a WebGL renderer for as long as it is on screen.
  *
- *  The DOM renderer assumes a perfectly monospace font, but VT323 is missing
- *  glyphs (↔, arrows, some box-drawing) and has no real bold — the browser
- *  substitutes fallback glyphs with different advance widths, so box-drawing
- *  tables shear apart and the cursor drifts. WebGL draws every glyph into its
+ *  The DOM renderer assumes a perfectly monospace font, and while IBM Plex Mono
+ *  covers far more glyphs than the old CRT face did, fallback substitution can
+ *  still shear box-drawing tables apart and drift the cursor. WebGL draws every glyph into its
  *  own fixed cell, keeping the grid aligned. NOT the deprecated canvas addon
  *  (its dirty-region tracking garbles scrollback).
  *
@@ -663,14 +662,14 @@ function releaseWebglRenderer(entry: TerminalEntry): void {
  *  Arabic spans. MUST run after `open()` — registering a joiner on an unopened
  *  terminal throws.
  *
- *  The `cth-bidi` class is what scopes the bidi CSS in design/global.css to this
+ *  The `apex-bidi` class is what scopes the bidi CSS in design/global.css to this
  *  terminal. PR #213 applied those rules to every .xterm on the page; they are
  *  `!important` and change span layout, so an English user who fell back to the
  *  DOM renderer (a lost WebGL lease) would have had their TUI box-drawing
  *  shifted by a feature they never enabled. */
 function enableArabicRendering(entry: TerminalEntry): void {
   if (entry.arabic) return;
-  entry.host.classList.add('cth-bidi');
+  entry.host.classList.add('apex-bidi');
   const joiner = entry.term.registerCharacterJoiner(arabicJoinRanges);
   const detachSpacing = attachArabicSpacingFix(entry.host);
   entry.arabic = { joiner, detachSpacing };
@@ -691,7 +690,7 @@ function disableArabicRendering(entry: TerminalEntry): void {
   const on = entry.arabic;
   if (!on) return;
   entry.arabic = undefined;
-  entry.host.classList.remove('cth-bidi');
+  entry.host.classList.remove('apex-bidi');
   try { entry.term.deregisterCharacterJoiner(on.joiner); } catch { /* already gone */ }
   try { on.detachSpacing(); } catch { /* noop */ }
 }
@@ -752,7 +751,7 @@ export function attachTerminal(entry: TerminalEntry, container: HTMLElement): vo
     // and strip xterm's per-span letter-spacing from Arabic spans. MUST come
     // after open(): registering a joiner on an unopened terminal throws.
     //
-    // The `cth-bidi` class is what scopes the bidi CSS in design/global.css to
+    // The `apex-bidi` class is what scopes the bidi CSS in design/global.css to
     // this terminal. The PR applied those rules to every .xterm on the page;
     // they are `!important` and change span layout, so an English user who
     // fell back to the DOM renderer (a lost WebGL lease) would have had their
@@ -763,7 +762,7 @@ export function attachTerminal(entry: TerminalEntry, container: HTMLElement): vo
   // PTY startup output can arrive before this pooled terminal subscribes.
   // Request one same-size redraw after open/subscription even when fit() later
   // sees unchanged dimensions and therefore emits no resize of its own.
-  requestInitialPtyRedraw(entry.recovery, () => window.cth.redrawPty(entry.ptyId));
+  requestInitialPtyRedraw(entry.recovery, () => window.apex.redrawPty(entry.ptyId));
   if (entry.needsRendererRepaint) {
     scheduleWebglRecovery(entry.recovery, requestAnimationFrame, () =>
       repaintTerminalAfterRendererLoss(entry));
@@ -839,7 +838,7 @@ export function reflowTerminal(ptyId: string): void {
     // Only poke the pty when the grid actually changed (every resize repaints
     // the TUI and pushes a frame into scrollback).
     if (entry.term.cols !== before.cols || entry.term.rows !== before.rows) {
-      window.cth.resizePty(ptyId, entry.term.cols, entry.term.rows);
+      window.apex.resizePty(ptyId, entry.term.cols, entry.term.rows);
     }
     entry.term.refresh(0, Math.max(0, entry.term.rows - 1));
   } catch { /* host may not be sized yet */ }
@@ -951,14 +950,14 @@ void import('@/store/store')
 async function activatePath(abs: string, action: PathAction): Promise<void> {
   let hit = mdStatCache.get(abs);
   if (!hit) {
-    const res = await window.cth.statAbs(abs).catch(() => null);
+    const res = await window.apex.statAbs(abs).catch(() => null);
     if (!res || !res.exists) return;
     hit = { isFile: res.isFile, path: res.path };
     if (mdStatCache.size > 500) mdStatCache.clear();
     mdStatCache.set(abs, hit);
   }
   if (action === 'reveal' || !hit.isFile) {
-    void window.cth.revealPath(hit.path).catch(() => { /* file browser refused */ });
+    void window.apex.revealPath(hit.path).catch(() => { /* file browser refused */ });
     return;
   }
   storeApi?.getState().openFileInIde(hit.path);

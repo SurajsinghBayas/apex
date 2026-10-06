@@ -67,7 +67,7 @@ export function focusOnLoad(
  * `reconcileWithLivePtys` correctly prunes the lot and `refocusAfterRemoval`
  * correctly returns null. By the time god respawns with a live terminal the
  * preference has already been read and discarded, so the app opens in the
- * sidebar with `cth.prefersFocusMode` still set to 1.
+ * sidebar with `apex.prefersFocusMode` still set to 1.
  *
  * So the preference has to be re-checked whenever the roster changes, not once
  * at construction.

@@ -142,7 +142,7 @@ function maybeFlyMessage(mockIds: string[]): void {
   }
   if (to === from) return;
   const act = MOCK_ACTS[Math.floor(Math.random() * MOCK_ACTS.length)];
-  window.dispatchEvent(new CustomEvent('cth:demo-handoff', { detail: { from, to, act } }));
+  window.dispatchEvent(new CustomEvent('apex:demo-handoff', { detail: { from, to, act } }));
 }
 
 let interval: number | null = null;

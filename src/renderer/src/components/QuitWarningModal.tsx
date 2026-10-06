@@ -62,8 +62,8 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                 <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     width: 32, height: 32,
-                    background: closing!.phase === 'complete' ? 'var(--cth-mint-light, #cdeccd)' : 'var(--cth-lemon-light, #f6ecc4)',
-                    boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                    background: closing!.phase === 'complete' ? 'var(--apex-mint-light, #cdeccd)' : 'var(--apex-lemon-light, #f6ecc4)',
+                    boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     flexShrink: 0
                   }}>
@@ -71,9 +71,9 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{
-                      fontFamily: 'var(--cth-font-display)',
+                      fontFamily: 'var(--apex-font-display)',
                       fontSize: 12, lineHeight: '20px',
-                      color: 'var(--cth-ink-900)',
+                      color: 'var(--apex-ink-900)',
                       marginBottom: 4
                     }}>
                       {closing!.phase === 'complete'
@@ -82,7 +82,7 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                           ? 'STILL WRAPPING UP…'
                           : 'WRAPPING UP THE FLOOR'}
                     </div>
-                    <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--cth-ink-700)' }}>
+                    <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--apex-ink-700)' }}>
                       {closing!.phase === 'complete' ? (
                         <>Every agent saved its memory and the orchestrator confirmed the
                         shutdown. The harness closes itself in a moment.</>
@@ -98,17 +98,17 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                 {/* ACK progress */}
                 <div style={{
                   padding: 8,
-                  background: 'var(--cth-cream-200)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+                  background: 'var(--apex-cream-200)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
                   fontSize: 12, lineHeight: '18px',
-                  color: 'var(--cth-ink-700)',
-                  fontFamily: 'var(--cth-font-display)'
+                  color: 'var(--apex-ink-700)',
+                  fontFamily: 'var(--apex-font-display)'
                 }}>
                   {closing!.total > 0
                     ? `${closing!.acked} / ${closing!.total} WORKERS CONFIRMED${closing!.acked >= closing!.total ? ' — WAITING FOR THE ORCHESTRATOR' : ''}`
                     : 'NO WORKERS ON THE FLOOR — WAITING FOR THE ORCHESTRATOR'}
                   {closing!.phase === 'timeout' && (
-                    <div style={{ marginTop: 6, fontFamily: 'var(--cth-font-body, inherit)' }}>
+                    <div style={{ marginTop: 6, fontFamily: 'var(--apex-font-body, inherit)' }}>
                       This is taking a while (an agent may be mid-compaction or deep in a
                       tool call). Keep waiting, or force quit and accept the data loss.
                     </div>
@@ -134,8 +134,8 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                 <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     width: 32, height: 32,
-                    background: 'var(--cth-coral-light)',
-                    boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                    background: 'var(--apex-coral-light)',
+                    boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     flexShrink: 0
                   }}>
@@ -143,14 +143,14 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{
-                      fontFamily: 'var(--cth-font-display)',
+                      fontFamily: 'var(--apex-font-display)',
                       fontSize: 12, lineHeight: '20px',
-                      color: 'var(--cth-ink-900)',
+                      color: 'var(--apex-ink-900)',
                       marginBottom: 4
                     }}>
                       {ptyCount} {ptyCount === 1 ? 'AGENT' : 'AGENTS'} STILL RUNNING
                     </div>
-                    <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--cth-ink-700)' }}>
+                    <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--apex-ink-700)' }}>
                       Closing the harness will terminate{' '}
                       {ptyCount === 1 ? 'the running claude session' : `all ${ptyCount} running claude sessions`}{' '}
                       and discard any unsaved progress they were holding in memory. The conversation
@@ -161,10 +161,10 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
 
                 <div style={{
                   padding: 8,
-                  background: 'var(--cth-cream-200)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+                  background: 'var(--apex-cream-200)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
                   fontSize: 12, lineHeight: '18px',
-                  color: 'var(--cth-ink-700)'
+                  color: 'var(--apex-ink-700)'
                 }}>
                   Tip: <strong>closing time</strong> is the safe way out — the orchestrator has
                   every agent commit its work and save its memory, and the app closes itself
@@ -174,10 +174,10 @@ export function QuitWarningModal({ ptyCount, closing, onCancel, onConfirm, onClo
                 {closing?.phase === 'error' && (
                   <div style={{
                     padding: 8,
-                    background: 'var(--cth-coral-light)',
-                    boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+                    background: 'var(--apex-coral-light)',
+                    boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
                     fontSize: 12, lineHeight: '18px',
-                    color: 'var(--cth-ink-900)'
+                    color: 'var(--apex-ink-900)'
                   }}>
                     {closing.error ?? 'Closing time could not start.'}
                   </div>

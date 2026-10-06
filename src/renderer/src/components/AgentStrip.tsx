@@ -65,7 +65,7 @@ export function AgentStrip({ config }: AgentStripProps) {
     let cancelled = false;
     const poll = async () => {
       try {
-        const raw = await window.cth.hiveTasks() as { tasks?: Array<{ id?: string; status?: string; assignee?: string }> } | null;
+        const raw = await window.apex.hiveTasks() as { tasks?: Array<{ id?: string; status?: string; assignee?: string }> } | null;
         if (cancelled) return;
         const map: Record<string, string[]> = {};
         for (const t of (raw && Array.isArray(raw.tasks)) ? raw.tasks : []) {
@@ -88,12 +88,10 @@ export function AgentStrip({ config }: AgentStripProps) {
       padding: '14px 16px',
       overflowX: 'auto',
       overflowY: 'hidden',
-      borderTop: '1px solid var(--cth-ink-300)',
-      background: 'var(--cth-cream-200)',
-      // Tall enough for the god card to stand proud of the row (it's taller and
-      // rides a drop shadow) plus the hover-lift on every card, without clipping.
-      height: 112,
-      minHeight: 112,
+      borderTop: '1px solid var(--apex-cream-300)',
+      background: 'var(--apex-cream-100)',
+      height: 108,
+      minHeight: 108,
       alignItems: 'center'
     }}>
       {agents.map(a => (
@@ -126,7 +124,7 @@ export function AgentStrip({ config }: AgentStripProps) {
             opacity: dragId === a.id ? 0.4 : 1,
             // Insertion-line cue on the hovered drop target.
             boxShadow: overId === a.id && dragId && dragId !== a.id
-              ? 'inset 3px 0 0 0 var(--cth-ink-900)'
+              ? 'inset 3px 0 0 0 var(--apex-lemon)'
               : 'none',
             transition: 'opacity 120ms ease'
           }}
@@ -178,15 +176,15 @@ export function AgentStrip({ config }: AgentStripProps) {
                   style={{
                     position: 'fixed', left, bottom, width, zIndex: 350,
                     padding: 10, boxSizing: 'border-box',
-                    background: 'var(--cth-paper-100)',
-                    boxShadow: 'inset 0 0 0 1px var(--cth-ink-300), 3px 3px 0 rgba(26,19,32,0.14)',
+                    background: 'var(--apex-paper-100)',
+                    boxShadow: 'inset 0 0 0 1px var(--apex-ink-300), 3px 3px 0 rgba(26,19,32,0.14)',
                     display: 'flex', flexDirection: 'column', gap: 6
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{
-                      fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-                      color: 'var(--cth-ink-500)'
+                      fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+                      color: 'var(--apex-ink-500)'
                     }}>{t('agentStrip.privateNote', { name: a.name.toUpperCase() })}</span>
                     <button
                       onClick={() => setNoteEditId(null)}
@@ -195,8 +193,8 @@ export function AgentStrip({ config }: AgentStripProps) {
                       style={{
                         flexShrink: 0, width: 18, height: 18, padding: 0, lineHeight: 1,
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-                        color: 'var(--cth-ink-500)', background: 'transparent',
+                        fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+                        color: 'var(--apex-ink-500)', background: 'transparent',
                         border: 'none', cursor: 'pointer'
                       }}
                     >✕</button>
@@ -216,13 +214,13 @@ export function AgentStrip({ config }: AgentStripProps) {
                     style={{
                       width: '100%', padding: '6px 8px',
                       border: 'none', outline: 'none', resize: 'none', boxSizing: 'border-box',
-                      background: 'var(--cth-cream-100)',
-                      boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                      fontFamily: 'var(--cth-font-mono)', fontSize: 12,
-                      lineHeight: '18px', color: 'var(--cth-ink-900)'
+                      background: 'var(--apex-cream-100)',
+                      boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                      fontFamily: 'var(--apex-font-mono)', fontSize: 12,
+                      lineHeight: '18px', color: 'var(--apex-ink-900)'
                     }}
                   />
-                  <span style={{ fontSize: 10, color: 'var(--cth-ink-500)' }}>
+                  <span style={{ fontSize: 10, color: 'var(--apex-ink-500)' }}>
                     {t('agentStrip.oneLineOneBullet')}
                   </span>
                 </div>
@@ -277,14 +275,14 @@ export function AgentStrip({ config }: AgentStripProps) {
           <div style={{
             position: 'fixed', right: restoreMenuPos.right, bottom: restoreMenuPos.bottom,
             zIndex: 350, minWidth: 240, maxHeight: '50vh', overflowY: 'auto',
-            background: 'var(--cth-cream-50)',
-            boxShadow: '0 0 0 2px var(--cth-ink-900), 3px 4px 0 0 rgba(26,19,32,0.22)',
+            background: 'var(--apex-cream-50)',
+            boxShadow: '0 0 0 2px var(--apex-ink-900), 3px 4px 0 0 rgba(26,19,32,0.22)',
             padding: 8, display: 'flex', flexDirection: 'column', gap: 6,
-            fontFamily: 'var(--cth-font-ui)'
+            fontFamily: 'var(--apex-font-ui)'
           }}>
             <span style={{
-              fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-              color: 'var(--cth-ink-500)', textTransform: 'uppercase'
+              fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+              color: 'var(--apex-ink-500)', textTransform: 'uppercase'
             }}>
               {t('agentStrip.previousSession')}
             </span>
@@ -298,15 +296,15 @@ export function AgentStrip({ config }: AgentStripProps) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   height: 26, padding: '0 4px 0 8px',
-                  fontSize: 12, color: 'var(--cth-ink-900)',
-                  background: 'var(--cth-paper-100)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                  fontSize: 12, color: 'var(--apex-ink-900)',
+                  background: 'var(--apex-paper-100)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                 }}
               >
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {a.name}
                 </span>
-                <span style={{ fontSize: 11, color: 'var(--cth-ink-500)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 11, color: 'var(--apex-ink-500)', whiteSpace: 'nowrap' }}>
                   {a.description ? a.description.slice(0, 24) : ''}
                 </span>
                 <button
@@ -316,7 +314,7 @@ export function AgentStrip({ config }: AgentStripProps) {
                   style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     width: 18, height: 18, padding: 0, lineHeight: 1,
-                    fontSize: 12, color: 'var(--cth-ink-500)',
+                    fontSize: 12, color: 'var(--apex-ink-500)',
                     background: 'transparent', border: 'none', cursor: 'pointer'
                   }}
                 >✕</button>

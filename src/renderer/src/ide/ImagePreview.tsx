@@ -48,14 +48,14 @@ export function ImagePreview({ root, rel, onCopyPath, onViewSource }: ImagePrevi
       <div style={ideBarStyle}>
         <Icon name="image" />
         <span
-          style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'var(--cth-font-mono)' }}
+          style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'var(--apex-font-mono)' }}
           title={rel}
         >{rel}</span>
 
         {/* Facts about the file, in the same muted register as the diff bar's
             HEAD → working tree label. Dimensions only exist once the image has
             actually decoded, so this stays honest about what is known. */}
-        <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)', whiteSpace: 'nowrap' }}>
+        <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)', whiteSpace: 'nowrap' }}>
           {dims ? `${dims.w}×${dims.h}` : '—'}
           {img.status === 'ready' ? ` · ${formatBytes(img.size)}` : ''}
         </span>
@@ -68,8 +68,8 @@ export function ImagePreview({ root, rel, onCopyPath, onViewSource }: ImagePrevi
               title={v ? t('imagePreview.fitTitle') : t('imagePreview.oneToOneTitle')}
               style={{
                 ...ideTextBtn,
-                background: fit === v ? 'var(--cth-sky-light)' : 'var(--cth-cream-100)',
-                boxShadow: fit === v ? 'inset 0 0 0 1px var(--cth-ink-500)' : 'inset 0 0 0 1px var(--cth-ink-100)'
+                background: fit === v ? 'var(--apex-sky-light)' : 'var(--apex-cream-100)',
+                boxShadow: fit === v ? 'inset 0 0 0 1px var(--apex-ink-500)' : 'inset 0 0 0 1px var(--apex-ink-100)'
               }}
             >{v ? t('imagePreview.fit') : '1:1'}</button>
           ))}
@@ -92,12 +92,12 @@ export function ImagePreview({ root, rel, onCopyPath, onViewSource }: ImagePrevi
         // transparent region is indistinguishable from a white or black one.
         // Both tones are tokens, so the board inverts with the theme instead of
         // glowing white in dark mode.
-        backgroundColor: 'var(--cth-paper-100)',
+        backgroundColor: 'var(--apex-paper-100)',
         backgroundImage: `
-          linear-gradient(45deg, var(--cth-cream-200) 25%, transparent 25%),
-          linear-gradient(-45deg, var(--cth-cream-200) 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, var(--cth-cream-200) 75%),
-          linear-gradient(-45deg, transparent 75%, var(--cth-cream-200) 75%)`,
+          linear-gradient(45deg, var(--apex-cream-200) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--apex-cream-200) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--apex-cream-200) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--apex-cream-200) 75%)`,
         backgroundSize: '16px 16px',
         backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px'
       }}>
@@ -134,8 +134,8 @@ function Centered({ children, tone }: { children: React.ReactNode; tone?: 'error
   return (
     <div style={{
       margin: 'auto', padding: 16, textAlign: 'center',
-      fontFamily: 'var(--cth-font-ui)', fontSize: 13,
-      color: tone === 'error' ? 'var(--cth-coral)' : 'var(--cth-ink-500)'
+      fontFamily: 'var(--apex-font-ui)', fontSize: 13,
+      color: tone === 'error' ? 'var(--apex-coral)' : 'var(--apex-ink-500)'
     }}>{children}</div>
   );
 }

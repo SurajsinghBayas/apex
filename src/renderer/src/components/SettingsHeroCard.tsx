@@ -29,8 +29,8 @@ import { Icon } from './Icon';
 import { DEFAULT_HERO, type HeroPayload } from '@shared/heroPayload';
 import { manualDownloadUrl, pendingVersion, reduceStatus, type UpdateStatus } from '@shared/updateState';
 
-const GITHUB_REPO_URL = 'https://github.com/chaitanyagiri/munder-difflin';
-const FOUNDERS_WALL_URL = 'https://munderdiffl.in/wall.html';
+const GITHUB_REPO_URL = 'https://github.com/chaitanyagiri/apex';
+const FOUNDERS_WALL_URL = 'https://harnessmd.com/wall';
 const DISCORD_URL = 'https://discord.gg/SEDzP5ZPk5';
 
 export function SettingsHeroCard() {
@@ -43,8 +43,8 @@ export function SettingsHeroCard() {
    *  manual download right where the version is shown. */
   const [status, setStatus] = useState<UpdateStatus | null>(null);
   useEffect(() => {
-    const off = window.cth.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
-    void window.cth.updateCurrent?.().then((cur) => {
+    const off = window.apex.onUpdateStatus?.((next) => setStatus((prev) => reduceStatus(prev, next)));
+    void window.apex.updateCurrent?.().then((cur) => {
       if (cur) setStatus((prev) => reduceStatus(prev, cur));
     }).catch(() => { /* push channel still works */ });
     return off;
@@ -52,16 +52,16 @@ export function SettingsHeroCard() {
   const pending = version ? pendingVersion(status, version) : null;
   const downloadManually = () => {
     if (!status) return;
-    const url = manualDownloadUrl(status, window.cth.platform, window.cth.arch);
-    if (url) void window.cth.updateOpenRelease(url);
+    const url = manualDownloadUrl(status, window.apex.platform, window.apex.arch);
+    if (url) void window.apex.updateOpenRelease(url);
   };
 
   useEffect(() => {
     let alive = true;
-    window.cth.appInfo()
+    window.apex.appInfo()
       .then((i) => { if (alive) setVersion(i.version); })
       .catch(() => { /* the card is still useful without it */ });
-    window.cth.heroPayload()
+    window.apex.heroPayload()
       .then((r) => { if (alive) setHero(r.hero); })
       .catch(() => { /* defaults already rendered */ });
     return () => { alive = false; };
@@ -74,16 +74,16 @@ export function SettingsHeroCard() {
    *  last status and the drop renderer — so this asks rather than duplicating
    *  it, via the same CustomEvent convention App uses for opening Settings. */
   const showReleaseNotes = () => {
-    window.dispatchEvent(new CustomEvent('cth:show-release-notes'));
+    window.dispatchEvent(new CustomEvent('apex:show-release-notes'));
   };
 
-  const INK = 'var(--cth-ink-900)';
-  const MONO = 'var(--cth-font-mono, monospace)';
+  const INK = 'var(--apex-ink-900)';
+  const MONO = 'var(--apex-font-mono, monospace)';
 
   return (
     <div style={{
       display: 'flex', flexDirection: 'column',
-      background: 'var(--cth-paper-100)',
+      background: 'var(--apex-paper-100)',
       border: `2px solid ${INK}`
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
@@ -91,8 +91,8 @@ export function SettingsHeroCard() {
         <div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
             <span style={{
-              fontFamily: 'var(--cth-font-display)', fontSize: 13, lineHeight: '20px', color: INK
-            }}>MUNDER DIFFLIN</span>
+              fontFamily: 'var(--apex-font-display)', fontSize: 13, lineHeight: '20px', color: INK
+            }}>APEX</span>
             {version && (
               <span style={{
                 fontFamily: MONO, fontSize: 15, fontWeight: 700, color: INK
@@ -100,13 +100,13 @@ export function SettingsHeroCard() {
             )}
             <span style={{
               fontFamily: MONO, fontSize: 9, letterSpacing: '.12em', textTransform: 'uppercase',
-              padding: '2px 7px', background: 'var(--cth-mint-light)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-mint)', color: INK
+              padding: '2px 7px', background: 'var(--apex-mint-light)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-mint)', color: INK
             }}>{PLAN.label}</span>
             {pending && (
               <>
                 <span style={{ flex: 1 }} />
-                <span style={{ fontFamily: MONO, fontSize: 11, color: 'var(--cth-ink-700)' }}>
+                <span style={{ fontFamily: MONO, fontSize: 11, color: 'var(--apex-ink-700)' }}>
                   v{pending} is out
                 </span>
                 <PixelButton variant="primary" size="sm" onClick={downloadManually}
@@ -116,7 +116,7 @@ export function SettingsHeroCard() {
               </>
             )}
           </div>
-          <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.5, color: 'var(--cth-ink-700)', maxWidth: '64ch' }}>
+          <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.5, color: 'var(--apex-ink-700)', maxWidth: '64ch' }}>
             {PLAN.blurb}
           </div>
         </div>
@@ -125,25 +125,25 @@ export function SettingsHeroCard() {
         {hero.notice && (
           <div style={{
             padding: '8px 10px', fontSize: 12, lineHeight: 1.5, color: INK,
-            background: 'var(--cth-lemon-light)', border: `2px solid ${INK}`
+            background: 'var(--apex-lemon-light)', border: `2px solid ${INK}`
           }}>{hero.notice}</div>
         )}
 
         {/* Pro announcement. Same block the release drop carries. */}
         <div style={{
           padding: '12px 14px',
-          background: 'var(--cth-lilac-light)',
+          background: 'var(--apex-lilac-light)',
           border: `2px solid ${INK}`
         }}>
           <span style={{
             display: 'inline-block', fontFamily: MONO, fontSize: 9, letterSpacing: '.18em',
             textTransform: 'uppercase', padding: '2px 7px',
-            background: INK, color: 'var(--cth-paper-100)'
+            background: INK, color: 'var(--apex-paper-100)'
           }}>{t('settingsHero.announcement')}</span>
           <div style={{
             marginTop: 8, fontFamily: MONO, fontSize: 14, fontWeight: 700, color: INK
           }}>{t('settingsHero.proLaunch')}</div>
-          <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.5, color: 'var(--cth-ink-700)', maxWidth: '64ch' }}>
+          <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.5, color: 'var(--apex-ink-700)', maxWidth: '64ch' }}>
             <b style={{ color: INK }}>{t('settingsHero.proCommunityFree')}</b>{' '}
             {t('settingsHero.proParagraph')}
           </div>
@@ -153,16 +153,16 @@ export function SettingsHeroCard() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
           padding: '12px 14px',
-          background: INK, color: 'var(--cth-paper-100)',
+          background: INK, color: 'var(--apex-paper-100)',
           marginTop: 2
         }}>
           <div style={{
             fontFamily: MONO, fontSize: 30, fontWeight: 700, lineHeight: 0.9,
-            letterSpacing: '-.05em', color: 'var(--cth-lemon)', textAlign: 'center', flexShrink: 0
+            letterSpacing: '-.05em', color: 'var(--apex-lemon)', textAlign: 'center', flexShrink: 0
           }}>
             50<span style={{
               display: 'block', fontSize: 8, letterSpacing: '.2em', fontWeight: 500,
-              color: 'var(--cth-paper-100)', opacity: 0.7, marginTop: 5
+              color: 'var(--apex-paper-100)', opacity: 0.7, marginTop: 5
             }}>% OFF</span>
           </div>
           <div style={{ flex: 1, minWidth: 200 }}>
@@ -171,11 +171,11 @@ export function SettingsHeroCard() {
               {t('settingsHero.foundersWallBody')}
             </div>
           </div>
-          <PixelButton variant="primary" size="sm" onClick={() => void window.cth.openExternal(FOUNDERS_WALL_URL)}>
+          <PixelButton variant="primary" size="sm" onClick={() => void window.apex.openExternal(FOUNDERS_WALL_URL)}>
             {t('settingsHero.seeTheWall')}
           </PixelButton>
           {PLAN.upgrade && (
-            <PixelButton variant="secondary" size="sm" onClick={() => void window.cth.openExternal(PLAN.upgrade!.url)}>
+            <PixelButton variant="secondary" size="sm" onClick={() => void window.apex.openExternal(PLAN.upgrade!.url)}>
               {PLAN.upgrade.label}
             </PixelButton>
           )}
@@ -186,16 +186,16 @@ export function SettingsHeroCard() {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
             padding: 10,
-            background: 'var(--cth-cream-100)',
+            background: 'var(--apex-cream-100)',
             border: `2px solid ${INK}`
           }}>
             <span style={{
               fontFamily: MONO, fontSize: 9, letterSpacing: '.18em',
-              textTransform: 'uppercase', color: 'var(--cth-ink-500)', flexShrink: 0
+              textTransform: 'uppercase', color: 'var(--apex-ink-500)', flexShrink: 0
             }}>{t('settingsHero.sponsoredBy')}</span>
             <span style={{ fontSize: 13, color: INK, flexShrink: 0 }}>{SPONSOR.name}</span>
-            <span style={{ flex: 1, minWidth: 120, fontSize: 12, color: 'var(--cth-ink-700)' }}>{SPONSOR.blurb}</span>
-            <PixelButton variant="ghost" size="sm" onClick={() => void window.cth.openExternal(SPONSOR.url)}>
+            <span style={{ flex: 1, minWidth: 120, fontSize: 12, color: 'var(--apex-ink-700)' }}>{SPONSOR.blurb}</span>
+            <PixelButton variant="ghost" size="sm" onClick={() => void window.apex.openExternal(SPONSOR.url)}>
               {t('settingsHero.visit')}
             </PixelButton>
           </div>
@@ -212,12 +212,12 @@ export function SettingsHeroCard() {
               <Icon name="sparkle" /> {t('settingsHero.whatsNew')}
             </span>
           </PixelButton>
-          <PixelButton variant="secondary" size="sm" onClick={() => void window.cth.openExternal(GITHUB_REPO_URL)}>
+          <PixelButton variant="secondary" size="sm" onClick={() => void window.apex.openExternal(GITHUB_REPO_URL)}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               ⭐ {t('settingsHero.starOnGitHub')}
             </span>
           </PixelButton>
-          <PixelButton variant="secondary" size="sm" onClick={() => void window.cth.openExternal(DISCORD_URL)}>
+          <PixelButton variant="secondary" size="sm" onClick={() => void window.apex.openExternal(DISCORD_URL)}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               💬 {t('settingsHero.joinDiscord')}
             </span>
@@ -225,13 +225,13 @@ export function SettingsHeroCard() {
           <PixelButton
             variant="ghost"
             size="sm"
-            onClick={() => void window.cth.openExternal(`${GITHUB_REPO_URL}/issues/new`)}
+            onClick={() => void window.apex.openExternal(`${GITHUB_REPO_URL}/issues/new`)}
           >{t('settingsHero.reportProblem')}</PixelButton>
           <span style={{ flex: 1 }} />
           <a
             href={`${GITHUB_REPO_URL}/blob/main/CHANGELOG.md`}
-            onClick={(e) => { e.preventDefault(); void window.cth.openExternal(`${GITHUB_REPO_URL}/blob/main/CHANGELOG.md`); }}
-            style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}
+            onClick={(e) => { e.preventDefault(); void window.apex.openExternal(`${GITHUB_REPO_URL}/blob/main/CHANGELOG.md`); }}
+            style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}
           >{t('settingsHero.fullChangelog')}</a>
         </div>
       </div>

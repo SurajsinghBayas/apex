@@ -2,7 +2,7 @@
 
 /**
  * Release drops render REMOTE, AUTHOR-CONTROLLED HTML inside the app. The
- * renderer it would otherwise reach has `window.cth` bridged onto it — spawnPty,
+ * renderer it would otherwise reach has `window.apex` bridged onto it — spawnPty,
  * writeFileText, updateConfig — so script execution there is arbitrary code
  * execution with the app's authority, available to anyone who can publish a
  * release.
@@ -69,9 +69,9 @@ test('the CSP denies scripts by omission, not by an allowlist that could widen',
 test('defence in depth: script tags and inline handlers are stripped from the body', () => {
   const doc = buildDropSrcDoc([
     '<h1>Launch</h1>',
-    '<script>window.parent.cth.spawnPty({})</script>',
+    '<script>window.parent.apex.spawnPty({})</script>',
     '<script src="https://evil.example/x.js"></script>',
-    '<img src="x.png" onerror="window.parent.cth.writeFileText(\'/tmp/x\',\'y\')">',
+    '<img src="x.png" onerror="window.parent.apex.writeFileText(\'/tmp/x\',\'y\')">',
     '<div ONCLICK=steal()>click</div>'
   ].join('\n'));
   assert.doesNotMatch(doc, /<script/i);
@@ -160,8 +160,8 @@ test('the CSP can no longer permit a remote stylesheet or font — it fails such
 test('the design fonts are self-hosted as data: URIs, so the frame needs no network', () => {
   const doc = buildDropSrcDoc('<h1>hi</h1>');
   // Both families the drop tokens name are present as @font-face data: URIs.
-  assert.match(doc, /@font-face[\s\S]*?font-family:\s*'Inter'[\s\S]*?src:\s*url\(data:font\/woff2;base64,/i);
-  assert.match(doc, /@font-face[\s\S]*?font-family:\s*'JetBrains Mono'[\s\S]*?src:\s*url\(data:font\/woff2;base64,/i);
+  assert.match(doc, /@font-face[\s\S]*?font-family:\s*'Barlow'[\s\S]*?src:\s*url\(data:font\/woff2;base64,/i);
+  assert.match(doc, /@font-face[\s\S]*?font-family:\s*'IBM Plex Mono'[\s\S]*?src:\s*url\(data:font\/woff2;base64,/i);
   // …and they are real payloads, not empty placeholders.
   const b64 = [...doc.matchAll(/base64,([A-Za-z0-9+/=]+)\)/g)].map((m) => m[1]);
   assert.ok(b64.length >= 2 && b64.every((s) => s.length > 1000), 'both faces carry a real woff2 payload');

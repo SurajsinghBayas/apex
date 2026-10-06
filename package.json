@@ -1,14 +1,14 @@
 {
-  "name": "munder-difflin",
+  "name": "apex",
   "version": "0.4.6",
   "private": true,
   "description": "Clones for you and your team, working 24/7 — a free, local-first multi-agent harness that turns the CLI coding agent you already run into a clone of you, coordinating an office of agents on your machine.",
   "main": "out/main/index.js",
   "author": "Chaitanya Giri",
-  "homepage": "https://munderdiffl.in/",
+  "homepage": "https://harnessmd.com/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/chaitanyagiri/munder-difflin.git"
+    "url": "https://github.com/chaitanyagiri/apex.git"
   },
   "scripts": {
     "dev": "electron-vite dev",
@@ -74,6 +74,7 @@
     "electron": "^32.2.0",
     "electron-builder": "^25.1.8",
     "electron-vite": "^2.3.0",
+    "playwright-core": "^1.63.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.8"
   },

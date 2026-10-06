@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 export type StatusKind =
   | 'idle' | 'thinking' | 'working' | 'waiting' | 'blocked' | 'success' | 'ghost'
-  // #5C — richer states driven by real events: PreCompact/PostCompact hooks and
-  // the Lane A circuit breaker (#6) respectively.
   | 'compacting' | 'looping'
-  // Not an agent state at all — the USER has unsubmitted text on that agent's
-  // prompt, which holds its queue. Never stored on the agent (the pty parser
-  // would overwrite it); derived at render, see `hasTerminalDraft`. Without it
-  // a held queue looked identical to an idle agent doing nothing.
   | 'typing';
 
 export interface PixelBadgeProps {
@@ -19,33 +13,41 @@ export interface PixelBadgeProps {
 }
 
 const colorByStatus: Record<StatusKind, string> = {
-  idle:     'var(--cth-status-idle)',
-  thinking: 'var(--cth-status-thinking)',
-  working:  'var(--cth-status-working)',
-  waiting:  'var(--cth-status-waiting)',
-  blocked:  'var(--cth-status-blocked)',
-  success:  'var(--cth-status-success)',
-  ghost:    'var(--cth-status-ghost)',
-  compacting: 'var(--cth-status-compacting)',
-  looping:    'var(--cth-status-looping)',
-  typing:     'var(--cth-status-typing)'
+  idle:       'var(--apex-status-idle)',
+  thinking:   'var(--apex-status-thinking)',
+  working:    'var(--apex-status-working)',
+  waiting:    'var(--apex-status-waiting)',
+  blocked:    'var(--apex-status-blocked)',
+  success:    'var(--apex-status-success)',
+  ghost:      'var(--apex-status-ghost)',
+  compacting: 'var(--apex-status-compacting)',
+  looping:    'var(--apex-status-looping)',
+  typing:     'var(--apex-status-typing)'
 };
 
-// i18n key per status. "blocked" is reserved for the god agent waiting on YOU,
-// so it reads as "needs you"; sub-agents waiting on god/another agent are
-// "waiting", which is honest about who they're actually stalled on.
+const bgByStatus: Record<StatusKind, string> = {
+  idle:       'var(--apex-cream-200)',
+  thinking:   'var(--apex-sky-light)',
+  working:    'var(--apex-lemon-light)',
+  waiting:    'var(--apex-peach-light)',
+  blocked:    'var(--apex-coral-light)',
+  success:    'var(--apex-mint-light)',
+  ghost:      'var(--apex-cream-200)',
+  compacting: 'var(--apex-lilac-light)',
+  looping:    'var(--apex-peach-light)',
+  typing:     'var(--apex-sky-light)'
+};
+
 const labelKeyByStatus: Record<StatusKind, string> = {
-  idle:     'badge.idle',
-  thinking: 'badge.thinking',
-  working:  'badge.working',
-  waiting:  'badge.waiting',
-  blocked:  'badge.blocked',
-  success:  'badge.success',
-  ghost:    'badge.ghost',
+  idle:       'badge.idle',
+  thinking:   'badge.thinking',
+  working:    'badge.working',
+  waiting:    'badge.waiting',
+  blocked:    'badge.blocked',
+  success:    'badge.success',
+  ghost:      'badge.ghost',
   compacting: 'badge.compacting',
   looping:    'badge.looping',
-  // Reads as "you are typing", not "the agent is typing" — it is your text
-  // sitting on the prompt, and it is why nothing is being delivered.
   typing:     'badge.typing'
 };
 
@@ -58,27 +60,27 @@ export function PixelBadge({ status, label, style }: PixelBadgeProps) {
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        // Same reason as PixelButton: a status chip that shrinks spills its text
-        // under the controls beside it instead of holding its own width.
         flexShrink: 0,
-        gap: 6,
-        padding: '2px 8px 0',
-        background: 'var(--cth-cream-100)',
-        boxShadow: `inset 0 0 0 1px ${colorByStatus[status]}`,
-        fontFamily: 'var(--cth-font-ui)',
-        fontSize: 'var(--cth-text-body-sm)',
-        lineHeight: '18px',
-        color: 'var(--cth-ink-900)',
+        gap: 5,
+        padding: '2px 8px',
+        background: bgByStatus[status],
+        borderRadius: 'var(--apex-radius-full)',
+        fontFamily: 'var(--apex-font-ui)',
+        fontWeight: 500,
+        fontSize: 11,
+        lineHeight: '16px',
+        color: colorByStatus[status],
         userSelect: 'none',
         ...style
       }}
     >
       <span
         style={{
-          width: 8,
-          height: 8,
+          width: 6,
+          height: 6,
           background: colorByStatus[status],
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+          borderRadius: '50%',
+          flexShrink: 0
         }}
       />
       {text}

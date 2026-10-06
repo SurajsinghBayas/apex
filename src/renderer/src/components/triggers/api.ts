@@ -11,7 +11,7 @@ import {
 /**
  * TRIGGER IPC — the renderer's side of the trigger config surface.
  *
- * Thin on purpose: `window.cth` already types every call (preload bridges
+ * Thin on purpose: `window.apex` already types every call (preload bridges
  * `triggers:*`, `webhooks:*` and `org:*`), so this module exists only for the
  * three things a raw invoke does not do — deep-fill a half-written context rule
  * before it reaches a number input, turn a rejected read into "keep what you
@@ -20,8 +20,8 @@ import {
  */
 
 /** Shape flows from preload's `webhooks:status` handler, derived rather than
- *  retyped (the WorkersTab convention) so it cannot drift from the real reply. */
-export type WebhooksStatus = Awaited<ReturnType<typeof window.cth.webhooksStatus>>;
+ *  retyped (the AnchorsTab convention) so it cannot drift from the real reply. */
+export type WebhooksStatus = Awaited<ReturnType<typeof window.apex.webhooksStatus>>;
 
 /* ───────────────────────────── context trigger ───────────────────────────── */
 
@@ -41,7 +41,7 @@ function fillRule(partial: Partial<ContextRule> | undefined, fallback: ContextRu
  *  reach the number inputs as `undefined` — React would flip them uncontrolled. */
 export async function getContextTrigger(): Promise<ContextTriggerConfig> {
   try {
-    const cfg: Partial<ContextTriggerConfig> | null = await window.cth.getContextTrigger();
+    const cfg: Partial<ContextTriggerConfig> | null = await window.apex.getContextTrigger();
     return {
       compact: fillRule(cfg?.compact, DEFAULT_CONTEXT_TRIGGER.compact),
       clear: fillRule(cfg?.clear, DEFAULT_CONTEXT_TRIGGER.clear)
@@ -54,7 +54,7 @@ export async function getContextTrigger(): Promise<ContextTriggerConfig> {
 /** Fire and forget — the controls have already moved, which is the house
  *  pattern for config writes across the Command Center. */
 export function setContextTrigger(cfg: ContextTriggerConfig): void {
-  void window.cth.setContextTrigger(cfg).catch(() => { /* optimistic */ });
+  void window.apex.setContextTrigger(cfg).catch(() => { /* optimistic */ });
 }
 
 /* ─────────────────────────────── webhooks ────────────────────────────────── */
@@ -63,7 +63,7 @@ export function setContextTrigger(cfg: ContextTriggerConfig): void {
  *  a perfectly good store mirror over one dropped IPC. */
 export async function listWebhooks(): Promise<WebhookTrigger[] | null> {
   try {
-    return (await window.cth.listWebhooks()) ?? null;
+    return (await window.apex.listWebhooks()) ?? null;
   } catch {
     return null;
   }
@@ -76,7 +76,7 @@ export async function listWebhooks(): Promise<WebhookTrigger[] | null> {
  */
 export async function saveWebhooks(list: WebhookTrigger[]): Promise<WebhookTrigger[] | null> {
   try {
-    return (await window.cth.saveWebhooks(list)) ?? null;
+    return (await window.apex.saveWebhooks(list)) ?? null;
   } catch {
     return null;
   }
@@ -84,7 +84,7 @@ export async function saveWebhooks(list: WebhookTrigger[]): Promise<WebhookTrigg
 
 export async function deleteWebhook(id: string): Promise<WebhookTrigger[] | null> {
   try {
-    return (await window.cth.deleteWebhook(id)) ?? null;
+    return (await window.apex.deleteWebhook(id)) ?? null;
   } catch {
     return null;
   }
@@ -92,7 +92,7 @@ export async function deleteWebhook(id: string): Promise<WebhookTrigger[] | null
 
 export async function webhooksStatus(): Promise<WebhooksStatus> {
   try {
-    return await window.cth.webhooksStatus();
+    return await window.apex.webhooksStatus();
   } catch {
     return { running: false, endpoints: [] };
   }
@@ -109,7 +109,7 @@ function localSecret(): string {
 
 export async function generateWebhookSecret(): Promise<string> {
   try {
-    const secret = await window.cth.generateWebhookSecret();
+    const secret = await window.apex.generateWebhookSecret();
     if (secret) return secret;
   } catch { /* fall through to a local mint */ }
   return localSecret();
@@ -143,12 +143,12 @@ export function newWebhook(secret: string, index: number): WebhookTrigger {
 /** `null` on failure; the store mirror stands. */
 export async function getOrgTrigger(): Promise<OrgTriggerConfig | null> {
   try {
-    return (await window.cth.getOrgTrigger()) ?? null;
+    return (await window.apex.getOrgTrigger()) ?? null;
   } catch {
     return null;
   }
 }
 
 export function setOrgTrigger(cfg: OrgTriggerConfig): void {
-  void window.cth.setOrgTrigger(cfg).catch(() => { /* optimistic */ });
+  void window.apex.setOrgTrigger(cfg).catch(() => { /* optimistic */ });
 }

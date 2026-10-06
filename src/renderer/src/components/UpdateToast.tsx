@@ -50,19 +50,19 @@ function toastable(s: UpdateStatus): ToastStatus | null {
   return s.state === 'downloaded' || s.state === 'available-manual' || s.state === 'just-updated' ? s : null;
 }
 
-const GITHUB_REPO_URL = 'https://github.com/chaitanyagiri/munder-difflin';
+const GITHUB_REPO_URL = 'https://github.com/chaitanyagiri/apex';
 /** Only ever the `href` — the click is handled by `updateOpenRelease`, which
  *  resolves `undefined` to this same page in main. */
 const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases/latest`;
 
-/** One-time flag for the star ask. `cth.`-prefixed localStorage is this app's
+/** One-time flag for the star ask. `apex.`-prefixed localStorage is this app's
  *  convention for renderer-only UI memory (see App.tsx's skipHivePickerOnce and
  *  design/theme.ts) — and SettingsModal's "reset & start over" clears every
- *  `cth.` key, which is right: a wiped install is a new user who has not been
+ *  `apex.` key, which is right: a wiped install is a new user who has not been
  *  asked yet. It is deliberately NOT a HarnessConfig key; that file is the
  *  agent runtime's contract, hand-mirrored across main/preload/renderer, and a
  *  cosmetic nudge does not belong in it. */
-const STAR_ASK_KEY = 'cth.updateStarAsked';
+const STAR_ASK_KEY = 'apex.updateStarAsked';
 
 function starAskPending(): boolean {
   try {
@@ -90,7 +90,7 @@ export function UpdateToast() {
    *  that is showing it, and withholds it from any later one. */
   const [starSpentOn, setStarSpentOn] = useState<string | null>(null);
 
-  useEffect(() => window.cth.onUpdateStatus?.((next) => {
+  useEffect(() => window.apex.onUpdateStatus?.((next) => {
     const t = toastable(next);
     // A non-toastable state (a re-check, say) must not erase a toast the user
     // hasn't answered yet — only a new actionable state replaces it.
@@ -103,7 +103,7 @@ export function UpdateToast() {
   // that state is not lost.
   useEffect(() => {
     let alive = true;
-    void window.cth.updateCurrent?.().then((cur) => {
+    void window.apex.updateCurrent?.().then((cur) => {
       const t = toastable(cur);
       if (alive && t) setStatus((prev) => prev ?? t);
     }).catch(() => { /* nothing to show */ });
@@ -120,14 +120,14 @@ export function UpdateToast() {
   useEffect(() => {
     const onShow = async () => {
       try {
-        const cur = await window.cth.updateCurrent();
+        const cur = await window.apex.updateCurrent();
         const t = toastable(cur);
         if (t) { setStatus(t); return; }
       } catch { /* fall through to the page */ }
-      void window.cth.updateOpenRelease();
+      void window.apex.updateOpenRelease();
     };
-    window.addEventListener('cth:show-release-notes', onShow);
-    return () => window.removeEventListener('cth:show-release-notes', onShow);
+    window.addEventListener('apex:show-release-notes', onShow);
+    return () => window.removeEventListener('apex:show-release-notes', onShow);
   }, []);
 
   const notes = useMemo(() => summarizeReleaseNotes(status?.notes), [status?.notes]);
@@ -169,7 +169,7 @@ export function UpdateToast() {
     setBusy(true);
     setStatus(null);
     try {
-      const res = await window.cth.updateRestartAndInstall();
+      const res = await window.apex.updateRestartAndInstall();
       if (!res.ok) { setStatus(prev); setBusy(false); }
     } catch { setStatus(prev); setBusy(false); }
   };
@@ -177,7 +177,7 @@ export function UpdateToast() {
   /** Same call the manual state's button makes: main resolves `undefined` to
    *  the releases page and refuses any URL outside this repo. */
   const openRelease = () => {
-    void window.cth.updateOpenRelease(
+    void window.apex.updateOpenRelease(
       status.state === 'available-manual' ? (status.downloadUrl ?? status.url) : undefined
     );
   };
@@ -206,14 +206,14 @@ export function UpdateToast() {
 
   const buttonStyle: React.CSSProperties = {
     padding: '3px 10px 1px',
-    background: 'var(--cth-mint-light, #d0f0e0)',
-    boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-    fontFamily: 'var(--cth-font-ui)', fontSize: 12,
-    color: 'var(--cth-ink-900)', cursor: 'pointer', border: 'none'
+    background: 'var(--apex-mint-light, #d0f0e0)',
+    boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
+    fontFamily: 'var(--apex-font-ui)', fontSize: 12,
+    color: 'var(--apex-ink-900)', cursor: 'pointer', border: 'none'
   };
 
   const linkStyle: React.CSSProperties = {
-    fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-900)',
+    fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-900)',
     textDecoration: 'underline', cursor: 'pointer'
   };
 
@@ -221,31 +221,31 @@ export function UpdateToast() {
     <div style={{
       position: 'fixed', right: 16, bottom: 16, zIndex: 400,
       maxWidth: 340,
-      background: 'var(--cth-cream-50)',
-      boxShadow: '0 0 0 2px var(--cth-ink-900), 4px 5px 0 0 rgba(26,19,32,0.25)',
+      background: 'var(--apex-cream-50)',
+      boxShadow: '0 0 0 2px var(--apex-ink-900), 4px 5px 0 0 rgba(26,19,32,0.25)',
       padding: '10px 12px',
       display: 'flex', flexDirection: 'column', gap: 8,
-      fontFamily: 'var(--cth-font-ui)'
+      fontFamily: 'var(--apex-font-ui)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <Icon name="sparkle" />
-        <span style={{ fontSize: 13, color: 'var(--cth-ink-900)', fontWeight: 600 }}>
+        <span style={{ fontSize: 13, color: 'var(--apex-ink-900)', fontWeight: 600 }}>
           {status.state === 'downloaded'
             ? `Update v${status.version} downloaded`
             : `v${status.version} is available`}
         </span>
       </div>
-      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
         {status.state === 'downloaded'
-          ? 'Restart Munder Difflin whenever you like to apply it — nothing restarts on its own.'
+          ? 'Restart Apex whenever you like to apply it — nothing restarts on its own.'
           : 'This install can’t update itself — grab the new build from the releases page.'}
       </span>
 
       {notes.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{
-            fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-            color: 'var(--cth-ink-500)', textTransform: 'uppercase'
+            fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+            color: 'var(--apex-ink-500)', textTransform: 'uppercase'
           }}>
             What’s new
           </div>
@@ -259,9 +259,9 @@ export function UpdateToast() {
             {notes.map((line, i) => (
               <li key={i} style={{
                 display: 'flex', gap: 6,
-                fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)'
+                fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-700)'
               }}>
-                <span aria-hidden style={{ color: 'var(--cth-ink-300)' }}>•</span>
+                <span aria-hidden style={{ color: 'var(--apex-ink-300)' }}>•</span>
                 <span>{line}</span>
               </li>
             ))}
@@ -275,7 +275,7 @@ export function UpdateToast() {
             {showStar && (
               <a
                 href={GITHUB_REPO_URL}
-                onClick={(e) => { e.preventDefault(); void window.cth.openExternal(GITHUB_REPO_URL); }}
+                onClick={(e) => { e.preventDefault(); void window.apex.openExternal(GITHUB_REPO_URL); }}
                 style={linkStyle}
               >⭐ Star us on GitHub</a>
             )}
@@ -286,7 +286,7 @@ export function UpdateToast() {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
         <button
           onClick={() => setStatus(null)}
-          style={{ ...buttonStyle, background: 'var(--cth-cream-100)' }}
+          style={{ ...buttonStyle, background: 'var(--apex-cream-100)' }}
         >
           later
         </button>

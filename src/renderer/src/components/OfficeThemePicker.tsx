@@ -8,14 +8,15 @@ import { PixelButton } from './PixelButton';
 import { Icon } from './Icon';
 import type { ThemeId } from '@/scene/office/themeRegistry';
 
-// TV-show office themes (Phase 1 = the switch flow infra). Only `office` has a
+// Workspace themes (Phase 1 = the switch flow infra). Only `office` has a
 // real map+cast today; the five shows render via the loader's office fallback
 // until their content lands (Phase 2). `built: false` shows a "soon" tag and a
 // fallback note on switch, but the destructive switch flow still runs so the
 // whole pipeline (modal → delete cast → persist → re-seat) is exercisable now.
 interface ThemeMeta { id: ThemeId; label: string; blurb: string; built: boolean; swatch: string; }
 const THEME_META: ThemeMeta[] = [
-  { id: 'office',        label: 'The Office',         blurb: 'Dunder Mifflin — the original floor', built: true,  swatch: '#6b5a4a' },
+  { id: 'office',        label: 'Classic Office',      blurb: 'The original workspace layout',      built: true,  swatch: '#6b5a4a' },
+  { id: 'forest',        label: 'Forest Camp',        blurb: 'A brand-new camp in the woods — fire circle, groves, cookhouse', built: true,  swatch: '#3e8e41' },
   { id: 'friends',       label: 'Friends',            blurb: 'Central Perk coffee house',           built: false, swatch: '#9a5a32' },
   { id: 'brooklyn99',    label: 'Brooklyn Nine-Nine', blurb: 'The 99th precinct bullpen',           built: true,  swatch: '#3a5a7a' },
   { id: 'siliconvalley', label: 'Silicon Valley',     blurb: 'The Hacker Hostel',                   built: false, swatch: '#4a6a4a' },
@@ -42,7 +43,7 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
     setEnabled(next);
     setNote('');
     try {
-      await window.cth.updateConfig({ tvShowOffices: next });
+      await window.apex.updateConfig({ tvShowOffices: next });
       // Flag off → the office renders regardless of the saved theme; flag on →
       // restore the persisted theme.
       setOfficeTheme(next ? current : 'office');
@@ -71,12 +72,12 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
       const victims = nonGodAgents();
       for (const a of victims) {
         if (a.ptyId) {
-          await window.cth.killPty(a.ptyId);
+          await window.apex.killPty(a.ptyId);
           disposeTerminal(a.ptyId);
         }
       }
       for (const a of victims) archiveAgent(a.id);
-      await window.cth.updateConfig({ officeTheme: id });
+      await window.apex.updateConfig({ officeTheme: id });
       setCurrent(id);
       setOfficeTheme(id); // → OfficeFloor rebuilds the scene on the new map/cast
       const meta = THEME_META.find((t) => t.id === id);
@@ -94,8 +95,8 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
   return (
     <div>
       <div style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-        color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 10
+        fontFamily: 'var(--apex-font-display)', fontSize: 8, lineHeight: '12px',
+        color: 'var(--apex-ink-500)', textTransform: 'uppercase', marginBottom: 10
       }}>
         {t('officeTheme.title')}
       </div>
@@ -103,10 +104,10 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
       {/* Experimental feature flag */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
-            {t('officeTheme.tvShow')} <span style={{ color: 'var(--cth-ink-500)' }}>({t('officeTheme.experimental')})</span>
+          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--apex-ink-900)' }}>
+            {t('officeTheme.tvShow')} <span style={{ color: 'var(--apex-ink-500)' }}>({t('officeTheme.experimental')})</span>
           </span>
-          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)' }}>
             {t('officeTheme.desc')}
           </span>
         </div>
@@ -128,34 +129,34 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left',
                   padding: 8, cursor: busy ? 'default' : 'pointer',
-                  background: isCurrent ? 'var(--cth-paper-100)' : 'transparent',
+                  background: isCurrent ? 'var(--apex-paper-100)' : 'transparent',
                   boxShadow: isCurrent
-                    ? 'inset 0 0 0 1.5px var(--cth-ink-500)'
-                    : 'inset 0 0 0 1px var(--cth-ink-300)',
+                    ? 'inset 0 0 0 1.5px var(--apex-ink-500)'
+                    : 'inset 0 0 0 1px var(--apex-ink-300)',
                   opacity: busy && !isCurrent ? 0.6 : 1,
                 }}
               >
                 <span style={{
                   width: 28, height: 28, flexShrink: 0, background: theme.swatch,
-                  boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                  boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                 }} />
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {theme.label}
                     </span>
                     {isCurrent && (
-                      <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 7, color: 'var(--cth-mint)', textTransform: 'uppercase' }}>
+                      <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 7, color: 'var(--apex-mint)', textTransform: 'uppercase' }}>
                         {t('officeTheme.current')}
                       </span>
                     )}
                     {!theme.built && !isCurrent && (
-                      <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 7, color: 'var(--cth-ink-500)', textTransform: 'uppercase' }}>
+                      <span style={{ fontFamily: 'var(--apex-font-display)', fontSize: 7, color: 'var(--apex-ink-500)', textTransform: 'uppercase' }}>
                         {t('officeTheme.soon')}
                       </span>
                     )}
                   </span>
-                  <span style={{ fontSize: 11, lineHeight: '14px', color: 'var(--cth-ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: 11, lineHeight: '14px', color: 'var(--apex-ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {theme.blurb}
                   </span>
                 </span>
@@ -166,7 +167,7 @@ export function OfficeThemePicker({ config }: { config: HarnessConfig }) {
       )}
 
       {enabled && note && (
-        <div style={{ marginTop: 10, fontSize: 12, color: 'var(--cth-ink-500)' }}>{note}</div>
+        <div style={{ marginTop: 10, fontSize: 12, color: 'var(--apex-ink-500)' }}>{note}</div>
       )}
 
       {pending && pendingMeta && (
@@ -213,33 +214,33 @@ function ThemeSwitchConfirmModal({
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <div style={{
                 width: 32, height: 32, flexShrink: 0,
-                background: 'var(--cth-coral-light)',
-                boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
+                background: 'var(--apex-coral-light)',
+                boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <Icon name="bell" />
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{
-                  fontFamily: 'var(--cth-font-display)', fontSize: 12, lineHeight: '20px',
-                  color: 'var(--cth-ink-900)', marginBottom: 4,
+                  fontFamily: 'var(--apex-font-display)', fontSize: 12, lineHeight: '20px',
+                  color: 'var(--apex-ink-900)', marginBottom: 4,
                 }}>
                   {t('officeTheme.startsFreshCast')}
                 </div>
-                <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--cth-ink-700)' }}>
+                <div style={{ fontSize: 15, lineHeight: '22px', color: 'var(--apex-ink-700)' }}>
                   {n === 1
                     ? t('officeTheme.deleteCount', { count: n })
                     : t('officeTheme.deleteCountPlural', { count: n })}{' '}
                   {t('officeTheme.onlyCarries', { god: godName })}
                   {working > 0 && (
-                    <span style={{ display: 'block', marginTop: 6, color: 'var(--cth-coral)' }}>
+                    <span style={{ display: 'block', marginTop: 6, color: 'var(--apex-coral)' }}>
                       ⚠ {working === 1
                         ? t('officeTheme.stillWorking', { count: working })
                         : t('officeTheme.stillWorkingPlural', { count: working })}
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)', marginTop: 8 }}>
+                <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--apex-ink-500)', marginTop: 8 }}>
                   {t('officeTheme.cantUndo')}
                 </div>
               </div>

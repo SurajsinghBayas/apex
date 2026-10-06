@@ -66,13 +66,13 @@ export interface HarnessConfig {
   recentHives?: string[];
   registeredRepos: string[];
   autoMode: boolean;
-  /** May the orchestrator ("Michael") spin up agents on its own? Default FALSE,
+  /** May the orchestrator ("Legend") spin up agents on its own? Default FALSE,
    *  so an absent value reads as off. Mirrors src/main/config.ts. */
   orchestratorMaySpawn?: boolean;
   defaultCommand: string;
   /** Default model for newly spawned agents (e.g. 'claude-sonnet-4-6[1m]'); unset = CLI default. */
   defaultModel?: string;
-  /** Which provider+model powers the GOD orchestrator ("Michael"). Default
+  /** Which provider+model powers the GOD orchestrator ("Legend"). Default
    *  'claude' / 'claude-opus-4-8'. Mirrors src/main/config.ts. */
   godProvider?: AgentProvider;
   godModel?: string;
@@ -108,7 +108,7 @@ export interface HarnessConfig {
   groqApiKey?: string;
   freeflowModel?: string;
   /** Realtime voice idle auto-disconnect (ms); default 180000 (3 min), 0 = never.
-   *  Tuned in Settings → Realtime Michael; the cost cap stays the runaway guard. */
+   *  Tuned in Settings → Realtime Legend; the cost cap stays the runaway guard. */
   realtimeIdleDisconnectMs?: number;
   costCapUsd?: number;
   /** Hard total-token ceiling across active agents (the user-facing budget). */
@@ -121,16 +121,19 @@ export interface HarnessConfig {
   circuitBreaker?: CircuitBreakerConfig;
   /** Enterprise Knowledge Graph (multimodal context for agents). Default OFF. */
   knowledgeGraph?: KnowledgeGraphConfig;
-  /** TV-show office themes feature flag (Settings picker + switch flow). Default OFF. */
+  /** Workspace themes feature flag (Settings picker + switch flow). Default OFF. */
   tvShowOffices?: boolean;
   /** Active office map/cast theme (honored only when tvShowOffices is on). */
-  officeTheme?: 'office' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
+  officeTheme?: 'office' | 'forest' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
   /** Per-CLI-provider local/self-hosted base URL (Ollama/LM Studio/vLLM, …) for the
    *  OpenCode/Crush/pi/qwen engines; applied at spawn. API KEYS are NOT stored here —
    *  they live write-only in the secret broker. */
   providerBaseUrls?: Partial<Record<AgentProvider, string>>;
   /** Per-CLI-provider default model slug, used to pre-fill the model picker. */
   providerDefaultModels?: Partial<Record<AgentProvider, string>>;
+  /** Mantle · Bedrock gateway base URL for the OpenCode `mantle` provider block.
+   *  Empty/undefined = the default gateway. Mirrors src/main/config.ts. */
+  mantleBaseUrl?: string;
   /** Legacy single-webhook fields (mirrors src/main/config.ts, where they are
    *  deprecated in favour of `webhookTriggers` but still read until the server is
    *  rewired). Declared here so the surfaces that show them can stop widening this
@@ -153,7 +156,7 @@ export interface HarnessConfig {
   triggersMigratedV1?: boolean;
 }
 
-/** The Sonnet model with the 1M-token context window — used for Michael's prep
+/** The Sonnet model with the 1M-token context window — used for Legend's prep
  *  assistant (cheap, large-context context gathering). Mirrors ASSISTANT_MODEL
  *  in src/main/assistant.ts; keep the two in sync. */
 export const ASSISTANT_MODEL = 'claude-sonnet-4-6[1m]';
@@ -228,7 +231,7 @@ export type { CatalogModel, ModelCatalog } from '@shared/modelCatalogPayload';
  *    suggestions, editable command field. // TODO-verify exact live ids (the
  *    /model picker is the source of truth; they drift).
  *  - cursor: ids match `cursor-agent models` / `--model` (Cursor account catalog).
- *    Luna is the cheap, high-context default for Michael; the rest are curated
+ *    Luna is the cheap, high-context default for Legend; the rest are curated
  *    quick-picks and the command field stays editable for any live slug.
  *  - grok: the models reported by the installed Grok CLI (`grok models`).
  *  - kimi: managed Kimi Code aliases accepted by `kimi --model <alias>`.
@@ -264,7 +267,7 @@ export function applyRemoteModelCatalog(remote: ModelCatalog | null): boolean {
 /** Fired on `window` after the catalog changes, so a surface holding a rendered
  *  list can re-read it. Pickers that call `modelsForProvider()` during render
  *  pick the change up on their next render either way. */
-export const MODEL_CATALOG_EVENT = 'cth:model-catalog';
+export const MODEL_CATALOG_EVENT = 'apex:model-catalog';
 
 /** Ask main for the remote catalog and apply it. Safe to call repeatedly; the
  *  network hop is main's problem and it is cached there behind a TTL.
@@ -273,7 +276,7 @@ export const MODEL_CATALOG_EVENT = 'cth:model-catalog';
  *  Settings action can force a refresh, and so the tests can drive it. */
 export async function refreshModelCatalog(force = false): Promise<boolean> {
   try {
-    const bridge = (globalThis as { cth?: { modelCatalog?: (force?: boolean) => Promise<{ catalog: ModelCatalog | null }> } }).cth;
+    const bridge = (globalThis as { apex?: { modelCatalog?: (force?: boolean) => Promise<{ catalog: ModelCatalog | null }> } }).apex;
     if (!bridge?.modelCatalog) return false;
     const { catalog } = await bridge.modelCatalog(force);
     const changed = applyRemoteModelCatalog(catalog);
@@ -363,7 +366,7 @@ export function modelProvidersForAgent(isGod = false) {
 /** The onboarding engine step's two groups (issue #355). Hiding inbox-less
  *  engines there read as "Copilot isn't supported at all", when the truth is
  *  narrower: a print-mode / bridge-less CLI can be HIRED as a worker but cannot
- *  run Michael, because the orchestrator must drain hive mail. So the step now
+ *  run Legend, because the orchestrator must drain hive mail. So the step now
  *  shows those engines too, as disabled workers-only rows — same god-eligible
  *  set as `modelProvidersForAgent(true)` for the selectable group, and every
  *  other preset except `custom` (bring-your-own command, not an engine) in the

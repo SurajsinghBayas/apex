@@ -3,8 +3,6 @@ import { type SidebarTab } from '@/store/store';
 import { type AccentColorName } from '@/design/tokens';
 import { Icon, type IconName } from './Icon';
 
-// v0.3.4: the files tab is gone — the per-agent IDE button (header) opens the
-// full Monaco editor + file tree, which superseded the read-only browser.
 const TABS: { key: SidebarTab; labelKey: string; icon: IconName }[] = [
   { key: 'terminal', labelKey: 'sidebar.terminal', icon: 'terminal' },
   { key: 'git',      labelKey: 'sidebar.git',      icon: 'code' },
@@ -18,14 +16,14 @@ export interface SidebarTabsProps {
   onChange: (tab: SidebarTab) => void;
 }
 
-export function SidebarTabs({ current, accent, onChange }: SidebarTabsProps) {
+export function SidebarTabs({ current, onChange }: SidebarTabsProps) {
   const { t } = useTranslation();
   return (
     <div style={{
       display: 'flex',
       gap: 0,
-      background: 'var(--cth-cream-200)',
-      boxShadow: 'inset 0 -2px 0 var(--cth-ink-900)',
+      background: 'var(--apex-cream-100)',
+      borderBottom: '1px solid var(--apex-cream-300)',
       flexShrink: 0
     }}>
       {TABS.map(tab => {
@@ -36,25 +34,26 @@ export function SidebarTabs({ current, accent, onChange }: SidebarTabsProps) {
             onClick={() => onChange(tab.key)}
             style={{
               flex: 1,
-              height: 36,
-              padding: '0 10px',
+              height: 34,
+              padding: '0 8px',
               border: 'none',
               cursor: 'pointer',
-              background: active ? 'var(--cth-cream-100)' : 'transparent',
-              boxShadow: active
-                ? `inset 0 -3px 0 var(--cth-${accent}), inset 1px 0 0 var(--cth-ink-900), inset -1px 0 0 var(--cth-ink-900)`
-                : 'inset 0 0 0 0',
-              fontFamily: 'var(--cth-font-display)',
-              fontSize: 10,
-              lineHeight: '14px',
-              color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
+              background: 'transparent',
+              borderBottom: active ? '2px solid var(--apex-lemon)' : '2px solid transparent',
+              marginBottom: -1,
+              fontFamily: 'var(--apex-font-ui)',
+              fontWeight: active ? 600 : 400,
+              fontSize: 12,
+              lineHeight: '20px',
+              color: active ? 'var(--apex-lemon)' : 'var(--apex-ink-500)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6
+              gap: 5,
+              transition: 'color 120ms ease, border-color 120ms ease'
             }}
           >
-            <Icon name={tab.icon} /> {t(tab.labelKey).toUpperCase()}
+            <Icon name={tab.icon} /> {t(tab.labelKey)}
           </button>
         );
       })}

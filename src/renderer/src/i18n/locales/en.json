@@ -165,19 +165,19 @@
     "reportProblem": "report a problem",
     "fullChangelog": "full changelog →",
     "announcement": "Announcement",
-    "proLaunch": "v0.5.0 launches with Munder Difflin Pro.",
+    "proLaunch": "v0.5.0 launches with Apex Pro.",
     "proCommunityFree": "Community stays free, stays open, and keeps getting updates.",
     "proParagraph": "Pro ships with new features and integrations, with more posted throughout the year, and it stays ahead of Community, for power users who want the full potential of coding agents and agent harnesses. The Pro roadmap also includes a mobile app.",
     "foundersWallTitle": "On the Founders' Wall?",
-    "foundersWallBody": "A month of Munder Difflin Pro free, then 50% off the annual plan. For the first 100 people on the wall.",
+    "foundersWallBody": "A month of Apex Pro free, then 50% off the annual plan. For the first 100 people on the wall.",
     "seeTheWall": "see the wall",
     "joinDiscord": "join Discord"
   },
   "officeTheme": {
-    "title": "Office Theme",
-    "tvShow": "TV-show office themes",
+    "title": "Workspace Theme",
+    "tvShow": "Workspace themes",
     "experimental": "experimental",
-    "desc": "Re-skin the pixel office as a TV show. Switching starts a fresh cast.",
+    "desc": "Re-skin the workspace layout. Switching starts a fresh cast.",
     "current": "current",
     "soon": "soon",
     "notBuiltYet": "{{label}} isn't built yet — showing the office for now.",
@@ -397,7 +397,7 @@
       "graph": "graph",
       "activity": "activity",
       "skills": "skills",
-      "workers": "workers"
+      "workers": "anchors"
     },
     "terminalFullscreen": "Terminal is open in fullscreen. Press Esc to bring it back.",
     "noTerminal": "{{name}} has no live terminal.",
@@ -578,7 +578,7 @@
   },
   "onboarding": {
     "titles": {
-      "persona": "WELCOME TO MUNDER DIFFLIN",
+      "persona": "WELCOME TO APEX",
       "welcome": "MEET YOUR OFFICE",
       "home": "STEP 1 OF 4 · HARNESS HOME",
       "homePlain": "STEP 1 OF 4 · A HOME FOR THE APP",
@@ -591,7 +591,7 @@
     },
     "persona": {
       "headline": "A CLONE OF YOU, WORKING 24/7",
-      "body": "Munder Difflin turns the CLI agent you already use into a clone of you — one that runs an office of long-running agents and keeps working while you're away. It manages everything around them: context, memory, tasks, triggers, environment, files, and integrations.",
+      "body": "Apex turns the CLI agent you already use into a clone of you — one that runs an office of long-running agents and keeps working while you're away. It manages everything around them: context, memory, tasks, triggers, environment, files, and integrations.",
       "bodyLocal": " Everything runs on this machine.",
       "ask": "FIRST — WHO ARE YOU? (we'll tailor the setup)",
       "technicalTitle": "I'M TECHNICAL",
@@ -601,7 +601,7 @@
     },
     "welcome": {
       "headline": "YOUR CLONE AND THE FLOOR IT RUNS",
-      "descPlain": "Your clone runs a small office of AI workers, and you watch it all from one screen. Here's what's inside:",
+      "descPlain": "Your clone runs a small office of AI anchors, and you watch it all from one screen. Here's what's inside:",
       "desc": "Your clone coordinates a hive of AI coding agents — persistent, watchable, all local. Here's what's inside:",
       "features": {
         "engines": {
@@ -659,8 +659,8 @@
       "cliAgentPlain": "A <strong>CLI agent</strong> is an AI coding assistant that runs on your computer — popular ones are Claude Code (Anthropic), Codex (OpenAI) and Antigravity (Google Gemini). <strong>Your clone</strong> is the always-on one that runs your whole office. We recommend Claude Code on Opus 4.8 (1M). You can add or switch the others later.",
       "cliAgent": "Each option is a <strong>CLI engine</strong> (Claude Code, Codex, Antigravity/Gemini, or a local proxy like Qwen). Engines marked INSTALLED are already on this machine; INSTALLS ON FIRST RUN means the app sets it up when {{godName}} first starts. <strong>Your clone</strong> ({{godName}}) is the engine that orchestrates the whole hive. Recommended: Claude Code · Opus 4.8 · 1M. Other providers can be wired per agent later.",
       "recommended": "RECOMMENDED",
-      "workersOnly": "WORKERS ONLY",
-      "workersOnlyHint": "Can't drain hive mail yet, so it can't run your clone — still available when hiring workers.",
+      "workersOnly": "ANCHORS ONLY",
+      "workersOnlyHint": "Can't drain hive mail yet, so it can't run your clone — still available when hiring anchors.",
       "model": "Model",
       "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later."
     },
@@ -692,7 +692,7 @@
       "openAtLogin": "OPEN AT LOGIN",
       "openAtLoginDesc": "Relaunch the harness after a reboot so scheduled missions resume on their own. No prompt — applies immediately.",
       "shareStats": "SHARE ANONYMOUS USAGE STATS",
-      "shareStatsDesc": "A handful of anonymous events (app opened, agent spawned, feature used) that help improve Munder Difflin — never prompts, code, file paths, or agent output. Full list in TELEMETRY.md; change anytime in Settings.",
+      "shareStatsDesc": "A handful of anonymous events (app opened, agent spawned, feature used) that help improve Apex — never prompts, code, file paths, or agent output. Full list in TELEMETRY.md; change anytime in Settings.",
       "stayAwake": "STAY AWAKE ON POWER (MANUAL)",
       "stayAwakeDescMac": "macOS only lets you set this one yourself. In Battery → Options, turn on \"Prevent automatic sleeping when the display is off\" (on power adapter) so timers keep firing with the display asleep. Without a sleep-preventing setting the Mac still truly sleeps — work survives and catches up on wake.",
       "stayAwakeDescWindows": "Windows only lets you set this one yourself. In Settings → System → Power & battery → Screen, blank & sleep, set \"On battery power, put my device to sleep\" and \"When plugged in\" to Never (or increase them) so timers keep firing. Without a sleep-preventing setting Windows still truly sleeps — work survives and catches up on wake.",
@@ -758,7 +758,7 @@
     "gossip": [
       "has he ever actually written code?",
       "another 'quick sync' that took an hour…",
-      "'world's best boss' — he bought that mug himself",
+      "'10x engineer' — he added that to his own bio",
       "he pinned MY task as his idea",
       "the cigar smell, honestly…",
       "he watered the plant. ONE plant. his own.",
@@ -831,7 +831,7 @@
     "localEndpoint": "LOCAL ENDPOINT · DEFAULT MODEL (PER ENGINE)",
     "defaultModelPlaceholder": "default model (provider/model)",
     "runningOpenModels": "Running open models? Step-by-step guides:",
-    "runOnOpenModels": "run Munder Difflin on open models",
+    "runOnOpenModels": "run Apex on open models",
     "setUpMacMini": "set it up on a Mac Mini",
     "autoModeCaveat": "⚠ In auto mode these engines run with full filesystem + shell access (no sandbox) — like Claude's bypass mode. Turn auto mode off (General) to make them ask first. Live end-to-end verification with real model calls is pending your keys / a local LLM."
   },
@@ -881,7 +881,7 @@
     "downloadingHeadline": "Downloading v{{version}}",
     "downloadingDetail": "{{percent}}% done. You can keep working; the restart is yours to trigger.",
     "downloadedHeadline": "v{{version}} is ready to install",
-    "downloadedDetail": "Restart Munder Difflin to finish updating from v{{v}}.",
+    "downloadedDetail": "Restart Apex to finish updating from v{{v}}.",
     "restartBtn": "Restart to update",
     "manualDetail": "This install can't update itself — download it from the release page.",
     "manualDetailReason": "This install can't update itself ({{reason}}) — download it from the release page.",
@@ -908,7 +908,7 @@
     "webhooks": "WEBHOOKS",
     "webhooksBlurb": "Let an outside system post work in.",
     "organisation": "ORGANISATION",
-    "organisationBlurb": "Let a teammate's Munder Difflin message yours."
+    "organisationBlurb": "Let a teammate's Apex message yours."
   },
   "orgSection": {
     "acceptMessages": "Accept messages from your organisation",
@@ -1174,13 +1174,13 @@
   "workersTab": {
     "stopping": "stopping",
     "working": "working",
-    "liveWorkers": "Live workers",
-    "liveIntro": "Isolated workers {{godName}} spins up to handle Slack messages — they run to completion, reply in-thread, then tear down.",
-    "noneRunning": "No workers running right now.",
+    "liveWorkers": "Live anchors",
+    "liveIntro": "Isolated anchors {{godName}} spins up to handle Slack messages — they run to completion, reply in-thread, then tear down.",
+    "noneRunning": "No anchors running right now.",
     "repliesToSlack": "replies to a Slack thread",
     "stoppingEllipsis": "stopping…",
     "stop": "stop",
-    "workerIdTitle": "worker / PTY id",
+    "workerIdTitle": "anchor / PTY id",
     "baseBranchTitle": "base branch the worktree was cut from",
     "base": "base: {{branch}}",
     "upSinceTitle": "time since spawn",
@@ -1192,7 +1192,7 @@
     "tokens": "tokens {{value}}",
     "uncapped": "uncapped",
     "preserved": "Preserved worktrees ({{count}})",
-    "preservedIntro": "Finished workers whose worktree held un-integrated work — kept (never auto-discarded) and auto-reclaimed once the work lands in its base branch.",
+    "preservedIntro": "Finished anchors whose worktree held un-integrated work — kept (never auto-discarded) and auto-reclaimed once the work lands in its base branch.",
     "keptAgo": "kept {{age}} ago"
   },
   "memoryGraph": {
@@ -1254,12 +1254,12 @@
     "availability": "Availability",
     "enabled": "enabled",
     "disabled": "disabled",
-    "availableToAll": "✓ Available to all workers",
-    "notAvailableYet": "Not available to workers yet",
+    "availableToAll": "✓ Available to all anchors",
+    "notAvailableYet": "Not available to anchors yet",
     "addSecretToEnable": "Add a secret and enable to make it available.",
     "readyOnceSaved": "Ready once saved.",
-    "disabledNoUse": "Disabled — no worker can use it.",
-    "v1Note": "v1 grants every enabled integration to all workers. Per-worker scoping is coming.",
+    "disabledNoUse": "Disabled — no anchor can use it.",
+    "v1Note": "v1 grants every enabled integration to all anchors. Per-anchor scoping is coming.",
     "testConnection": "Test connection",
     "testing": "testing…",
     "testAfterSave": "Save the integration first, then test the live connection.",
@@ -1271,7 +1271,7 @@
     "addIntegration": "add integration",
     "empty": "No integrations yet. Connect GitHub or a custom REST API so your agents can use it.",
     "addFirst": "add your first integration",
-    "count": "{{count}} integrations · {{usable}} available to workers",
+    "count": "{{count}} integrations · {{usable}} available to anchors",
     "needsSecretShort": "Needs secret",
     "test": "test",
     "edit": "edit"

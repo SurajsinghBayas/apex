@@ -11,9 +11,9 @@ import { useStore } from '@/store/store';
  * (held until their work integrates, then auto-GC'd) so nothing silently piles up.
  */
 
-// Types flow from main's `workers:list` handler via the typed `window.cth` global
+// Types flow from main's `workers:list` handler via the typed `window.apex` global
 // (declared in preload/index.d.ts) — derived here so there's no cross-package import.
-type WorkersData = Awaited<ReturnType<typeof window.cth.listWorkers>>;
+type WorkersData = Awaited<ReturnType<typeof window.apex.listWorkers>>;
 type WorkerSnapshot = WorkersData['live'][number];
 type PreservedWorktreeSnapshot = WorkersData['preserved'][number];
 
@@ -36,16 +36,16 @@ function fmtTokens(n: number): string {
 }
 
 const card: React.CSSProperties = {
-  background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+  background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
   padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6
 };
 const metaRow: React.CSSProperties = {
-  display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontFamily: 'var(--cth-font-mono)',
-  fontSize: 11, color: 'var(--cth-ink-700)'
+  display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontFamily: 'var(--apex-font-mono)',
+  fontSize: 11, color: 'var(--apex-ink-700)'
 };
 const sectionHead: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
-  letterSpacing: 0.5, color: 'var(--cth-ink-900)', margin: '2px 0'
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+  letterSpacing: 0.5, color: 'var(--apex-ink-900)', margin: '2px 0'
 };
 
 function StatusBadge({ w }: { w: WorkerSnapshot }) {
@@ -53,25 +53,25 @@ function StatusBadge({ w }: { w: WorkerSnapshot }) {
   const releasing = w.status === 'releasing';
   return (
     <span style={{
-      fontFamily: 'var(--cth-font-mono)', fontSize: 10, padding: '1px 6px',
+      fontFamily: 'var(--apex-font-mono)', fontSize: 10, padding: '1px 6px',
       textTransform: 'uppercase', letterSpacing: 0.5,
-      color: releasing ? 'var(--cth-paper-100)' : 'var(--cth-ink-900)',
-      background: releasing ? 'var(--cth-ink-700)' : 'var(--cth-green, #2f8f4e)',
-      boxShadow: releasing ? 'none' : 'inset 0 0 0 1px var(--cth-ink-100)'
+      color: releasing ? 'var(--apex-paper-100)' : 'var(--apex-ink-900)',
+      background: releasing ? 'var(--apex-ink-700)' : 'var(--apex-green, #2f8f4e)',
+      boxShadow: releasing ? 'none' : 'inset 0 0 0 1px var(--apex-ink-100)'
     }}>
       {releasing ? t('workersTab.stopping') : t('workersTab.working')}
     </span>
   );
 }
 
-export function WorkersTab() {
+export function AnchorsTab() {
   const { t } = useTranslation();
   const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'the orchestrator';
   const [data, setData] = useState<WorkersData | null>(null);
   const [stopping, setStopping] = useState<Record<string, boolean>>({});
 
   const refresh = useCallback(() => {
-    window.cth.listWorkers().then(setData).catch(() => { /* main not ready */ });
+    window.apex.listWorkers().then(setData).catch(() => { /* main not ready */ });
   }, []);
 
   useEffect(() => {
@@ -82,7 +82,7 @@ export function WorkersTab() {
 
   const stop = useCallback((workerId: string) => {
     setStopping((s) => ({ ...s, [workerId]: true }));
-    window.cth.stopWorker(workerId)
+    window.apex.stopWorker(workerId)
       .catch(() => { /* surfaced by the row vanishing or not */ })
       .finally(() => { refresh(); });
   }, [refresh]);
@@ -96,16 +96,16 @@ export function WorkersTab() {
       <div>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <span style={sectionHead}>{t('workersTab.liveWorkers')}</span>
-          <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-700)' }}>
+          <span style={{ fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-700)' }}>
             {live.length} / {max}
           </span>
         </div>
-        <p style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-700)', margin: '2px 0 8px' }}>
+        <p style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-700)', margin: '2px 0 8px' }}>
           {t('workersTab.liveIntro', { godName })}
         </p>
 
         {live.length === 0 ? (
-          <div style={{ ...card, color: 'var(--cth-ink-700)', fontFamily: 'var(--cth-font-ui)', fontSize: 12 }}>
+          <div style={{ ...card, color: 'var(--apex-ink-700)', fontFamily: 'var(--apex-font-ui)', fontSize: 12 }}>
             {t('workersTab.noneRunning')}
           </div>
         ) : (
@@ -116,13 +116,13 @@ export function WorkersTab() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                     <StatusBadge w={w} />
                     <span style={{
-                      fontFamily: 'var(--cth-font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-900)',
+                      fontFamily: 'var(--apex-font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--apex-ink-900)',
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                     }}>{w.name}</span>
                     {w.hasSlack && (
                       <span title={t('workersTab.repliesToSlack')} style={{
-                        fontFamily: 'var(--cth-font-mono)', fontSize: 10, color: 'var(--cth-ink-700)',
-                        boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', padding: '0 5px'
+                        fontFamily: 'var(--apex-font-mono)', fontSize: 10, color: 'var(--apex-ink-700)',
+                        boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', padding: '0 5px'
                       }}>slack</span>
                     )}
                   </div>
@@ -153,13 +153,13 @@ export function WorkersTab() {
       {preserved.length > 0 && (
         <div>
           <span style={sectionHead}>{t('workersTab.preserved', { count: preserved.length })}</span>
-          <p style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 11, color: 'var(--cth-ink-700)', margin: '2px 0 8px' }}>
+          <p style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 11, color: 'var(--apex-ink-700)', margin: '2px 0 8px' }}>
             {t('workersTab.preservedIntro')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {preserved.map((p) => (
               <div key={p.wtPath} style={card}>
-                <div style={{ fontFamily: 'var(--cth-font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-900)' }}>
+                <div style={{ fontFamily: 'var(--apex-font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--apex-ink-900)' }}>
                   {p.workerId}
                 </div>
                 <div style={metaRow}>

@@ -94,7 +94,7 @@ export function CommitGraph({ commits, currentBranch, onCommitClick }: CommitGra
   const height = commits.length * ROW_H;
 
   return (
-    <div className="cth-commit-graph" style={{ position: 'relative', minWidth: 0 }}>
+    <div className="apex-commit-graph" style={{ position: 'relative', minWidth: 0 }}>
       {/* The rail is decoration: absolutely positioned and pointer-transparent so
           it can never intercept a row click or contribute to layout width. */}
       <svg
@@ -143,7 +143,7 @@ export function CommitGraph({ commits, currentBranch, onCommitClick }: CommitGra
             cy={rowY(i)}
             r={DOT_R}
             fill={LANE_COLORS[Math.min(r.lane, MAX_LANES - 1) % LANE_COLORS.length]}
-            stroke="var(--cth-paper-100)"
+            stroke="var(--apex-paper-100)"
             strokeWidth={1.5}
           />
         ))}
@@ -173,14 +173,14 @@ export function CommitGraph({ commits, currentBranch, onCommitClick }: CommitGra
             }}
           >
             <span style={{
-              fontFamily: 'var(--cth-font-mono)', color: 'var(--cth-ink-500)', flexShrink: 0
+              fontFamily: 'var(--apex-font-mono)', color: 'var(--apex-ink-500)', flexShrink: 0
             }}>{c.shortSha}</span>
 
             {/* The subject is the point of the list, so it is the one thing that
                 gets the leftover width — and the only one allowed to ellipse. */}
             <span style={{
               flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis',
-              color: 'var(--cth-ink-900)'
+              color: 'var(--apex-ink-900)'
             }}>{c.subject}</span>
 
             {head && (
@@ -188,21 +188,21 @@ export function CommitGraph({ commits, currentBranch, onCommitClick }: CommitGra
                 flexShrink: 1, minWidth: 0, maxWidth: '38%',
                 overflow: 'hidden', textOverflow: 'ellipsis',
                 padding: '0 5px', fontSize: 11,
-                fontFamily: 'var(--cth-font-mono)',
-                color: isCurrent ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
-                background: isCurrent ? 'var(--cth-lemon-light)' : 'transparent',
-                boxShadow: `inset 0 0 0 1px ${isCurrent ? 'var(--cth-lemon)' : 'var(--cth-ink-300)'}`
+                fontFamily: 'var(--apex-font-mono)',
+                color: isCurrent ? 'var(--apex-ink-900)' : 'var(--apex-ink-700)',
+                background: isCurrent ? 'var(--apex-lemon-light)' : 'transparent',
+                boxShadow: `inset 0 0 0 1px ${isCurrent ? 'var(--apex-lemon)' : 'var(--apex-ink-300)'}`
               }}>{head}</span>
             )}
             {refs.length > 1 && (
-              <span style={{ flexShrink: 0, fontSize: 11, color: 'var(--cth-ink-500)' }}>
+              <span style={{ flexShrink: 0, fontSize: 11, color: 'var(--apex-ink-500)' }}>
                 +{refs.length - 1}
               </span>
             )}
 
             <span style={{
-              flexShrink: 0, fontFamily: 'var(--cth-font-mono)',
-              fontSize: 11, color: 'var(--cth-ink-500)'
+              flexShrink: 0, fontFamily: 'var(--apex-font-mono)',
+              fontSize: 11, color: 'var(--apex-ink-500)'
             }}>{relTime(c.time * 1000)}</span>
           </div>
         );

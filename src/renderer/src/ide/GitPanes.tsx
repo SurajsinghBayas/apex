@@ -18,24 +18,24 @@ interface GitCommitRow {
 interface GitFileChange { path: string; status: string; oldPath?: string }
 
 function statusColor(code: string): string {
-  if (code === 'M') return 'var(--cth-lemon)';
-  if (code === 'A') return 'var(--cth-mint)';
-  if (code === 'D') return 'var(--cth-coral)';
-  if (code === 'R' || code === 'C') return 'var(--cth-lilac)';
-  return 'var(--cth-ink-500)';
+  if (code === 'M') return 'var(--apex-lemon)';
+  if (code === 'A') return 'var(--apex-mint)';
+  if (code === 'D') return 'var(--apex-coral)';
+  if (code === 'R' || code === 'C') return 'var(--apex-lilac)';
+  return 'var(--apex-ink-500)';
 }
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, padding: '2px 12px',
-  cursor: 'pointer', fontSize: 12, color: 'var(--cth-ink-900)'
+  cursor: 'pointer', fontSize: 12, color: 'var(--apex-ink-900)'
 };
 const noteStyle: React.CSSProperties = {
-  padding: '6px 12px', fontSize: 12, color: 'var(--cth-ink-500)'
+  padding: '6px 12px', fontSize: 12, color: 'var(--apex-ink-500)'
 };
 const smallBtn: React.CSSProperties = {
-  padding: '0 6px', height: 20, fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-  color: 'var(--cth-ink-900)', background: 'var(--cth-cream-100)', border: 'none',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)', cursor: 'pointer',
+  padding: '0 6px', height: 20, fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+  color: 'var(--apex-ink-900)', background: 'var(--apex-cream-100)', border: 'none',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)', cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0
 };
 
@@ -43,12 +43,12 @@ function FileRow({ f, onClick }: { f: GitFileChange; onClick: () => void }) {
   return (
     <div onClick={onClick} title={f.oldPath ? `${f.oldPath} → ${f.path}` : f.path} style={rowStyle}>
       <span style={{
-        width: 12, textAlign: 'center', fontFamily: 'var(--cth-font-mono)',
+        width: 12, textAlign: 'center', fontFamily: 'var(--apex-font-mono)',
         fontWeight: 'bold' as const, color: statusColor(f.status)
       }}>{f.status}</span>
       <span style={{
         flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-        fontFamily: 'var(--cth-font-mono)', direction: 'rtl', textAlign: 'left'
+        fontFamily: 'var(--apex-font-mono)', direction: 'rtl', textAlign: 'left'
       }}>{f.path}</span>
     </div>
   );
@@ -73,8 +73,8 @@ export function HistoryPane({ gitRoot, onOpenRevDiff }: {
   const load = useCallback(async (pages: number) => {
     setLoading(true);
     const [log, br] = await Promise.all([
-      window.cth.gitLogGraph(gitRoot, pages * 200),
-      window.cth.gitBranch(gitRoot)
+      window.apex.gitLogGraph(gitRoot, pages * 200),
+      window.apex.gitBranch(gitRoot)
     ]);
     if (Array.isArray(log)) setCommits(log);
     if (!('error' in br)) setBranch(br.current);
@@ -89,14 +89,14 @@ export function HistoryPane({ gitRoot, onOpenRevDiff }: {
     setFiles(null);
     setNote('');
     if (!c) return;
-    const res = await window.cth.gitCommitFiles(gitRoot, sha);
+    const res = await window.apex.gitCommitFiles(gitRoot, sha);
     if (Array.isArray(res)) setFiles(res);
     else setNote(res.error);
   }, [commits, gitRoot]);
 
   const jump = async (c: GitCommitRow) => {
     if (!window.confirm(t('gitPanes.jumpConfirm', { sha: c.shortSha, subject: c.subject.slice(0, 60) }))) return;
-    const res = await window.cth.gitCheckout(gitRoot, c.sha, true);
+    const res = await window.apex.gitCheckout(gitRoot, c.sha, true);
     setNote(res.ok ? t('gitPanes.nowAt', { sha: c.shortSha }) : res.error);
     if (res.ok) void load(page);
   };
@@ -116,13 +116,13 @@ export function HistoryPane({ gitRoot, onOpenRevDiff }: {
       {selected && (
         <div style={{
           flexShrink: 0, maxHeight: '45%', display: 'flex', flexDirection: 'column', minHeight: 0,
-          borderTop: '1px solid var(--cth-ink-300)', background: 'var(--cth-cream-50)'
+          borderTop: '1px solid var(--apex-ink-300)', background: 'var(--apex-cream-50)'
         }}>
           <div style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px 3px',
-            fontSize: 12, color: 'var(--cth-ink-700)'
+            fontSize: 12, color: 'var(--apex-ink-700)'
           }}>
-            <span style={{ fontFamily: 'var(--cth-font-mono)', color: 'var(--cth-ink-900)' }}>{selected.shortSha}</span>
+            <span style={{ fontFamily: 'var(--apex-font-mono)', color: 'var(--apex-ink-900)' }}>{selected.shortSha}</span>
             <span style={{
               flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
             }} title={selected.subject}>{selected.subject}</span>
@@ -137,7 +137,7 @@ export function HistoryPane({ gitRoot, onOpenRevDiff }: {
               bottom with no way to scroll to the rest. */}
           <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
             {!files && !note && <div style={noteStyle}>{t('gitPanes.loadingFiles')}</div>}
-            {note && <div style={{ ...noteStyle, color: 'var(--cth-ink-700)' }}>{note}</div>}
+            {note && <div style={{ ...noteStyle, color: 'var(--apex-ink-700)' }}>{note}</div>}
             {files && files.length === 0 && <div style={noteStyle}>{t('gitPanes.noFileChanges')}</div>}
             {files?.map((f) => (
               <FileRow
@@ -168,7 +168,7 @@ export function ComparePane({ gitRoot, onOpenRevDiff }: {
   const [note, setNote] = useState('');
 
   useEffect(() => {
-    void window.cth.gitBranches(gitRoot).then((res) => {
+    void window.apex.gitBranches(gitRoot).then((res) => {
       if ('error' in res) { setNote(res.error); return; }
       const all = [...res.local, ...res.remote];
       setBranches(all);
@@ -182,7 +182,7 @@ export function ComparePane({ gitRoot, onOpenRevDiff }: {
     if (!base || !head) { setResult(null); return; }
     let alive = true;
     setNote(t('gitPanes.comparing'));
-    void window.cth.gitCompareRefs(gitRoot, base, head, mode).then((res) => {
+    void window.apex.gitCompareRefs(gitRoot, base, head, mode).then((res) => {
       if (!alive) return;
       if ('error' in res) { setNote(res.error); setResult(null); return; }
       setNote('');
@@ -194,14 +194,14 @@ export function ComparePane({ gitRoot, onOpenRevDiff }: {
   const switchTo = async () => {
     if (!head) return;
     if (!window.confirm(t('gitPanes.switchConfirm', { head }))) return;
-    const res = await window.cth.gitCheckout(gitRoot, head.replace(/^origin\//, ''), false);
+    const res = await window.apex.gitCheckout(gitRoot, head.replace(/^origin\//, ''), false);
     setNote(res.ok ? t('gitPanes.switchedTo', { head }) : res.error);
   };
 
   const sel: React.CSSProperties = {
-    flex: 1, minWidth: 0, height: 22, fontFamily: 'var(--cth-font-mono)', fontSize: 11,
-    background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)',
-    border: 'none', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+    flex: 1, minWidth: 0, height: 22, fontFamily: 'var(--apex-font-mono)', fontSize: 11,
+    background: 'var(--apex-paper-100)', color: 'var(--apex-ink-900)',
+    border: 'none', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
   };
 
   return (
@@ -217,14 +217,14 @@ export function ComparePane({ gitRoot, onOpenRevDiff }: {
             {branches.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
         </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: 'var(--apex-ink-500)' }}>
           {result && (
             <span title={t('gitPanes.aheadBehind', { head, ahead: result.ahead, behind: result.behind, base })}>
               ↑{result.ahead} ↓{result.behind}
             </span>
           )}
           <button
-            style={{ ...smallBtn, background: mode === 'three' ? 'var(--cth-sky-light)' : 'var(--cth-cream-100)' }}
+            style={{ ...smallBtn, background: mode === 'three' ? 'var(--apex-sky-light)' : 'var(--apex-cream-100)' }}
             onClick={() => setMode((m) => (m === 'three' ? 'two' : 'three'))}
             title={mode === 'three'
               ? t('gitPanes.modeThreeTitle')
@@ -236,7 +236,7 @@ export function ComparePane({ gitRoot, onOpenRevDiff }: {
           </button>
         </div>
       </div>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', borderTop: '1px solid var(--cth-ink-100)' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', borderTop: '1px solid var(--apex-ink-100)' }}>
         {note && <div style={noteStyle}>{note}</div>}
         {result && result.files.length === 0 && !note && <div style={noteStyle}>{t('gitPanes.noDifferences')}</div>}
         {result?.files.map((f) => (

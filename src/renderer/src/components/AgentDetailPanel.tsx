@@ -50,11 +50,11 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
    * cannot change the number being compared, so the row cannot oscillate.
    *
    * WHERE 440 COMES FROM. Everything that is not the name costs ~318px: the
-   * four buttons measure ~246 at Inter 13px, the portrait 32, and the five
-   * 8px gaps another 40. The name is set in Press Start 2P, which is a
-   * fixed-advance pixel font — at fontSize 10 that is a flat 10px per
-   * character, plus 17 for the rename pencil beside it. Ten readable
-   * characters therefore need 117, and 318 + 117 rounds to 440.
+   * four buttons measure ~246 at Barlow 13px, the portrait 32, and the five
+   * The name is set in Rajdhani — a proportional face, so the old flat-10px
+   * estimate no longer holds exactly; 440 stays as a safe upper bound, plus 17
+   * for the rename pencil beside it. Ten readable
+   * characters therefore need ~117, and 318 + 117 rounds to 440.
    *
    * That threshold deliberately puts the DEFAULT 420px sidebar in compact
    * mode. It has to: at 420 the labelled row leaves the name about 67px,
@@ -92,14 +92,14 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
 
   const onPtyStream = usePtyParser(agent.id);
 
-  // Michael gets the full command-center dashboard instead of the plain panel.
+  // Legend gets the full command-center dashboard instead of the plain panel.
   if (agent.isGod) return <CommandCenterPanel agent={agent} />;
 
   const openTerminal = async () => {
     setOpenTerminalState('opening');
     setOpenTerminalError(undefined);
     try {
-      const result = await window.cth.openTerminalAt(agent.cwd);
+      const result = await window.apex.openTerminalAt(agent.cwd);
       if (result.ok) {
         setOpenTerminalState('ok');
         setTimeout(() => setOpenTerminalState('idle'), 1500);
@@ -118,7 +118,7 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
   const onKill = async () => {
     if (!agent.ptyId) return;
     if (!confirm(t('agentDetail.killConfirm', { name: agent.name }))) return;
-    await window.cth.killPty(agent.ptyId);
+    await window.apex.killPty(agent.ptyId);
     disposeTerminal(agent.ptyId);
     archiveAgent(agent.id);
   };
@@ -139,14 +139,14 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
       <div ref={headerRef} style={{
         display: 'flex', alignItems: 'center', gap: 8,
         padding: '6px 8px',
-        background: 'var(--cth-cream-100)',
-        borderBottom: '1px solid var(--cth-ink-700)',
+        background: 'var(--apex-cream-100)',
+        borderBottom: '1px solid var(--apex-cream-300)',
         flexShrink: 0
       }}>
         <div style={{
           width: 32, height: 32,
-          background: `var(--cth-${agent.accent}-light)`,
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+          background: `var(--apex-${agent.accent}-light)`,
+          borderRadius: 'var(--apex-radius-md)',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden',
           flexShrink: 0
         }}>
@@ -157,8 +157,7 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
             <AgentNameEditor
               name={agent.name}
               onCommit={(name) => renameAgent(agent.id, name)}
-              uppercase
-              fontSize={10}
+              fontSize={13}
             />
           </div>
           <div style={{
@@ -167,14 +166,14 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
           }}>
             <PixelBadge status={agent.status} />
             <span style={{
-              fontSize: 12, color: 'var(--cth-ink-500)',
+              fontSize: 12, color: 'var(--apex-ink-500)',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
             }}>{agent.project}</span>
           </div>
         </div>
         <PixelButton variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={`Edit ${agent.name}: their name and face, which engine they run on, and the briefing that tells them what they are for.`}
             aria-label="Edit this agent"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -186,7 +185,7 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
             opens the full-window Monaco editor rooted at this agent's workspace. */}
         <PixelButton variant="secondary" size="sm" onClick={() => useStore.getState().setIdeOpen(true, agent.id)}>
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={t('agentDetail.ideTip', { project: agent.project })}
             aria-label={t('agentDetail.openIde')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -199,7 +198,7 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
               and Talk both also open something. The label names the thing you
               get; the tip names the folder you get it in. */}
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={t('agentDetail.terminalTip', { cwd: agent.cwd })}
             aria-label={t('agentDetail.openTerminalAria')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -223,9 +222,9 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
 
       {openTerminalError && (
         <div style={{
-          fontSize: 12, color: 'var(--cth-coral)',
+          fontSize: 12, color: 'var(--apex-coral)',
           padding: '2px 8px',
-          background: 'var(--cth-coral-light)',
+          background: 'var(--apex-coral-light)',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
         }}>{openTerminalError}</div>
       )}
@@ -256,7 +255,7 @@ export function AgentDetailPanel({ agent }: AgentDetailPanelProps) {
                     if (t.trim().toLowerCase() === '/clear') {
                       updateAgent(agent.id, { contextTokens: 0, contextLimit: undefined, progress: 0 });
                     }
-                    void window.cth.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
+                    void window.apex.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
                   }}
                   onToggleFullscreen={() => setFullscreen(agent.id)}
                   fullscreen={false}
@@ -299,14 +298,14 @@ function EmptyTab({ title, children }: { title: string; children: React.ReactNod
       flex: 1, display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       padding: 16, gap: 8,
-      background: 'var(--cth-paper-200)'
+      background: 'var(--apex-paper-200)'
     }}>
       <div style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
-        color: 'var(--cth-ink-500)'
+        fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '14px',
+        color: 'var(--apex-ink-500)'
       }}>{title.toUpperCase()}</div>
       <p style={{
-        margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--cth-ink-700)',
+        margin: 0, fontSize: 13, textAlign: 'center', color: 'var(--apex-ink-700)',
         maxWidth: 280
       }}>{children}</p>
     </div>

@@ -1,0 +1,12 @@
+84:    // tightened CSP (style-src 'unsafe-inline', font-src data:) already fails such
+87:    // imports go — a `data:` import blocks on nothing and stays. The design fonts
+98:/** The design fonts, self-hosted as `data:` URIs so the frame needs no network.
+103: *  data: URI, so "ready" is the same tick and there is nothing to wait on. */
+110:    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.inter}) format('woff2');
+117:    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.jetbrainsMono}) format('woff2');
+519: * needs is opened back up, and only over https or data:.
+524:    'img-src https: data: blob:',
+525:    'media-src https: data: blob:',
+533:    // font-src drops `https:` too: fonts are self-hosted as data: URIs
+536:    'font-src data:'
+546:  // data: URIs below, so the frame reaches the network for NOTHING at load. This

@@ -1,17 +1,17 @@
 /**
- * Realtime Michael — voice session cost HUD (card rt-9, cost-guard).
+ * Realtime Legend — voice session cost HUD (card rt-9, cost-guard).
  *
  * A compact meter for the live voice session's spend. Reads the cost store
  * (costStore.ts), which Kevin's session feeds via resetRealtimeCost() on connect
  * and recordRealtimeUsage() on each usage delta. Self-contained: mount it once
- * near the voice toggle (Michael's card / fullscreen header) — it renders its own
+ * near the voice toggle (Legend's card / fullscreen header) — it renders its own
  * state and needs no props.
  *
  * Shows:
  *  • a spend cap control (always) — set a USD ceiling for the session;
  *  • the running $ + token counts while a session is metering;
  *  • an amber "approaching cap" cue at ≥80% and a red "over cap" warning at 100%,
- *    so the user (and Michael, who can read get_cost) knows to wrap up. The actual
+ *    so the user (and Legend, who can read get_cost) knows to wrap up. The actual
  *    auto-stop / mic-off-when-idle action lives in the session (it owns the mic);
  *    this HUD surfaces the signal + the cap the session reads.
  *
@@ -29,25 +29,25 @@ const wrap: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
-  fontFamily: 'var(--cth-font-mono)',
+  fontFamily: 'var(--apex-font-mono)',
   fontSize: 12,
-  color: 'var(--cth-ink-900)'
+  color: 'var(--apex-ink-900)'
 };
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
+  fontFamily: 'var(--apex-font-display)',
   fontSize: 8,
   lineHeight: '12px',
-  color: 'var(--cth-ink-500)',
+  color: 'var(--apex-ink-500)',
   textTransform: 'uppercase'
 };
 const capInputStyle: React.CSSProperties = {
   width: 92,
-  fontFamily: 'var(--cth-font-mono)',
+  fontFamily: 'var(--apex-font-mono)',
   fontSize: 12,
   padding: '4px 6px',
-  border: '2px solid var(--cth-ink-300)',
-  background: 'var(--cth-paper-100)',
-  color: 'var(--cth-ink-900)'
+  border: '2px solid var(--apex-ink-300)',
+  background: 'var(--apex-paper-100)',
+  color: 'var(--apex-ink-900)'
 };
 
 export interface CostHudProps {
@@ -77,7 +77,7 @@ export function CostHud({ compact = false }: CostHudProps): React.ReactElement |
   const live = startedTs != null;
   const ratio = capUsd != null && capUsd > 0 ? usd / capUsd : 0;
   const near = capUsd != null && !overCap && ratio >= WARN_RATIO;
-  const meterColor = overCap ? 'var(--cth-danger, #c0392b)' : near ? 'var(--cth-warn, #b8860b)' : 'var(--cth-ink-900)';
+  const meterColor = overCap ? 'var(--apex-danger, #c0392b)' : near ? 'var(--apex-warn, #b8860b)' : 'var(--apex-ink-900)';
 
   // Compact: a glanceable TOKEN chip next to the voice toggle, only while a session
   // runs. Money is intentionally NOT surfaced in the agent chrome — the spend cap
@@ -91,10 +91,10 @@ export function CostHud({ compact = false }: CostHudProps): React.ReactElement |
       <span
         title={t('costHud.compactTitle', { count: totalTok })}
         style={{
-          fontFamily: 'var(--cth-font-mono)',
+          fontFamily: 'var(--apex-font-mono)',
           fontSize: 12,
           fontWeight: 600,
-          color: 'var(--cth-ink-900)',
+          color: 'var(--apex-ink-900)',
           flexShrink: 0,
           whiteSpace: 'nowrap'
         }}
@@ -123,7 +123,7 @@ export function CostHud({ compact = false }: CostHudProps): React.ReactElement |
           }}
           style={capInputStyle}
         />
-        <span style={{ color: 'var(--cth-ink-500)' }}>{t('costHud.usd')}{capUsd != null ? '' : ` ${t('costHud.off')}`}</span>
+        <span style={{ color: 'var(--apex-ink-500)' }}>{t('costHud.usd')}{capUsd != null ? '' : ` ${t('costHud.off')}`}</span>
       </label>
 
       {live ? (
@@ -133,22 +133,22 @@ export function CostHud({ compact = false }: CostHudProps): React.ReactElement |
               ? t('costHud.thisSessionWithCap', { usd: formatUsd(usd), cap: formatUsd(capUsd) })
               : t('costHud.thisSession', { usd: formatUsd(usd) })}
           </span>
-          <span style={{ color: 'var(--cth-ink-500)', fontSize: 11 }}>
+          <span style={{ color: 'var(--apex-ink-500)', fontSize: 11 }}>
             {t('costHud.audioTokens', { input: inputTokens.toLocaleString(), output: outputTokens.toLocaleString() })}
           </span>
           {overCap && (
-            <span style={{ color: 'var(--cth-danger, #c0392b)', fontSize: 11 }}>
+            <span style={{ color: 'var(--apex-danger, #c0392b)', fontSize: 11 }}>
               {t('costHud.overCap')}
             </span>
           )}
           {near && (
-            <span style={{ color: 'var(--cth-warn, #b8860b)', fontSize: 11 }}>
+            <span style={{ color: 'var(--apex-warn, #b8860b)', fontSize: 11 }}>
               {t('costHud.nearCap')}
             </span>
           )}
         </div>
       ) : (
-        <span style={{ color: 'var(--cth-ink-500)', fontSize: 11 }}>
+        <span style={{ color: 'var(--apex-ink-500)', fontSize: 11 }}>
           {usd > 0 ? t('costHud.lastSession', { usd: formatUsd(usd) }) : t('costHud.noSession')}
         </span>
       )}

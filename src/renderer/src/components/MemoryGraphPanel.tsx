@@ -16,7 +16,7 @@ import { forceLayout, type Positions } from './memoryGraph/forceLayout';
 
 /** The memory-graph tab: hive agents as nodes, messages as edges, an optional
  *  topic layer from each agent's memory file. SVG-rendered (DESIGN.md neo-pixel:
- *  square nodes, hard offset shadows, VT323/Pixelify). See MEMORY_GRAPH_SPEC.md.
+ *  square nodes, hard offset shadows). See MEMORY_GRAPH_SPEC.md.
  *
  *  All data comes from the existing preload bridge: store.agents + hiveLog +
  *  hiveMemory. No new IPC. Click an agent to jump to its memory; hover to peek. */
@@ -37,7 +37,7 @@ export function MemoryGraphPanel({
 
   // ── poll the message log (same cadence as the Activity tab) ──────────────────
   const refresh = useCallback(async () => {
-    try { setLog((await window.cth.hiveLog(200)) as MessageLogEntry[]); } catch { /* noop */ }
+    try { setLog((await window.apex.hiveLog(200)) as MessageLogEntry[]); } catch { /* noop */ }
   }, []);
   useEffect(() => {
     refresh();
@@ -48,7 +48,7 @@ export function MemoryGraphPanel({
   // ── lazy memory loads: one on hover, all when the topic layer turns on ───────
   const fetchMemory = useCallback(async (id: string) => {
     try {
-      const text = await window.cth.hiveMemory(id);
+      const text = await window.apex.hiveMemory(id);
       setMemories((m) => ({ ...m, [id]: text ?? '' }));
     } catch { setMemories((m) => ({ ...m, [id]: '' })); }
   }, []);
@@ -58,7 +58,7 @@ export function MemoryGraphPanel({
     const missing = agents.map((a) => a.id).filter((id) => !(id in memories));
     if (missing.length === 0) return;
     setLoadingTopics(true);
-    Promise.all(missing.map((id) => window.cth.hiveMemory(id).then(
+    Promise.all(missing.map((id) => window.apex.hiveMemory(id).then(
       (t) => [id, t ?? ''] as const,
       () => [id, ''] as const
     ))).then((pairs) => {
@@ -183,11 +183,11 @@ export function MemoryGraphPanel({
   const messageEdgeCount = graph.edges.filter((e) => e.kind === 'message').length;
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--cth-paper-200)' }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--apex-paper-200)' }}>
       {/* toolbar */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', flexShrink: 0,
-        borderBottom: '1px solid var(--cth-ink-300)', background: 'var(--cth-cream-100)', flexWrap: 'wrap'
+        borderBottom: '1px solid var(--apex-ink-300)', background: 'var(--apex-cream-100)', flexWrap: 'wrap'
       }}>
         <Toggle on={showTopics} onClick={() => setShowTopics((v) => !v)} label={t('memoryGraph.topics')} />
         <button onClick={refresh} title={t('memoryGraph.refresh')} style={iconBtn}>
@@ -195,7 +195,7 @@ export function MemoryGraphPanel({
         </button>
         <div style={{ flex: 1 }} />
         {showTopics && (
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>
             {loadingTopics ? t('memoryGraph.readingMemory') : t('memoryGraph.topicsShown', { shown: graph.topicShown, total: graph.topicTotal })}
           </span>
         )}
@@ -211,7 +211,7 @@ export function MemoryGraphPanel({
         >
           <defs>
             <pattern id="mg-grid" width={32} height={32} patternUnits="userSpaceOnUse">
-              <circle cx={1} cy={1} r={1} fill="var(--cth-ink-100)" />
+              <circle cx={1} cy={1} r={1} fill="var(--apex-ink-100)" />
             </pattern>
             {MARKER_ACTS.map((act) => (
               <marker
@@ -227,7 +227,7 @@ export function MemoryGraphPanel({
             ))}
           </defs>
 
-          <rect x={0} y={0} width={dims.w} height={dims.h} fill="var(--cth-paper-100)" />
+          <rect x={0} y={0} width={dims.w} height={dims.h} fill="var(--apex-paper-100)" />
           <rect x={0} y={0} width={dims.w} height={dims.h} fill="url(#mg-grid)" />
 
           {/* edges */}
@@ -253,7 +253,7 @@ export function MemoryGraphPanel({
               const y1 = sp.y + uy * sr;
               const x2 = tp.x - ux * tr;
               const y2 = tp.y - uy * tr;
-              const stroke = isTopic ? 'var(--cth-ink-300)' : actColor(e.lastAct);
+              const stroke = isTopic ? 'var(--apex-ink-300)' : actColor(e.lastAct);
               const w = isTopic ? 1 : 1 + Math.min(e.weight, 4) * 0.6;
               return (
                 <line
@@ -294,23 +294,23 @@ export function MemoryGraphPanel({
                   style={{ cursor: navigable ? 'pointer' : 'grab' }}
                 >
                   {/* hard offset shadow */}
-                  <rect x={-half + 2} y={-half + 2} width={s} height={s} fill="var(--cth-ink-900)" />
+                  <rect x={-half + 2} y={-half + 2} width={s} height={s} fill="var(--apex-ink-900)" />
                   {/* body */}
                   <rect
                     x={-half} y={-half} width={s} height={s}
                     fill={nodeFill(n)}
-                    stroke="var(--cth-ink-900)"
+                    stroke="var(--apex-ink-900)"
                     strokeWidth={n.kind === 'agent' && n.isGod ? 2 : 1.5}
                   />
                   {/* double border for god + human */}
                   {((n.kind === 'agent' && n.isGod) || (n.kind === 'pseudo' && n.id === 'human')) && (
                     <rect x={-half + 3} y={-half + 3} width={s - 6} height={s - 6}
-                      fill="none" stroke="var(--cth-ink-900)" strokeWidth={1} />
+                      fill="none" stroke="var(--apex-ink-900)" strokeWidth={1} />
                   )}
                   {/* status ring for agents */}
                   {n.kind === 'agent' && (
                     <rect x={-half - 2} y={-half - 2} width={s + 4} height={s + 4}
-                      fill="none" stroke={`var(--cth-status-${n.status})`} strokeWidth={1.5} />
+                      fill="none" stroke={`var(--apex-status-${n.status})`} strokeWidth={1.5} />
                   )}
                 </g>
               );
@@ -332,9 +332,9 @@ export function MemoryGraphPanel({
                   textAnchor="middle"
                   opacity={dim ? 0.25 : 1}
                   style={{
-                    fontFamily: isTopic ? 'var(--cth-font-mono)' : 'var(--cth-font-ui)',
+                    fontFamily: isTopic ? 'var(--apex-font-mono)' : 'var(--apex-font-ui)',
                     fontSize: isTopic ? 12 : 11,
-                    fill: isTopic ? 'var(--cth-ink-700)' : 'var(--cth-ink-900)'
+                    fill: isTopic ? 'var(--apex-ink-700)' : 'var(--apex-ink-900)'
                   }}
                 >{truncate(n.label, isTopic ? 20 : 16)}</text>
               );
@@ -346,7 +346,7 @@ export function MemoryGraphPanel({
         {messageEdgeCount === 0 && !showTopics && (
           <div style={{
             position: 'absolute', top: 10, left: 0, right: 0, textAlign: 'center',
-            fontSize: 12, color: 'var(--cth-ink-500)', pointerEvents: 'none'
+            fontSize: 12, color: 'var(--apex-ink-500)', pointerEvents: 'none'
           }}>No messages logged yet — the hive is quiet. Agents shown as roster.</div>
         )}
 
@@ -378,7 +378,7 @@ function NodeTip({ node, memories }: { node: GraphNode; memories: Record<string,
         <div style={tipTitle}>{node.label}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '2px 0 4px' }}>
           <PixelBadge status={node.status} />
-          <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{t('memoryGraph.messageLinks', { count: node.degree })}</span>
+          <span style={{ fontSize: 11, color: 'var(--apex-ink-500)' }}>{t('memoryGraph.messageLinks', { count: node.degree })}</span>
         </div>
         <div style={tipBody}>{snippet}</div>
       </>
@@ -411,7 +411,7 @@ function EdgeTip({ edge, nodeById }: { edge: GraphEdge; nodeById: Map<string, Gr
   return (
     <>
       <div style={tipTitle}>{a} {arrow} {b}</div>
-      <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', margin: '2px 0' }}>
+      <div style={{ fontSize: 11, color: 'var(--apex-ink-500)', margin: '2px 0' }}>
         {t('memoryGraph.messagesLast', { count: edge.weight, act: edge.lastAct ?? '—' })}
       </div>
       {edge.lastSubject && <div style={tipBody}>{truncate(edge.lastSubject, 80)}</div>}
@@ -427,16 +427,16 @@ function Legend() {
     { c: actColor('propose'), label: t('memoryGraph.legendPropose') },
     { c: actColor('agree'), label: t('memoryGraph.legendAgreeDone') },
     { c: actColor('refuse'), label: t('memoryGraph.legendRefuse') },
-    { c: 'var(--cth-ink-300)', label: t('memoryGraph.legendInformTopic') }
+    { c: 'var(--apex-ink-300)', label: t('memoryGraph.legendInformTopic') }
   ];
   return (
     <div style={{
       position: 'absolute', bottom: 8, left: 8, padding: '5px 7px',
-      background: 'var(--cth-cream-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+      background: 'var(--apex-cream-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
       display: 'flex', flexWrap: 'wrap', gap: '2px 10px', maxWidth: 280, pointerEvents: 'none'
     }}>
       {items.map((it) => (
-        <span key={it.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--cth-ink-700)' }}>
+        <span key={it.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--apex-ink-700)' }}>
           <span style={{ width: 9, height: 3, background: it.c, display: 'inline-block' }} /> {it.label}
         </span>
       ))}
@@ -453,7 +453,7 @@ function Tooltip({ x, y, wrap, children }: { x: number; y: number; wrap: { w: nu
       position: 'absolute', left: Math.max(6, left), top: flipUp ? undefined : y + 14,
       bottom: flipUp ? wrap.h - y + 14 : undefined,
       width: W, padding: 8, pointerEvents: 'none', zIndex: 5,
-      background: 'var(--cth-cream-50)', boxShadow: '2px 2px 0 var(--cth-ink-900), inset 0 0 0 1px var(--cth-ink-300)'
+      background: 'var(--apex-cream-50)', boxShadow: '2px 2px 0 var(--apex-ink-900), inset 0 0 0 1px var(--apex-ink-300)'
     }}>{children}</div>
   );
 }
@@ -464,9 +464,9 @@ function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; labe
       onClick={onClick}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px 2px', border: 'none', cursor: 'pointer',
-        background: on ? 'var(--cth-lilac)' : 'var(--cth-cream-200)',
-        boxShadow: on ? 'inset 0 0 0 1px var(--cth-ink-300)' : 'inset 0 0 0 1px var(--cth-ink-100)',
-        fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+        background: on ? 'var(--apex-lilac)' : 'var(--apex-cream-200)',
+        boxShadow: on ? 'inset 0 0 0 1px var(--apex-ink-300)' : 'inset 0 0 0 1px var(--apex-ink-100)',
+        fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
       }}
     >
       <Icon name={on ? 'check' : 'plus'} /> {label}
@@ -482,14 +482,14 @@ const MARKER_ACTS: MessageAct[] = ['request', 'inform', 'propose', 'query', 'agr
  *  speaks the same visual language as the floor's flying envelopes. */
 function actColor(act?: MessageAct): string {
   switch (act) {
-    case 'request': return 'var(--cth-sky)';
-    case 'query': return 'var(--cth-lilac)';
-    case 'propose': return 'var(--cth-lemon)';
-    case 'agree': return 'var(--cth-mint)';
-    case 'done': return 'var(--cth-mint)';
-    case 'refuse': return 'var(--cth-coral)';
+    case 'request': return 'var(--apex-sky)';
+    case 'query': return 'var(--apex-lilac)';
+    case 'propose': return 'var(--apex-lemon)';
+    case 'agree': return 'var(--apex-mint)';
+    case 'done': return 'var(--apex-mint)';
+    case 'refuse': return 'var(--apex-coral)';
     case 'inform':
-    default: return 'var(--cth-ink-300)';
+    default: return 'var(--apex-ink-300)';
   }
 }
 
@@ -501,9 +501,9 @@ function nodeSize(n: GraphNode): number {
 function nodeRadius(n: GraphNode): number { return nodeSize(n) / 2; }
 
 function nodeFill(n: GraphNode): string {
-  if (n.kind === 'agent') return `var(--cth-${n.accent})`;
-  if (n.kind === 'topic') return 'var(--cth-cream-200)';
-  return n.id === 'human' ? 'var(--cth-lemon-light)' : 'var(--cth-ink-300)';
+  if (n.kind === 'agent') return `var(--apex-${n.accent})`;
+  if (n.kind === 'topic') return 'var(--apex-cream-200)';
+  return n.id === 'human' ? 'var(--apex-lemon-light)' : 'var(--apex-ink-300)';
 }
 
 function isNeighbor(graph: GraphData, a: string, b: string): boolean {
@@ -529,13 +529,13 @@ function memorySnippet(text: string, t: TFunction): string {
 
 const iconBtn: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px 2px', border: 'none', cursor: 'pointer',
-  background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)'
+  background: 'var(--apex-cream-200)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)'
 };
 
 const tipTitle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)', lineHeight: '16px'
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, color: 'var(--apex-ink-900)', lineHeight: '16px'
 };
 const tipBody: React.CSSProperties = {
-  fontSize: 11, lineHeight: '15px', color: 'var(--cth-ink-700)'
+  fontSize: 11, lineHeight: '15px', color: 'var(--apex-ink-700)'
 };

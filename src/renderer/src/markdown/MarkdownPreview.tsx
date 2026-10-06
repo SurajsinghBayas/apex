@@ -68,7 +68,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({
   // rendered through before this existed, whatever the agent writes into it.
   const rtl = useRtl();
   return (
-    <div className={card ? 'cth-md-preview cth-md-card' : 'cth-md-preview'}>
+    <div className={card ? 'apex-md-preview apex-md-card' : 'apex-md-preview'}>
       <ReactMarkdown
         remarkPlugins={card ? CARD_PLUGINS : DOC_PLUGINS}
         rehypePlugins={rtl ? AUTO_DIR_PLUGINS : NO_PLUGINS}
@@ -77,7 +77,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({
             const h = href ?? '';
             const onClick = (e: React.MouseEvent) => {
               e.preventDefault();
-              if (isExternal(h)) { void window.cth.openExternal?.(h); return; }
+              if (isExternal(h)) { void window.apex.openExternal?.(h); return; }
               if (isRelativeMd(h) && onOpenMarkdownLink) {
                 onOpenMarkdownLink(resolveRel(baseRel, h.replace(/#.*$/, '')));
               }
@@ -118,7 +118,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({
  *  and local files that turned out to be missing or undecodable. */
 function ImageChip({ alt, src, note }: { alt?: string; src?: string; note?: string }) {
   return (
-    <span className="cth-md-img" title={src}>
+    <span className="apex-md-img" title={src}>
       🖼 {alt || 'image'}{note ? ` — ${note}` : ''}
     </span>
   );
@@ -135,7 +135,7 @@ function MdImage({ root, rel, alt, src }: { root: string; rel: string; alt?: str
   if (decodeFailed) return <ImageChip alt={alt} src={src} note="could not decode" />;
   return (
     <img
-      className="cth-md-image"
+      className="apex-md-image"
       src={img.url}
       alt={alt || rel}
       title={src}

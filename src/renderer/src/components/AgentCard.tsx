@@ -4,15 +4,15 @@ import { PixelPanel } from './PixelPanel';
 import { PixelBadge, StatusKind } from './PixelBadge';
 import { useHasTerminalDraft } from './terminalPool';
 import { SpritePortrait } from './SpritePortrait';
-import { RealtimeMichaelToggle } from './RealtimeMichaelToggle';
+import { RealtimeLegendToggle } from './RealtimeLegendToggle';
 import { CostHud } from '@/realtime/CostHud';
 import { AccentColorName } from '@/design/tokens';
-import { OfficeCharacterName } from '@/scene/office/cast';
+import { AgentCharacterName } from '@/scene/office/cast';
 import { AgentNameEditor } from './AgentNameEditor';
 
 export interface AgentCardProps {
   name: string;
-  character: OfficeCharacterName;
+  character: AgentCharacterName;
   accent: AccentColorName;
   status: StatusKind;
   /** This agent's pty, if it has one. Only used to notice that the USER has
@@ -63,7 +63,7 @@ export function AgentCard({
   const [hover, setHover] = useState(false);
   const typing = useHasTerminalDraft(ptyId);
   // IDENTITY and SELECTION are two different things, and conflating them is why
-  // selecting Michael appeared to do nothing.
+  // selecting Legend appeared to do nothing.
   //
   // The card used to pass `isGod || selected` into PixelPanel's 'active' variant,
   // whose frame is `inset 1px + 3px accent + 5px ink` — five pixels of border in
@@ -76,18 +76,15 @@ export function AgentCard({
   // 1px panel border, and selection is one accent-independent ring — identical on
   // every card, god included.
 
-  // The selected card wears an ink ring OUTSIDE its border. ink-900 rather than
-  // an accent so the cue is identical on every agent, and it flips with the
-  // theme (near-black on cream, near-white on the dark ground), staying legible
-  // over whatever accent the card already carries.
-  const selectionRing = selected ? '0 0 0 2px var(--cth-ink-900)' : '';
+  // Selection ring uses the brand accent (indigo) so it reads clearly on the white surface.
+  const selectionRing = selected ? `0 0 0 2px var(--apex-lemon)` : '';
 
   // Context gauge as ONE clean fill (0..8 → 0..100%). Colour escalates as the
   // window fills: accent while comfortable, amber from 6/8, coral from 7/8.
   const pct = Math.min(8, Math.max(0, progress)) / 8 * 100;
-  const gaugeColor = progress >= 7 ? 'var(--cth-coral)'
-    : progress >= 6 ? 'var(--cth-lemon)'
-      : `var(--cth-${accent})`;
+  const gaugeColor = progress >= 7 ? 'var(--apex-coral)'
+    : progress >= 6 ? 'var(--apex-lemon)'
+      : `var(--apex-${accent})`;
   const gaugeTitle = contextTokens !== undefined && contextLimit
     ? t('agentCard.contextTitle', { used: fmtK(contextTokens), limit: fmtK(contextLimit), pct: Math.round((contextTokens / contextLimit) * 100) })
     : t('agentCard.contextGaugeTitle');
@@ -113,16 +110,15 @@ export function AgentCard({
    *  unchanged and the selection ring still means exactly one thing everywhere. */
   const godSurface: React.CSSProperties = isGod
     ? {
-        background: `var(--cth-${accent}-light)`,
-        boxShadow: `inset 0 0 0 1px var(--cth-${accent})`
+        background: `var(--apex-${accent}-light)`,
+        boxShadow: `inset 0 0 0 1px var(--apex-${accent})`
       }
     : {};
-  const dropShadow = isGod
-    ? `2px 3px 0 0 rgba(26,19,32,${hover ? 0.2 : 0.14})`
-    : (hover ? '1px 2px 0 0 rgba(26,19,32,0.12)' : 'none');
-  // Ring first so it sits tight to the card, then the existing drop shadow.
-  const outerShadow = [selectionRing, dropShadow === 'none' ? '' : dropShadow]
-    .filter(Boolean).join(', ') || 'none';
+  const dropShadow = hover
+    ? '0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06)'
+    : '0 1px 3px rgba(0,0,0,0.07)';
+  const outerShadow = [selectionRing, dropShadow]
+    .filter(Boolean).join(', ');
 
   // One context line: what it's DOING while working, WHERE it lives while idle.
   const infoLine = (status !== 'idle' && action) ? action : project;
@@ -146,14 +142,14 @@ export function AgentCard({
       // The ring is the visual answer to "which terminal is open"; this is the
       // same answer for a screen reader. Matches SidebarRow in fullscreen.
       aria-current={selected ? 'true' : undefined}
-      className="cth-titlebar-nodrag"
+      className="apex-titlebar-nodrag"
       style={{
         width, minWidth: width, height,
         padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left',
         position: 'relative',
         transform: lift ? `translateY(${lift}px)` : 'none',
         boxShadow: outerShadow,
-        transition: 'transform 90ms steps(2, end), box-shadow 90ms steps(2, end)'
+        transition: 'transform 120ms ease, box-shadow 120ms ease'
       }}
     >
       {/* The taken note, stuck to the card like on the desk: this worker is
@@ -165,13 +161,14 @@ export function AgentCard({
             : t('agentCard.doingTasksPlural', { count: doingCount })}
           onClick={(e) => { e.stopPropagation(); onTaskNoteClick?.(); }}
           style={{
-            position: 'absolute', right: -4, bottom: -5, zIndex: 2,
-            width: 20, height: 18,
-            background: 'var(--cth-sky)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300), 1px 2px 0 rgba(26,19,32,0.18)',
-            transform: 'rotate(4deg)',
+            position: 'absolute', right: -6, top: -6, zIndex: 2,
+            minWidth: 18, height: 18, padding: '0 4px',
+            background: 'var(--apex-sky)',
+            borderRadius: 'var(--apex-radius-full)',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--cth-font-display)', fontSize: 8, color: 'var(--cth-ink-900)',
+            fontFamily: 'var(--apex-font-ui)', fontWeight: 600, fontSize: 10,
+            color: '#fff',
             cursor: 'pointer'
           }}
         >
@@ -190,10 +187,9 @@ export function AgentCard({
             // God's CARD is now accent-light, so the tile cannot be — it would
             // vanish into its own background. Paper reads as an inset frame
             // against the tint, which is what the tile is meant to look like.
-            background: isGod ? 'var(--cth-paper-100)' : `var(--cth-${accent}-light)`,
-            boxShadow: `inset 0 0 0 1px var(--cth-ink-${isGod ? '300' : '100'})`,
-            // Anchor the sprite's TOP: the 56px-tall portrait overflows this
-            // tile, and bottom-anchoring cropped the head — crop feet, not face.
+            background: isGod ? 'var(--apex-paper-100)' : `var(--apex-${accent}-light)`,
+            borderRadius: 'var(--apex-radius-md)',
+            border: `1px solid var(--apex-${accent}-light)`,
             display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflow: 'hidden',
             flexShrink: 0
           }}>
@@ -205,22 +201,23 @@ export function AgentCard({
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'space-between', minWidth: 0 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minWidth: 0, flex: 1 }}>
                 {onRename ? (
-                  <AgentNameEditor name={name} onCommit={onRename} uppercase />
+                  <AgentNameEditor name={name} onCommit={onRename} />
                 ) : (
                   <span style={{
-                    fontFamily: 'var(--cth-font-display)',
-                    fontSize: 'var(--cth-text-display-sm)',
-                    lineHeight: 'var(--cth-lh-display-sm)',
-                    color: 'var(--cth-ink-900)',
+                    fontFamily: 'var(--apex-font-ui)',
+                    fontWeight: 600,
+                    fontSize: 12,
+                    lineHeight: '16px',
+                    color: 'var(--apex-ink-900)',
                     flex: 1, minWidth: 0,
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                  }}>{name.toUpperCase()}</span>
+                  }}>{name}</span>
                 )}
                 {isGod && (
                   <span style={{
-                    fontFamily: 'var(--cth-font-display)', fontSize: 7, lineHeight: '11px',
-                    background: `var(--cth-${accent})`, color: 'var(--cth-ink-900)',
-                    padding: '1px 4px 0', flexShrink: 0
+                    fontFamily: 'var(--apex-font-ui)', fontWeight: 600, fontSize: 9, lineHeight: '14px',
+                    background: `var(--apex-${accent})`, color: '#fff',
+                    padding: '1px 5px', borderRadius: 'var(--apex-radius-full)', flexShrink: 0
                   }}>{t('agentCard.boss')}</span>                )}
               </span>
               {/* flexShrink:0 — the badge is a fixed 2-to-5 character chip; when
@@ -235,7 +232,7 @@ export function AgentCard({
               title={`${project}${action && status !== 'idle' ? ` — ${action}` : ''}`}
               style={{
                 fontSize: 11, lineHeight: '14px',
-                color: 'var(--cth-ink-500)',
+                color: 'var(--apex-ink-500)',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
               }}
             >{infoLine}</div>
@@ -255,7 +252,7 @@ export function AgentCard({
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <RealtimeMichaelToggle />
+                <RealtimeLegendToggle />
                 <CostHud compact />
               </div>
             ) : (
@@ -268,7 +265,7 @@ export function AgentCard({
                     title={note}
                     style={{
                       flex: 1, minWidth: 0, fontSize: 10.5, lineHeight: '14px',
-                      color: 'var(--cth-ink-500)', fontStyle: 'italic',
+                      color: 'var(--apex-ink-500)', fontStyle: 'italic',
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                     }}
                   >{noteFirstLine}</span>
@@ -288,7 +285,7 @@ export function AgentCard({
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: 10, lineHeight: 1, cursor: 'pointer',
                       // Quiet until the card is hovered — discoverable, not noisy.
-                      color: hover ? 'var(--cth-ink-500)' : 'var(--cth-ink-300)'
+                      color: hover ? 'var(--apex-ink-500)' : 'var(--apex-ink-300)'
                     }}
                   >✎</span>
                 )}
@@ -299,8 +296,8 @@ export function AgentCard({
             <div style={{ marginTop: 'auto' }} title={gaugeTitle}>
               <div style={{
                 height: 4, width: '100%',
-                background: 'var(--cth-cream-200)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+                background: 'var(--apex-cream-200)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
                 overflow: 'hidden'
               }}>
                 <div style={{ width: `${pct}%`, height: '100%', background: gaugeColor }} />

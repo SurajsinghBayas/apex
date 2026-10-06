@@ -18,7 +18,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const MODAL = read('src/renderer/src/components/SettingsModal.tsx');
 
 test('there is exactly one writer of config in the whole modal', () => {
-  const calls = MODAL.match(/window\.cth\.updateConfig\(/g) ?? [];
+  const calls = MODAL.match(/window\.apex\.updateConfig\(/g) ?? [];
   assert.equal(calls.length, 1,
     `${calls.length} updateConfig calls — every setting must go through saveAll`);
 });
@@ -27,7 +27,7 @@ test('the one writer is saveAll, and it sends a single merged patch', () => {
   const i = MODAL.indexOf('const saveAll');
   assert.ok(i > 0, 'saveAll is gone');
   const body = MODAL.slice(i, MODAL.indexOf('\n  };', i));
-  assert.match(body, /window\.cth\.updateConfig\(patch\)/,
+  assert.match(body, /window\.apex\.updateConfig\(patch\)/,
     'saveAll must write one patch, not several calls');
   for (const part of ['maxTurnsPatch()', 'budgetPatch()', '...pending']) {
     assert.ok(body.includes(part), `saveAll does not include ${part}`);
@@ -73,20 +73,20 @@ test('API keys still save immediately: there is no staged value to hold', () => 
 test('Free Flow still saves immediately: it arms a global hotkey', () => {
   // Staging it would leave main's hotkey and the checkbox disagreeing until
   // someone pressed Save.
-  assert.match(MODAL, /window\.cth\.freeflowSetConfig\(/, 'freeflow no longer persists on its own');
+  assert.match(MODAL, /window\.apex\.freeflowSetConfig\(/, 'freeflow no longer persists on its own');
 });
 
 // --- A2: Connections tidying -------------------------------------------------
 
 test('the section heading is defined once, not written out seventeen times', () => {
   assert.match(MODAL, /const sectionHead = \{/);
-  const inline = MODAL.match(/fontFamily: 'var\(--cth-font-display\)', fontSize: 8, lineHeight: '12px',/g) ?? [];
+  const inline = MODAL.match(/fontFamily: 'var\(--apex-font-display\)', fontSize: 8, lineHeight: '12px',/g) ?? [];
   assert.equal(inline.length, 1, `${inline.length} inline copies remain — only the const should define it`);
 });
 
 test('the divider between Connections sections is defined once too', () => {
   assert.match(MODAL, /const sectionRule = \{/);
-  const inline = MODAL.match(/\{\{ height: 2, background: 'var\(--cth-ink-300\)' \}\}/g) ?? [];
+  const inline = MODAL.match(/\{\{ height: 2, background: 'var\(--apex-ink-300\)' \}\}/g) ?? [];
   assert.equal(inline.length, 0, 'an inline divider survived the extraction');
 });
 

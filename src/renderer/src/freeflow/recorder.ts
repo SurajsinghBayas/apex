@@ -157,7 +157,7 @@ async function finish(agentId: string): Promise<void> {
   try {
     const buf = await blob.arrayBuffer();
     const ext = type.includes('ogg') ? 'ogg' : 'webm';
-    const res = await window.cth.freeflowTranscribe({
+    const res = await window.apex.freeflowTranscribe({
       audio: buf,
       mimeType: type.split(';')[0],
       filename: `dictation.${ext}`

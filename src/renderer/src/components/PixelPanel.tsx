@@ -14,19 +14,35 @@ export interface PixelPanelProps {
 }
 
 const borderByVariant: Record<Variant, string> = {
-  default:  'var(--cth-panel-border)',
-  inset:    'var(--cth-panel-border-inset)',
-  active:   'var(--cth-panel-border)',  // accent overlay added separately
-  terminal: 'var(--cth-panel-border-terminal)',
-  dialog:   'var(--cth-panel-border-dialog)'
+  default:  'inset 0 0 0 1px var(--apex-cream-300)',
+  inset:    'inset 0 0 0 1px var(--apex-ink-100)',
+  active:   'inset 0 0 0 1px var(--apex-cream-300)',
+  terminal: 'inset 0 0 0 1px var(--apex-cream-300)',
+  dialog:   'inset 0 0 0 1px var(--apex-ink-300)'
 };
 
 const fillByVariant: Record<Variant, string> = {
-  default:  'var(--cth-cream-100)',
-  inset:    'var(--cth-cream-200)',
-  active:   'var(--cth-cream-100)',
-  terminal: 'var(--cth-paper-100)',
-  dialog:   'var(--cth-cream-50)'
+  default:  'var(--apex-cream-100)',
+  inset:    'var(--apex-cream-200)',
+  active:   'var(--apex-cream-100)',
+  terminal: 'var(--apex-paper-100)',
+  dialog:   'var(--apex-cream-50)'
+};
+
+const shadowByVariant: Record<Variant, string> = {
+  default:  'var(--apex-shadow-sm)',
+  inset:    'none',
+  active:   'var(--apex-shadow-sm)',
+  terminal: 'none',
+  dialog:   'var(--apex-shadow-xl)'
+};
+
+const radiusByVariant: Record<Variant, string> = {
+  default:  'var(--apex-radius-lg)',
+  inset:    'var(--apex-radius-md)',
+  active:   'var(--apex-radius-lg)',
+  terminal: 'var(--apex-radius-lg)',
+  dialog:   'var(--apex-radius-xl)'
 };
 
 export function PixelPanel({
@@ -38,20 +54,24 @@ export function PixelPanel({
   className,
   noPadding = false
 }: PixelPanelProps) {
+  const border = borderByVariant[variant];
+  const dropShadow = shadowByVariant[variant];
+
   const baseStyle: CSSProperties = {
     background: fillByVariant[variant],
-    boxShadow: borderByVariant[variant],
-    padding: noPadding ? 0 : 'var(--cth-space-3)',
+    boxShadow: dropShadow !== 'none'
+      ? `${border}, ${dropShadow}`
+      : border,
+    borderRadius: radiusByVariant[variant],
+    padding: noPadding ? 0 : 'var(--apex-space-3)',
     position: 'relative',
+    overflow: 'hidden',
     ...style
   };
 
-  // Active variant: paint accent over the middle border slot (3px ring at 1px inset)
+  // Active variant: paint a 2px accent ring
   if (variant === 'active' && accent) {
-    baseStyle.boxShadow = `
-      inset 0 0 0 1px var(--cth-ink-100),
-      inset 0 0 0 3px var(--cth-${accent}),
-      inset 0 0 0 5px var(--cth-ink-900)`;
+    baseStyle.boxShadow = `inset 0 0 0 2px var(--apex-${accent}), ${dropShadow}`;
   }
 
   return (
@@ -60,13 +80,14 @@ export function PixelPanel({
         <div
           style={{
             margin: noPadding ? 0 : '-12px -12px 12px',
-            padding: '6px 12px 4px',
-            background: accent ? `var(--cth-${accent})` : 'var(--cth-cream-200)',
-            color: 'var(--cth-ink-900)',
-            fontFamily: 'var(--cth-font-display)',
-            fontSize: 'var(--cth-text-display-md)',
-            lineHeight: 'var(--cth-lh-display-md)',
-            boxShadow: 'inset 0 -1px 0 var(--cth-ink-900)'
+            padding: '8px 12px',
+            background: accent ? `var(--apex-${accent}-light)` : 'var(--apex-cream-200)',
+            color: accent ? `var(--apex-${accent})` : 'var(--apex-ink-700)',
+            fontFamily: 'var(--apex-font-ui)',
+            fontWeight: 600,
+            fontSize: 'var(--apex-text-body-sm)',
+            lineHeight: 'var(--apex-lh-body-sm)',
+            borderBottom: '1px solid var(--apex-cream-300)'
           }}
         >
           {title}

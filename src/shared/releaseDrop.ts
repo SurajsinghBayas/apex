@@ -14,7 +14,7 @@
  *
  * ── Why this file is paranoid ──────────────────────────────────────────────
  * This renders REMOTE, AUTHOR-CONTROLLED markup inside the app. The renderer it
- * would otherwise land in has `window.cth` bridged onto it — spawnPty,
+ * would otherwise land in has `window.apex` bridged onto it — spawnPty,
  * writeFileText, updateConfig. Script execution in that context is not a bug,
  * it is arbitrary code execution on the user's machine with the app's full
  * authority, reachable by anyone who can publish a release (or MITM the fetch).
@@ -96,25 +96,24 @@ function stripActiveContent(html: string): string {
 }
 
 /** The design fonts, self-hosted as `data:` URIs so the frame needs no network.
- *  Inter answers `--font-sans` (the drop's declared substitute for Geist) and
- *  JetBrains Mono answers `--font-mono` exactly; both are variable, so one face
- *  each spans weight 400–700. `font-display: swap` means text paints in the
- *  fallback immediately and reflows when the face is ready — but the face is a
- *  data: URI, so "ready" is the same tick and there is nothing to wait on. */
+ *  Barlow answers `--font-sans` (the drop's declared substitute for Geist) and
+ *  IBM Plex Mono answers `--font-mono` exactly. `font-display: swap` means text
+ *  paints in the fallback immediately and reflows when the face is ready — but
+ *  the face is a data: URI, so "ready" is the same tick and nothing waits. */
 const FRAME_FONT_CSS = `
   @font-face {
-    font-family: 'Inter';
+    font-family: 'Barlow';
     font-style: normal;
-    font-weight: 400 700;
+    font-weight: 500;
     font-display: swap;
-    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.inter}) format('woff2');
+    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.sans}) format('woff2');
   }
   @font-face {
-    font-family: 'JetBrains Mono';
+    font-family: 'IBM Plex Mono';
     font-style: normal;
-    font-weight: 400 700;
+    font-weight: 500;
     font-display: swap;
-    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.jetbrainsMono}) format('woff2');
+    src: url(data:font/woff2;base64,${DROP_FONT_WOFF2_BASE64.mono}) format('woff2');
   }
 `;
 
@@ -151,8 +150,8 @@ const FRAME_BASE_CSS = `
     --shadow-chip: 3px 3px 0 var(--ink);
     --radius: 0px;
     --pad: clamp(24px, 4.5vw, 48px);
-    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans Mono CJK SC", "Geeza Pro", "Noto Naskh Arabic", monospace;
-    --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans Mono CJK SC", "Geeza Pro", "Noto Naskh Arabic", monospace;
+    --font-sans: "Geist", "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Geeza Pro", "Noto Naskh Arabic", sans-serif;
     --font-ui: var(--font-sans);
   }
   * { box-sizing: border-box; }
@@ -334,7 +333,7 @@ export const DEFAULT_DROP_HTML = `<style>
 
   <section class="page p1">
     <div class="content center">
-      <p class="kicker">Munder Difflin</p>
+      <p class="kicker">Apex</p>
       <h1 class="big">0.4.4</h1>
       <p class="lede" style="font-size:clamp(1.05rem,2.1vw,1.3rem);margin-top:.5em">
         The release where Windows finally joined the floor — and the first run
@@ -428,7 +427,7 @@ export const DEFAULT_DROP_HTML = `<style>
           <span class="tag">Prerequisites</span>
           <h2>Whether you actually have the tools</h2>
           <p>MemPalace, uv, git and every agent engine, with live status and where
-          each one sits on disk. One button asks Michael to fill in the gaps.</p>
+          each one sits on disk. One button asks Legend to fill in the gaps.</p>
         </div>
         <div class="card">
           <span class="tag">Release drops</span>
@@ -473,7 +472,7 @@ export const DEFAULT_DROP_HTML = `<style>
         <li><i>Hive</i><div><b>Compact fires once, not every hour</b></div></li>
         <li><i>Hive</i><div><b>The cost ledger is out of your git history</b></div></li>
         <li><i>Office</i><div><b>The floor stops rendering when nobody is looking</b></div></li>
-        <li><i>Layout</i><div><b>Michael sits first on the dock again</b></div></li>
+        <li><i>Layout</i><div><b>Legend sits first on the dock again</b></div></li>
       </ul>
     </div>
     <div class="nav">

@@ -321,16 +321,19 @@ export interface HarnessConfig {
   knowledgeGraph?: KnowledgeGraphConfig;
   /** Terminal theme, mirrored into each agent's per-session Claude settings. */
   terminalTheme?: 'light' | 'dark';
-  /** TV-show office themes feature flag (Settings picker + switch flow). Default OFF. */
+  /** Workspace themes feature flag (Settings picker + switch flow). Default OFF. */
   tvShowOffices?: boolean;
   /** Active office map/cast theme (honored only when tvShowOffices is on). */
-  officeTheme?: 'office' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
+  officeTheme?: 'office' | 'forest' | 'friends' | 'brooklyn99' | 'siliconvalley' | 'got' | 'hogwarts';
   /** Per-CLI-provider local/self-hosted base URL (Ollama/LM Studio/vLLM, …) for the
    *  OpenCode/Crush/pi/qwen engines; applied at spawn. API KEYS are NOT stored here —
    *  they live write-only in the secret broker. */
   providerBaseUrls?: Partial<Record<AgentProvider, string>>;
   /** Per-CLI-provider default model slug, used to pre-fill the model picker. */
   providerDefaultModels?: Partial<Record<AgentProvider, string>>;
+  /** Mantle · Bedrock gateway base URL for the OpenCode `mantle` provider block.
+   *  Mirrors main + renderer HarnessConfig. */
+  mantleBaseUrl?: string;
 }
 
 export interface MemoryStatus {
@@ -922,7 +925,7 @@ const api = {
   },
 
   // ─── Shareable hires (deep link / file import) ────────────────────────────
-  /** Fired when a validated hire manifest arrives via the munderdifflin://
+  /** Fired when a validated hire manifest arrives via the apex://
    *  deep link. The renderer opens the Add-Agent modal pre-filled — import
    *  never spawns anything by itself. */
   onHireImport: (cb: (manifest: HireManifest) => void): (() => void) => {
@@ -1413,10 +1416,10 @@ const api = {
   /** DEV ONLY — fabricate an update status so the toast can be inspected without
    *  cutting a release. Refused (`{ok:false}`) in a packaged build; see the
    *  handler in updater.ts. Call it from the devtools console:
-   *    await window.cth.updateSimulate()                       // notify-only digest toast
-   *    await window.cth.updateSimulate({ state: 'downloaded' }) // restart-to-update toast
-   *    await window.cth.updateSimulate({ drop: true })          // the centered release page
-   *    await window.cth.updateSimulate({ notes: '<!-- drop -->…' }) // your own drop */
+   *    await window.apex.updateSimulate()                       // notify-only digest toast
+   *    await window.apex.updateSimulate({ state: 'downloaded' }) // restart-to-update toast
+   *    await window.apex.updateSimulate({ drop: true })          // the centered release page
+   *    await window.apex.updateSimulate({ notes: '<!-- drop -->…' }) // your own drop */
   updateSimulate: (opts?: {
     state?: 'downloaded' | 'available-manual';
     version?: string;
@@ -1426,6 +1429,6 @@ const api = {
   }): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('update:simulate', opts)
 };
 
-contextBridge.exposeInMainWorld('cth', api);
+contextBridge.exposeInMainWorld('apex', api);
 
-export type CthApi = typeof api;
+export type ApexApi = typeof api;

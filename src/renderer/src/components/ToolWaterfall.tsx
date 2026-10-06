@@ -18,35 +18,35 @@ export function ToolWaterfall({ agentId }: { agentId: string }) {
   const recent = spans.slice(-60); // keep the view legible
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--cth-paper-200)', overflow: 'hidden' }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--apex-paper-200)', overflow: 'hidden' }}>
       {/* Header band: cumulative cost + cache-vs-fresh split */}
       <div style={{
-        flexShrink: 0, padding: '8px 10px', background: 'var(--cth-cream-200)',
-        boxShadow: 'inset 0 -2px 0 var(--cth-ink-900)',
-        fontFamily: 'var(--cth-font-mono)', fontSize: 12, color: 'var(--cth-ink-900)',
+        flexShrink: 0, padding: '8px 10px', background: 'var(--apex-cream-200)',
+        boxShadow: 'inset 0 -2px 0 var(--apex-ink-900)',
+        fontFamily: 'var(--apex-font-mono)', fontSize: 12, color: 'var(--apex-ink-900)',
         display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'baseline'
       }}>
         {sample ? (
           <>
             <span><strong>${sample.usd.toFixed(2)}</strong></span>
-            <span style={{ color: 'var(--cth-ink-700)' }}>
+            <span style={{ color: 'var(--apex-ink-700)' }}>
               {t('toolWaterfall.fresh', { tokens: fmtTokens(sample.input + sample.cacheCreation) })}
             </span>
-            <span style={{ color: 'var(--cth-sky)' }}>
+            <span style={{ color: 'var(--apex-sky)' }}>
               {t('toolWaterfall.cache', { tokens: fmtTokens(sample.cacheRead), pct: Math.round(cacheFraction(sample) * 100) })}
             </span>
-            {sample.model && <span style={{ color: 'var(--cth-ink-500)' }}>{sample.model}</span>}
-            <span style={{ color: 'var(--cth-ink-500)' }}>{t('toolWaterfall.total', { tokens: fmtTokens(totalTokens(sample)) })}</span>
+            {sample.model && <span style={{ color: 'var(--apex-ink-500)' }}>{sample.model}</span>}
+            <span style={{ color: 'var(--apex-ink-500)' }}>{t('toolWaterfall.total', { tokens: fmtTokens(totalTokens(sample)) })}</span>
           </>
         ) : (
-          <span style={{ color: 'var(--cth-ink-500)' }}>{t('toolWaterfall.noTelemetry')}</span>
+          <span style={{ color: 'var(--apex-ink-500)' }}>{t('toolWaterfall.noTelemetry')}</span>
         )}
       </div>
 
       {/* Waterfall */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 10 }}>
         {recent.length === 0 && (
-          <div style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
+          <div style={{ fontSize: 12, color: 'var(--apex-ink-500)' }}>
             {t('toolWaterfall.empty')}
           </div>
         )}
@@ -55,23 +55,23 @@ export function ToolWaterfall({ agentId }: { agentId: string }) {
           const ok = s.success && s.tool !== 'api_error';
           return (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-              <span style={{ width: 88, fontSize: 11, color: 'var(--cth-ink-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={s.error ?? s.tool}>
+              <span style={{ width: 88, fontSize: 11, color: 'var(--apex-ink-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={s.error ?? s.tool}>
                 {s.tool}
               </span>
-              <div style={{ flex: 1, height: 12, background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
+              <div style={{ flex: 1, height: 12, background: 'var(--apex-paper-100)', boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)' }}>
                 <div
                   title={s.error
                     ? `${s.tool}: ${s.error}`
                     : ok
                       ? t('toolWaterfall.barOk', { tool: s.tool, ms: s.durationMs })
                       : t('toolWaterfall.barFailed', { tool: s.tool, ms: s.durationMs })}
-                  style={{ width: `${pct}%`, height: '100%', background: ok ? 'var(--cth-mint)' : 'var(--cth-coral)' }}
+                  style={{ width: `${pct}%`, height: '100%', background: ok ? 'var(--apex-mint)' : 'var(--apex-coral)' }}
                 />
               </div>
-              <span style={{ width: 54, textAlign: 'right', fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
+              <span style={{ width: 54, textAlign: 'right', fontFamily: 'var(--apex-font-mono)', fontSize: 11, color: 'var(--apex-ink-500)' }}>
                 {fmtDur(s.durationMs)}
               </span>
-              <span style={{ width: 12, textAlign: 'center', fontSize: 11, color: ok ? 'var(--cth-mint)' : 'var(--cth-coral)' }}>
+              <span style={{ width: 12, textAlign: 'center', fontSize: 11, color: ok ? 'var(--apex-mint)' : 'var(--apex-coral)' }}>
                 {ok ? '✓' : '✗'}
               </span>
             </div>

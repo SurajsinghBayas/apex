@@ -2,7 +2,7 @@
  * i18n bootstrap — react-i18next with inline JSON resources.
  *
  * English is the default language (and the fallback for any missing key).
- * The user's choice is persisted in localStorage (`cth.language`). With nothing
+ * The user's choice is persisted in localStorage (`apex.language`). With nothing
  * saved the app starts in English, ALWAYS — it deliberately does not read
  * navigator.language. Auto-detect would change the UI out from under every
  * existing user on a non-English machine, who never asked for a translation and
@@ -63,7 +63,7 @@ export function directionFor(lng: string | undefined | null): 'rtl' | 'ltr' {
   return isRtlLanguage(lng) ? 'rtl' : 'ltr';
 }
 
-const STORAGE_KEY = 'cth.language';
+const STORAGE_KEY = 'apex.language';
 
 const SUPPORTED: readonly string[] = LANGUAGES.map((l) => l.code);
 
@@ -71,7 +71,7 @@ const SUPPORTED: readonly string[] = LANGUAGES.map((l) => l.code);
  * The orchestrator's display name, for every string that talks about it.
  *
  * The user can rename the god, and roughly forty strings mention it. Baking
- * "Michael" into the locale files would silently undo that rename everywhere at
+ * "Legend" into the locale files would silently undo that rename everywhere at
  * once — a bug this codebase has already fixed three times in the spawn path.
  * So the locales say `{{godName}}` and the live name is supplied here as an
  * i18next DEFAULT VARIABLE, which means no call site has to pass it. A call site

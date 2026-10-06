@@ -1,14 +1,14 @@
 /**
- * Realtime Michael — completion toast (card rt-12, Phase 2, the visual half of
+ * Realtime Legend — completion toast (card rt-12, Phase 2, the visual half of
  * "respond when done").
  *
- * When voice-Michael dispatches work fire-and-notify, main detects completion (see
+ * When voice-Legend dispatches work fire-and-notify, main detects completion (see
  * src/main/realtimeCompletionWatcher.ts) and — while a session is live — pushes the
- * event to the renderer over the `realtime:completion` channel. Michael SPEAKS it; this
+ * event to the renderer over the `realtime:completion` channel. Legend SPEAKS it; this
  * component shows a brief matching TOAST so the human has a glanceable record (handy when
  * audio is missed or several finish at once).
  *
- * Self-contained + self-subscribing: it listens on `window.cth.onRealtimeCompletion`,
+ * Self-contained + self-subscribing: it listens on `window.apex.onRealtimeCompletion`,
  * stacks recent completions, auto-dismisses each, and renders nothing when empty. It owns
  * no realtime/session state — it's a pure consumer of Kevin's push channel (rt-12 seam).
  * Mount it ONCE anywhere in the renderer tree (Kevin wires the one-line mount near the
@@ -20,8 +20,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/store/store';
 
-/** Mirrors the `window.cth.onRealtimeCompletion` payload (preload). `summary` is the
- *  human-speakable line Michael relays; the rest is context for this toast. */
+/** Mirrors the `window.apex.onRealtimeCompletion` payload (preload). `summary` is the
+ *  human-speakable line Legend relays; the rest is context for this toast. */
 export interface RealtimeCompletionToastData {
   correlationId: string;
   kind: string;
@@ -58,7 +58,7 @@ export function CompletionToast(): JSX.Element | null {
   };
 
   useEffect(() => {
-    const subscribe = window.cth?.onRealtimeCompletion;
+    const subscribe = window.apex?.onRealtimeCompletion;
     if (!subscribe) return;
     const timersAtMount = timers.current;
 
@@ -104,8 +104,8 @@ export function CompletionToast(): JSX.Element | null {
           role="status"
           style={{
             pointerEvents: 'auto',
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500), 4px 4px 0 0 var(--cth-ink-900)',
+            background: 'var(--apex-paper-100)',
+            boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500), 4px 4px 0 0 var(--apex-ink-900)',
             padding: 12,
             display: 'flex',
             flexDirection: 'column',
@@ -117,10 +117,10 @@ export function CompletionToast(): JSX.Element | null {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontFamily: 'var(--cth-font-display)',
+              fontFamily: 'var(--apex-font-display)',
               fontSize: 8,
               lineHeight: '12px',
-              color: 'var(--cth-ink-900)',
+              color: 'var(--apex-ink-900)',
               textTransform: 'uppercase'
             }}
           >
@@ -134,10 +134,10 @@ export function CompletionToast(): JSX.Element | null {
                 border: 'none',
                 background: 'transparent',
                 cursor: 'pointer',
-                fontFamily: 'var(--cth-font-display)',
+                fontFamily: 'var(--apex-font-display)',
                 fontSize: 10,
                 lineHeight: '10px',
-                color: 'var(--cth-ink-700)',
+                color: 'var(--apex-ink-700)',
                 padding: 0
               }}
             >
@@ -146,16 +146,16 @@ export function CompletionToast(): JSX.Element | null {
           </div>
           <div
             style={{
-              fontFamily: 'var(--cth-font-ui)',
+              fontFamily: 'var(--apex-font-ui)',
               fontSize: 15,
               lineHeight: '20px',
-              color: 'var(--cth-ink-900)'
+              color: 'var(--apex-ink-900)'
             }}
           >
             {t.summary}
           </div>
           {t.objective && (
-            <div style={{ fontSize: 12, lineHeight: '17px', color: 'var(--cth-ink-700)' }}>
+            <div style={{ fontSize: 12, lineHeight: '17px', color: 'var(--apex-ink-700)' }}>
               {t.objective}
             </div>
           )}

@@ -30,7 +30,7 @@ import { useRtl } from '@/i18n/useDirection';
 
 /**
  * The trigger-history IPC lands with the main-process change that owns preload;
- * the typed `window.cth` members arrive with it. Until then this narrow local
+ * the typed `window.apex` members arrive with it. Until then this narrow local
  * surface + one cast keeps the tab compiling without touching preload — and
  * needs no edit once the real types show up, since the shapes match.
  */
@@ -44,9 +44,9 @@ interface TriggerHistoryApi {
   clearTriggerHistory?: (source?: 'webhook' | 'org') => Promise<unknown>;
 }
 
-/** Read lazily: `window.cth` is installed by preload, not by module load order. */
+/** Read lazily: `window.apex` is installed by preload, not by module load order. */
 function api(): TriggerHistoryApi {
-  return (window.cth ?? {}) as unknown as TriggerHistoryApi;
+  return (window.apex ?? {}) as unknown as TriggerHistoryApi;
 }
 
 /* ─────────────────────────────── exchanges ───────────────────────────────── */
@@ -131,45 +131,45 @@ function clampBody(body: string): { text: string; clipped: boolean } {
 /* ───────────────────────────────── styles ────────────────────────────────── */
 
 const tinyCaps: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '12px',
-  color: 'var(--cth-ink-500)'
+  fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '12px',
+  color: 'var(--apex-ink-500)'
 };
 const uiText: CSSProperties = {
-  fontFamily: 'var(--cth-font-ui)', fontSize: 12, lineHeight: '17px',
-  color: 'var(--cth-ink-900)'
+  fontFamily: 'var(--apex-font-ui)', fontSize: 12, lineHeight: '17px',
+  color: 'var(--apex-ink-900)'
 };
-const muted: CSSProperties = { ...uiText, color: 'var(--cth-ink-500)' };
+const muted: CSSProperties = { ...uiText, color: 'var(--apex-ink-500)' };
 const ellipsis: CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
 const cardStyle: CSSProperties = {
-  background: 'var(--cth-paper-100)',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+  background: 'var(--apex-paper-100)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
   padding: 8, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0
 };
 const pendingCardStyle: CSSProperties = {
   ...cardStyle,
-  background: 'var(--cth-cream-100)',
-  boxShadow: 'inset 0 0 0 2px var(--cth-lemon)'
+  background: 'var(--apex-cream-100)',
+  boxShadow: 'inset 0 0 0 2px var(--apex-lemon)'
 };
 const bodyBox: CSSProperties = {
-  background: 'var(--cth-cream-200)',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+  background: 'var(--apex-cream-200)',
+  boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
   padding: '6px 8px',
-  fontFamily: 'var(--cth-font-mono)', fontSize: 12, lineHeight: '17px',
-  color: 'var(--cth-ink-900)',
+  fontFamily: 'var(--apex-font-mono)', fontSize: 12, lineHeight: '17px',
+  color: 'var(--apex-ink-900)',
   whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', wordBreak: 'break-word'
 };
 const linkButton: CSSProperties = {
   background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-  fontFamily: 'var(--cth-font-ui)', fontSize: 11, lineHeight: '16px',
-  color: 'var(--cth-ink-700)', textDecoration: 'underline', textAlign: 'left'
+  fontFamily: 'var(--apex-font-ui)', fontSize: 11, lineHeight: '16px',
+  color: 'var(--apex-ink-700)', textDecoration: 'underline', textAlign: 'left'
 };
 
 function badgeStyle(fill: string, line: string): CSSProperties {
   return {
-    fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '12px',
+    fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '12px',
     padding: '3px 5px 2px', background: fill, boxShadow: `inset 0 0 0 1px ${line}`,
-    color: 'var(--cth-ink-900)', flexShrink: 0
+    color: 'var(--apex-ink-900)', flexShrink: 0
   };
 }
 
@@ -180,21 +180,21 @@ function Badge({ fill, line, children }: { fill: string; line: string; children:
 function KindBadge({ kind }: { kind: TriggerHistoryEntry['kind'] }) {
   const { t } = useTranslation();
   return kind === 'directive'
-    ? <Badge fill="var(--cth-lemon-light)" line="var(--cth-lemon)">{t('triggerHistory.kindDirective')}</Badge>
-    : <Badge fill="var(--cth-sky-light)" line="var(--cth-sky)">{t('triggerHistory.kindCommunication')}</Badge>;
+    ? <Badge fill="var(--apex-lemon-light)" line="var(--apex-lemon)">{t('triggerHistory.kindDirective')}</Badge>
+    : <Badge fill="var(--apex-sky-light)" line="var(--apex-sky)">{t('triggerHistory.kindCommunication')}</Badge>;
 }
 
 function DecisionBadge({ decision }: { decision: NonNullable<TriggerHistoryEntry['decision']> }) {
   const { t } = useTranslation();
   switch (decision) {
     case 'pending':
-      return <Badge fill="var(--cth-lemon-light)" line="var(--cth-lemon)">{t('triggerHistory.decisionPending')}</Badge>;
+      return <Badge fill="var(--apex-lemon-light)" line="var(--apex-lemon)">{t('triggerHistory.decisionPending')}</Badge>;
     case 'approved':
-      return <Badge fill="var(--cth-mint-light)" line="var(--cth-mint)">{t('triggerHistory.decisionApproved')}</Badge>;
+      return <Badge fill="var(--apex-mint-light)" line="var(--apex-mint)">{t('triggerHistory.decisionApproved')}</Badge>;
     case 'rejected':
-      return <Badge fill="var(--cth-coral-light)" line="var(--cth-coral)">{t('triggerHistory.decisionRejected')}</Badge>;
+      return <Badge fill="var(--apex-coral-light)" line="var(--apex-coral)">{t('triggerHistory.decisionRejected')}</Badge>;
     default:
-      return <Badge fill="var(--cth-cream-200)" line="var(--cth-ink-300)">{t('triggerHistory.decisionAuto')}</Badge>;
+      return <Badge fill="var(--apex-cream-200)" line="var(--apex-ink-300)">{t('triggerHistory.decisionAuto')}</Badge>;
   }
 }
 
@@ -266,8 +266,8 @@ function ExchangeCard({
     <div style={pending ? pendingCardStyle : cardStyle}>
       {pending && (
         <div style={{
-          background: 'var(--cth-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--cth-lemon)',
-          padding: '4px 6px 3px', ...tinyCaps, color: 'var(--cth-ink-900)'
+          background: 'var(--apex-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--apex-lemon)',
+          padding: '4px 6px 3px', ...tinyCaps, color: 'var(--apex-ink-900)'
         }}>
           {t('triggerHistory.waitingForYou')}
         </div>
@@ -284,7 +284,7 @@ function ExchangeCard({
           {hasInbound ? t('triggerHistory.from') : t('triggerHistory.to')} {head.peer || t('triggerHistory.unknown')}
         </div>
         {head.title && (
-          <div style={{ ...uiText, ...ellipsis, color: 'var(--cth-ink-700)' }} title={head.title}>
+          <div style={{ ...uiText, ...ellipsis, color: 'var(--apex-ink-700)' }} title={head.title}>
             {head.title}
           </div>
         )}
@@ -307,7 +307,7 @@ function ExchangeCard({
 
       {pending && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ ...uiText, fontSize: 11, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+          <div style={{ ...uiText, fontSize: 11, lineHeight: '16px', color: 'var(--apex-ink-700)' }}>
             {pending.kind === 'directive'
               ? t('triggerHistory.pendingDirectiveDesc', { godName })
               : t('triggerHistory.pendingDesc', { godName })}
@@ -451,12 +451,12 @@ export function TriggerHistoryTab() {
   return (
     <div style={{
       flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column',
-      background: 'var(--cth-paper-200)'
+      background: 'var(--apex-paper-200)'
     }}>
       {/* Section switcher — the panel is too narrow to stack both lists. */}
       <div style={{
         display: 'flex', flexShrink: 0,
-        background: 'var(--cth-cream-200)', boxShadow: 'inset 0 -1px 0 var(--cth-ink-300)'
+        background: 'var(--apex-cream-200)', boxShadow: 'inset 0 -1px 0 var(--apex-ink-300)'
       }}>
         {SECTIONS.map((s) => {
           const active = s.key === source;
@@ -468,10 +468,10 @@ export function TriggerHistoryTab() {
               onClick={() => { setSource(s.key); setConfirmClear(false); setError(null); }}
               style={{
                 flex: 1, height: 32, padding: '0 8px', border: 'none', cursor: 'pointer',
-                background: active ? 'var(--cth-paper-200)' : 'transparent',
-                boxShadow: active ? 'inset 0 -2px 0 var(--cth-ink-900)' : 'none',
-                fontFamily: 'var(--cth-font-display)', fontSize: 9, lineHeight: '12px',
-                color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
+                background: active ? 'var(--apex-paper-200)' : 'transparent',
+                boxShadow: active ? 'inset 0 -2px 0 var(--apex-ink-900)' : 'none',
+                fontFamily: 'var(--apex-font-display)', fontSize: 9, lineHeight: '12px',
+                color: active ? 'var(--apex-ink-900)' : 'var(--apex-ink-500)',
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
                 minWidth: 0
               }}
@@ -479,7 +479,7 @@ export function TriggerHistoryTab() {
               <span style={ellipsis}>{t(s.labelKey).toUpperCase()}</span>
               {p > 0 && (
                 <span style={{
-                  ...badgeStyle('var(--cth-lemon-light)', 'var(--cth-lemon)'),
+                  ...badgeStyle('var(--apex-lemon-light)', 'var(--apex-lemon)'),
                   padding: '2px 4px 1px'
                 }}>{p}</span>
               )}
@@ -496,7 +496,7 @@ export function TriggerHistoryTab() {
 
         {pendingCount > 0 && (
           <div style={{
-            background: 'var(--cth-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--cth-lemon)',
+            background: 'var(--apex-lemon-light)', boxShadow: 'inset 0 0 0 1px var(--apex-lemon)',
             padding: '6px 8px', ...uiText, fontSize: 11, lineHeight: '16px'
           }}>
             {pendingCount === 1
@@ -507,7 +507,7 @@ export function TriggerHistoryTab() {
 
         {error && (
           <div style={{
-            background: 'var(--cth-coral-light)', boxShadow: 'inset 0 0 0 1px var(--cth-coral)',
+            background: 'var(--apex-coral-light)', boxShadow: 'inset 0 0 0 1px var(--apex-coral)',
             padding: '6px 8px', ...uiText, fontSize: 11, lineHeight: '16px'
           }}>{error}</div>
         )}

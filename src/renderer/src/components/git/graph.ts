@@ -70,10 +70,10 @@ export function layoutGraph(commits: CommitInput[]): GraphLayout {
 
 // Color cycle per lane for the rail
 export const LANE_COLORS = [
-  'var(--cth-sky)',
-  'var(--cth-lemon)',
-  'var(--cth-mint)',
-  'var(--cth-coral)',
-  'var(--cth-lilac)',
-  'var(--cth-peach)'
+  'var(--apex-sky)',
+  'var(--apex-lemon)',
+  'var(--apex-mint)',
+  'var(--apex-coral)',
+  'var(--apex-lilac)',
+  'var(--apex-peach)'
 ];

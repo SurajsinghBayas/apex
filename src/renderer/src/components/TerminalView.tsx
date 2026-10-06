@@ -48,7 +48,7 @@ export function TerminalView({ initialLines = [], feed = [] }: TerminalViewProps
     if (!hostRef.current) return;
     const term = new Terminal({
       theme,
-      fontFamily: '"JetBrains Mono", "SF Mono", Menlo, monospace',
+      fontFamily: '"IBM Plex Mono", "SF Mono", Menlo, monospace',
       fontSize: 13,
       lineHeight: 1.0,
       cursorBlink: true,
@@ -97,8 +97,8 @@ export function TerminalView({ initialLines = [], feed = [] }: TerminalViewProps
 
   return (
     <div style={{
-      background: 'var(--cth-paper-100)',
-      boxShadow: 'var(--cth-panel-border-terminal)',
+      background: 'var(--apex-paper-100)',
+      boxShadow: 'var(--apex-panel-border-terminal)',
       padding: 8,
       height: '100%',
       minHeight: 0,
@@ -107,16 +107,16 @@ export function TerminalView({ initialLines = [], feed = [] }: TerminalViewProps
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', gap: 6,
-        fontFamily: 'var(--cth-font-ui)',
+        fontFamily: 'var(--apex-font-ui)',
         fontSize: 12,
-        color: 'var(--cth-ink-500)',
-        borderBottom: '1px dashed var(--cth-ink-300)',
+        color: 'var(--apex-ink-500)',
+        borderBottom: '1px dashed var(--apex-ink-300)',
         paddingBottom: 4,
         marginBottom: 4
       }}>
         <span style={{
-          width: 8, height: 8, background: 'var(--cth-coral)',
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+          width: 8, height: 8, background: 'var(--apex-coral)',
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
         }} />
         live · pipe-pane
       </div>

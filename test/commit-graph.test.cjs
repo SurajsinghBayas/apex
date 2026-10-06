@@ -64,5 +64,5 @@ test('an empty history is not a crash', () => {
 
 test('lane colours are design tokens, so the rail follows the theme', () => {
   assert.ok(LANE_COLORS.length > 0);
-  for (const col of LANE_COLORS) assert.match(col, /^var\(--cth-/);
+  for (const col of LANE_COLORS) assert.match(col, /^var\(--apex-/);
 });

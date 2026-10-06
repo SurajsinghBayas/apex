@@ -12,7 +12,7 @@ import { EditAgentModal } from './EditAgentModal';
 import { Icon } from './Icon';
 import { SpritePortrait } from './SpritePortrait';
 import { PORTRAIT_W } from '@/scene/office/portraitArt';
-import { RealtimeMichaelToggle } from './RealtimeMichaelToggle';
+import { RealtimeLegendToggle } from './RealtimeLegendToggle';
 import { CostHud } from '@/realtime/CostHud';
 import { useStore, type Agent } from '@/store/store';
 import { usePtyParser } from '@/hooks/usePtyParser';
@@ -28,7 +28,7 @@ import { useRtl } from '@/i18n/useDirection';
  *  the viewport between those two ends. */
 const SIDEBAR_WIDTH = 'clamp(232px, 14vw, 340px)';
 /** Remembers the roster collapse across fullscreen sessions and app restarts. */
-const ROSTER_COLLAPSED_KEY = 'cth.fullscreen.rosterCollapsed';
+const ROSTER_COLLAPSED_KEY = 'apex.fullscreen.rosterCollapsed';
 
 /** Roster type scale, derived from the shared terminal zoom so Cmd +/- resizes
  *  the whole roster along with the terminal — one knob for the whole view
@@ -110,7 +110,7 @@ function useResolvedRepoNames(agents: Agent[]): number {
     pending.forEach(cwd => repoLookupsInFlight.add(cwd));
     void Promise.all(pending.map(async (cwd) => {
       try {
-        repoRootByCwd.set(cwd, (await window.cth.gitMainRepo(cwd)) || null);
+        repoRootByCwd.set(cwd, (await window.apex.gitMainRepo(cwd)) || null);
       } catch {
         // Record the failure as answered as well — retrying a path that throws
         // is what the unbounded-subprocess bug was made of.
@@ -287,7 +287,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
   return (
     <div style={{
       position: 'fixed', inset: 0,
-      background: 'var(--cth-cream-100)',
+      background: 'var(--apex-cream-100)',
       zIndex: 250,
       display: 'flex',
       flexDirection: 'column',
@@ -295,23 +295,23 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
     }}>
       {/* Title bar drag region (so the user can still move the window) */}
       <div
-        className="cth-titlebar-drag"
+        className="apex-titlebar-drag"
         style={{
           position: 'absolute', top: 0, left: 0, right: 0, height: 36,
-          background: 'linear-gradient(180deg, var(--cth-cream-100) 0%, var(--cth-cream-200) 100%)',
-          borderBottom: '1px solid var(--cth-ink-300)',
+          background: 'linear-gradient(180deg, var(--apex-cream-100) 0%, var(--apex-cream-200) 100%)',
+          borderBottom: '1px solid var(--apex-ink-300)',
           display: 'flex', alignItems: 'center',
           paddingLeft: 96, paddingRight: 12, gap: 12,
           userSelect: 'none'
         }}
       >
         <span style={{
-          fontFamily: 'var(--cth-font-display)', fontSize: 12, lineHeight: '20px',
-          color: 'var(--cth-ink-900)'
-        }}>MUNDER DIFFLIN · FOCUS MODE</span>
+          fontFamily: 'var(--apex-font-display)', fontSize: 12, lineHeight: '20px',
+          color: 'var(--apex-ink-900)'
+        }}>APEX · FOCUS MODE</span>
         {/* Same top-right controls as the main title bar — fullscreen covers
             it, so theme / exit-fullscreen / IDE must live here too. */}
-        <div className="cth-titlebar-nodrag" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div className="apex-titlebar-nodrag" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             onClick={toggleRoster}
             title={rosterCollapsed ? t('fullscreenTerminal.showAgentList') : t('fullscreenTerminal.hideAgentList')}
@@ -322,10 +322,10 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
               width: 28, height: 28, padding: 0,
               // Pressed-in when collapsed, so the rail's absence reads as a state
               // this button is holding rather than something that broke.
-              background: rosterCollapsed ? 'var(--cth-lemon)' : 'var(--cth-paper-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: rosterCollapsed ? 'var(--apex-lemon)' : 'var(--apex-paper-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               border: 'none', borderRadius: 2, cursor: 'pointer',
-              color: rosterCollapsed ? 'var(--cth-ink-900)' : 'var(--cth-ink-900)'
+              color: rosterCollapsed ? 'var(--apex-ink-900)' : 'var(--apex-ink-900)'
             }}
           >
             <Icon name="sidebar" size={1} style={{ width: 16, height: 16 }} />
@@ -333,7 +333,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
           <button
             onClick={() => {
               const next = toggleAppTheme();
-              void window.cth.updateConfig({ terminalTheme: next });
+              void window.apex.updateConfig({ terminalTheme: next });
               // Focus mode has its OWN theme button, so notifying only from the
               // title-bar toggle meant a flip made from in here never reached a
               // running TUI. Both entry points must tell them.
@@ -344,30 +344,30 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               width: 28, height: 28, padding: 0,
-              background: 'var(--cth-paper-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: 'var(--apex-paper-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               border: 'none', borderRadius: 2, cursor: 'pointer',
-              color: 'var(--cth-ink-900)', fontSize: 13, lineHeight: 1
+              color: 'var(--apex-ink-900)', fontSize: 13, lineHeight: 1
             }}
           >
             {appThemeNow === 'dark' ? '☀' : '☾'}
           </button>
           {/* Settings — the main title bar has it, so fullscreen must too:
               anything reachable in one mode and not the other is a trap. Uses
-              App's existing `cth:open-settings` event rather than a new store
+              App's existing `apex:open-settings` event rather than a new store
               action, because this overlay is not a child of App. */}
           <button
-            className="cth-settings-btn"
-            onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
+            className="apex-settings-btn"
+            onClick={() => window.dispatchEvent(new CustomEvent('apex:open-settings'))}
             title="Settings"
             aria-label="Settings"
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               width: 28, height: 28, padding: 0,
-              background: 'var(--cth-paper-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: 'var(--apex-paper-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               border: 'none', borderRadius: 2, cursor: 'pointer',
-              color: 'var(--cth-ink-900)'
+              color: 'var(--apex-ink-900)'
             }}
           >
             <svg
@@ -386,10 +386,10 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               width: 28, height: 28, padding: 0,
-              background: 'var(--cth-paper-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: 'var(--apex-paper-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               border: 'none', borderRadius: 2, cursor: 'pointer',
-              color: 'var(--cth-ink-900)'
+              color: 'var(--apex-ink-900)'
             }}
           >
             <Icon name="minimize" size={1} style={{ width: 16, height: 16 }} />
@@ -412,21 +412,21 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
         <aside style={{
           width: SIDEBAR_WIDTH, flexShrink: 0,
           display: 'flex', flexDirection: 'column',
-          background: 'var(--cth-cream-200)',
-          borderRight: '1px solid var(--cth-ink-300)'
+          background: 'var(--apex-cream-200)',
+          borderRight: '1px solid var(--apex-ink-300)'
         }}>
-          <div style={{ padding: 8, borderBottom: '1px solid var(--cth-ink-300)' }}>
+          <div style={{ padding: 8, borderBottom: '1px solid var(--apex-ink-300)' }}>
             <button
               onClick={() => setAddAgentOpen(true)}
               title={t('fullscreenTerminal.addAgent')}
               style={{
                 width: '100%', height: 32,
-                background: 'var(--cth-cream-100)',
+                background: 'var(--apex-cream-100)',
                 border: 'none',
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-                fontFamily: 'var(--cth-font-ui)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+                fontFamily: 'var(--apex-font-ui)',
                 fontSize: 'clamp(14px, 0.7vw, 15px)',
-                color: 'var(--cth-ink-900)',
+                color: 'var(--apex-ink-900)',
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
                 cursor: 'pointer'
               }}
@@ -435,7 +435,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
             </button>
           </div>
 
-          <div className="cth-scroll-hidden" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '6px 0' }}>
+          <div className="apex-scroll-hidden" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '6px 0' }}>
             {/* The god agent runs the floor rather than a checkout, so it gets no
                 repository header — it sits alone at the top of the roster. */}
             {gods.map(a => (
@@ -452,15 +452,15 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
             {groups.map(([repoKey, { label, members }]) => (
               // Repos are the roster's real structure, so they get real
               // separation — a hairline plus air above, not just a label.
-              <div key={repoKey} style={{ marginTop: 16, paddingTop: 10, borderTop: '1px solid var(--cth-ink-300)' }}>
+              <div key={repoKey} style={{ marginTop: 16, paddingTop: 10, borderTop: '1px solid var(--apex-ink-300)' }}>
                 <div
                   title={repoKey}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6,
                     padding: '0 10px 6px',
-                    fontFamily: 'var(--cth-font-display)',
+                    fontFamily: 'var(--apex-font-display)',
                     fontSize: scale.group, lineHeight: 1.5,
-                    color: 'var(--cth-ink-500)'
+                    color: 'var(--apex-ink-500)'
                   }}
                 >
                   {/* Native 16px, never a fraction of it: this is pixel art on
@@ -494,7 +494,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
           {(restorableAgents.length > 0 || autoRestoring) && (
             <div style={{
               flexShrink: 0, padding: 8, display: 'flex', flexDirection: 'column', gap: 6,
-              borderTop: '1px solid var(--cth-ink-300)'
+              borderTop: '1px solid var(--apex-ink-300)'
             }}>
               {autoRestoring && (
                 // Same banner as the floor strip: terminals that open by
@@ -502,10 +502,10 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   padding: '4px 8px',
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-                  color: 'var(--cth-ink-900)',
-                  background: 'var(--cth-status-working)',
-                  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+                  color: 'var(--apex-ink-900)',
+                  background: 'var(--apex-status-working)',
+                  boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                 }}>
                   <Icon name="play" /> restoring your team…
                 </div>
@@ -533,9 +533,9 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: 2,
                         height: 20, padding: '0 2px 0 6px',
-                        fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-                        color: 'var(--cth-ink-700)', background: 'var(--cth-paper-100)',
-                        boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
+                        fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+                        color: 'var(--apex-ink-700)', background: 'var(--apex-paper-100)',
+                        boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)'
                       }}
                     >
                       {a.name}
@@ -546,8 +546,8 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
                         style={{
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                           width: 14, height: 14, padding: 0, lineHeight: 1,
-                          fontFamily: 'var(--cth-font-ui)', fontSize: 11,
-                          color: 'var(--cth-ink-500)', background: 'transparent',
+                          fontFamily: 'var(--apex-font-ui)', fontSize: 11,
+                          color: 'var(--apex-ink-500)', background: 'transparent',
                           border: 'none', cursor: 'pointer'
                         }}
                       >✕</button>
@@ -566,7 +566,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
           padding: 12, gap: 10
         }}>
           {agent.isGod ? (
-            // Michael runs the floor from the command center — its tabs (tasks,
+            // Legend runs the floor from the command center — its tabs (tasks,
             // ask me, triggers, memory, graph…) are the whole point of selecting
             // him, and fullscreen used to drop them for a bare terminal.
             // Column so the panel's `height: 100%` resolves against a definite
@@ -596,7 +596,7 @@ export function FullscreenTerminal({ config }: FullscreenTerminalProps) {
                       if (t.trim().toLowerCase() === '/clear') {
                         updateAgent(agent.id, { contextTokens: 0, contextLimit: undefined, progress: 0 });
                       }
-                      void window.cth.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
+                      void window.apex.historyAdd({ agentId: agent.id, cwd: agent.cwd, text: t });
                     }}
                     onToggleFullscreen={() => setFullscreen(null)}
                     fullscreen
@@ -632,7 +632,7 @@ function ContextBar({ tokens, limit, accent }: { tokens?: number; limit?: number
   const { t } = useTranslation();
   if (tokens === undefined || !limit) return null;
   const pct = Math.max(0, Math.min(100, Math.round((tokens / limit) * 100)));
-  const color = pct >= 85 ? 'var(--cth-coral)' : pct >= 65 ? 'var(--cth-lemon)' : `var(--cth-${accent})`;
+  const color = pct >= 85 ? 'var(--apex-coral)' : pct >= 65 ? 'var(--apex-lemon)' : `var(--apex-${accent})`;
   const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
   return (
     <div
@@ -641,11 +641,11 @@ function ContextBar({ tokens, limit, accent }: { tokens?: number; limit?: number
     >
       <span style={{
         flex: 1, minWidth: 0, height: 3,
-        background: 'var(--cth-ink-100)', overflow: 'hidden'
+        background: 'var(--apex-ink-100)', overflow: 'hidden'
       }}>
         <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: color }} />
       </span>
-      <span style={{ flexShrink: 0, fontSize: 9, color: 'var(--cth-ink-500)' }}>{pct}%</span>
+      <span style={{ flexShrink: 0, fontSize: 9, color: 'var(--apex-ink-500)' }}>{pct}%</span>
     </div>
   );
 }
@@ -725,28 +725,28 @@ function SidebarRow({
         style={{
           width: '100%',
           padding: '6px 8px',
-          background: active ? 'var(--cth-cream-100)' : 'transparent',
+          background: active ? 'var(--apex-cream-100)' : 'transparent',
           border: 'none',
           boxShadow: active
-            ? 'inset 3px 0 0 var(--cth-ink-900), inset 0 0 0 1px var(--cth-ink-100)'
+            ? 'inset 3px 0 0 var(--apex-ink-900), inset 0 0 0 1px var(--apex-ink-100)'
             // Insertion cue on the hovered drop target.
             : drag.overId === agent.id && drag.dragId && drag.dragId !== agent.id
-            ? 'inset 0 2px 0 var(--cth-ink-900)'
+            ? 'inset 0 2px 0 var(--apex-ink-900)'
             : 'none',
           opacity: drag.dragId === agent.id ? 0.4 : 1,
           display: 'flex', alignItems: 'flex-start', gap: 8,
           cursor: drag.dragId ? 'grabbing' : 'grab',
           position: 'relative',
           textAlign: 'left',
-          fontFamily: 'var(--cth-font-ui)', fontSize: 13,
-          color: 'var(--cth-ink-900)',
+          fontFamily: 'var(--apex-font-ui)', fontSize: 13,
+          color: 'var(--apex-ink-900)',
           transition: 'opacity 120ms ease'
         }}
       >
         <div style={{
           width: scale.portrait, height: Math.round(scale.portrait * 1.3), flexShrink: 0,
-          background: `var(--cth-${agent.accent}-light)`,
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+          background: `var(--apex-${agent.accent}-light)`,
+          boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
           // Anchor the sprite's TOP: the portrait is taller than this tile, and
           // bottom-anchoring cropped the head — crop feet, not face (v0.3.4).
           display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
@@ -761,7 +761,7 @@ function SidebarRow({
             <span style={{
               flex: 1, minWidth: 0,
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              fontFamily: 'var(--cth-font-display)',
+              fontFamily: 'var(--apex-font-display)',
               fontSize: scale.name, lineHeight: 1.5
             }}>{agent.name.toUpperCase()}</span>
             {/* Your unsent text outranks the agent's own state here: an idle
@@ -782,9 +782,9 @@ function SidebarRow({
               style={{
                 flexShrink: 0, width: 20, height: 20,
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, lineHeight: 1, color: 'var(--cth-ink-500)',
-                background: notePosition ? 'var(--cth-cream-200)' : 'var(--cth-paper-100)',
-                boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+                fontSize: 12, lineHeight: 1, color: 'var(--apex-ink-500)',
+                background: notePosition ? 'var(--apex-cream-200)' : 'var(--apex-paper-100)',
+                boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
                 cursor: 'pointer'
               }}
             >✎</span>
@@ -797,7 +797,7 @@ function SidebarRow({
           <div style={{
             display: 'flex', alignItems: 'center', gap: 6, minWidth: 0,
             fontSize: Math.max(9, scale.name - 3), lineHeight: 1.4,
-            color: 'var(--cth-ink-500)'
+            color: 'var(--apex-ink-500)'
           }}>
             <span style={{
               flexShrink: 0, maxWidth: '52%',
@@ -824,10 +824,10 @@ function SidebarRow({
                 style={{
                   display: 'flex', gap: 5, alignItems: 'baseline',
                   fontSize: scale.note, lineHeight: 1.35,
-                  color: 'var(--cth-ink-500)'
+                  color: 'var(--apex-ink-500)'
                 }}
               >
-                <span style={{ flexShrink: 0, color: 'var(--cth-ink-300)' }}>•</span>
+                <span style={{ flexShrink: 0, color: 'var(--apex-ink-300)' }}>•</span>
                 {/* Exactly one line per bullet — a wrapping row would make the
                     roster's height jump around as notes are typed. The full
                     text is on hover (title, and the editor beside it). */}
@@ -839,7 +839,7 @@ function SidebarRow({
             {bullets.length === 0 && (
               <span style={{
                 fontSize: scale.note, lineHeight: 1.35,
-                color: 'var(--cth-ink-300)', fontStyle: 'italic'
+                color: 'var(--apex-ink-300)', fontStyle: 'italic'
               }}>no note</span>
             )}
           </div>
@@ -862,17 +862,17 @@ function SidebarRow({
             width: noteWidth,
             zIndex: 450,
             padding: 8,
-            background: 'var(--cth-paper-100)',
-            boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
+            background: 'var(--apex-paper-100)',
+            boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
             boxSizing: 'border-box'
           }}
         >
           <div style={{
             marginBottom: 6,
-            fontFamily: 'var(--cth-font-display)',
+            fontFamily: 'var(--apex-font-display)',
             fontSize: noteLabelSize,
             lineHeight: `${Math.round(noteLabelSize * 1.5)}px`,
-            color: 'var(--cth-ink-700)'
+            color: 'var(--apex-ink-700)'
           }}>PRIVATE NOTE</div>
           {/* A textarea, not an input: the note is a bullet list, so Enter has
               to make a new line rather than doing nothing. autoFocus is safe
@@ -899,16 +899,16 @@ function SidebarRow({
               outline: 'none',
               resize: 'vertical',
               boxSizing: 'border-box',
-              background: 'var(--cth-cream-100)',
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
-              fontFamily: 'var(--cth-font-mono)',
+              background: 'var(--apex-cream-100)',
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)',
+              fontFamily: 'var(--apex-font-mono)',
               fontSize: noteFontSize,
               lineHeight: `${Math.round(noteFontSize * 1.6)}px`,
-              color: 'var(--cth-ink-900)'
+              color: 'var(--apex-ink-900)'
             }}
           />
           <div style={{
-            marginTop: 5, fontSize: 10, color: 'var(--cth-ink-500)'
+            marginTop: 5, fontSize: 10, color: 'var(--apex-ink-500)'
           }}>one line = one bullet · esc to close</div>
         </div>
         </>,
@@ -930,7 +930,7 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
   const openTerminal = async () => {
     setOpenState('opening');
     try {
-      const res = await window.cth.openTerminalAt(agent.worktreePath || agent.cwd);
+      const res = await window.apex.openTerminalAt(agent.worktreePath || agent.cwd);
       setOpenState(res.ok ? 'ok' : 'error');
     } catch { setOpenState('error'); }
     setTimeout(() => setOpenState('idle'), 1500);
@@ -938,11 +938,11 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
 
   /** Kill + archive, mirroring AgentDetailPanel. Confirmed, because it ends a
    *  running process. God is exempt: the floor respawns it immediately, so the
-   *  button would read as "restart Michael" while looking like "close". */
+   *  button would read as "restart Legend" while looking like "close". */
   const onKill = async () => {
     if (!agent.ptyId) return;
     if (!confirm(t('agentDetail.killConfirm', { name: agent.name }))) return;
-    await window.cth.killPty(agent.ptyId);
+    await window.apex.killPty(agent.ptyId);
     disposeTerminal(agent.ptyId);
     // archiveAgent re-homes focus mode to the next agent, and only leaves it when
     // the last one is gone. Hard-nulling here threw that away, which is why
@@ -955,12 +955,12 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
     <div style={{
       display: 'flex', alignItems: 'center', gap: 12,
       padding: '6px 10px',
-      background: 'var(--cth-cream-50)',
-      boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)'
+      background: 'var(--apex-cream-50)',
+      boxShadow: 'inset 0 0 0 1px var(--apex-ink-100)'
     }}>
       <span style={{
-        fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '16px',
-        color: 'var(--cth-ink-900)'
+        fontFamily: 'var(--apex-font-display)', fontSize: 10, lineHeight: '16px',
+        color: 'var(--apex-ink-900)'
       }}>{agent.name.toUpperCase()}</span>
       {/* Edit belongs with the NAME, not with the action cluster on the right:
           it changes who this agent is, and the right-hand group is things you do
@@ -970,7 +970,7 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
       {!agent.isGod && (
         <PixelButton variant="secondary" size="sm" onClick={onEdit}>
           <span
-            className="cth-tip cth-tip-left cth-tip-wrap"
+            className="apex-tip apex-tip-left apex-tip-wrap"
             data-tip={`Edit ${agent.name}: their name and face, which engine they run on, and the briefing that tells them what they are for.`}
             aria-label={`Edit ${agent.name}`}
             style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 0 }}
@@ -980,12 +980,12 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
         </PixelButton>
       )}
       <span style={{
-        fontSize: 12, color: 'var(--cth-ink-500)',
+        fontSize: 12, color: 'var(--apex-ink-500)',
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         maxWidth: 300
       }}>{agent.cwd}</span>
       <span style={{
-        fontSize: 12, color: 'var(--cth-ink-700)',
+        fontSize: 12, color: 'var(--apex-ink-700)',
         fontStyle: 'italic'
       }}>“{agent.description}”</span>
       <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -996,7 +996,7 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
             sidebar rather than the one filling the screen. */}
         <PixelButton variant="secondary" size="sm" onClick={() => useStore.getState().setIdeOpen(true, agent.id)}>
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={t('fullscreenTerminal.ideTip', { name: agent.name })}
             aria-label={t('fullscreenTerminal.openIdeAria')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
@@ -1004,15 +1004,15 @@ function Header({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
             <Icon name="code" /> {t('commandCenter.ide')}
           </span>
         </PixelButton>
-        {/* Voice toggle is ALWAYS reachable in fullscreen — it controls Michael (the
+        {/* Voice toggle is ALWAYS reachable in fullscreen — it controls Legend (the
             god orchestrator) globally, not the agent in view, so users can start a
             voice session even while a worker's terminal fills the screen. The cost
-            HUD stays Michael-only (it belongs to his card). */}
-        <RealtimeMichaelToggle />
+            HUD stays Legend-only (it belongs to his card). */}
+        <RealtimeLegendToggle />
         {agent.isGod && <CostHud compact />}
         <PixelButton variant="secondary" size="sm" onClick={openTerminal} disabled={openState === 'opening'}>
           <span
-            className="cth-tip cth-tip-wrap"
+            className="apex-tip apex-tip-wrap"
             data-tip={t('fullscreenTerminal.openTerminalTip', { cwd: agent.worktreePath || agent.cwd })}
             aria-label={t('fullscreenTerminal.openTerminalAria')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}

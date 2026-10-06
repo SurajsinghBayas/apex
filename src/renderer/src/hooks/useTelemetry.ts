@@ -116,7 +116,7 @@ export function useFleetTelemetry(): FleetTelemetry {
     };
 
     // Backfill from the snapshot (we missed the pushes before mount).
-    window.cth.telemetrySnapshot?.().then((snap) => {
+    window.apex.telemetrySnapshot?.().then((snap) => {
       if (!alive || !snap) return;
       for (const s of snap.usage ?? []) foldUsage(s as AgentUsageSample);
       const tools: Record<string, string> = {};
@@ -127,11 +127,11 @@ export function useFleetTelemetry(): FleetTelemetry {
       setLastTool((prev) => ({ ...tools, ...prev }));
     }).catch(() => { /* collector not up — empty grid */ });
 
-    const offEvent = window.cth.onTelemetryEvent?.((e: TelemetryEvent) => {
+    const offEvent = window.apex.onTelemetryEvent?.((e: TelemetryEvent) => {
       if (e.kind === 'usage') foldUsage(e.sample);
       else if (e.kind === 'tool_result') setLastTool((prev) => ({ ...prev, [e.span.agentId]: e.span.tool }));
     });
-    const offBreaker = window.cth.onBreakerState?.((s: BreakerState) => {
+    const offBreaker = window.apex.onBreakerState?.((s: BreakerState) => {
       setBreakers((prev) => ({ ...prev, [s.agentId]: s }));
     });
 
@@ -151,11 +151,11 @@ export function useAgentSpans(agentId: string): ToolSpan[] {
   useEffect(() => {
     let alive = true;
     setSpans([]);
-    window.cth.telemetrySpans?.(agentId).then((s) => {
+    window.apex.telemetrySpans?.(agentId).then((s) => {
       if (alive && Array.isArray(s)) setSpans(s as ToolSpan[]);
     }).catch(() => { /* none yet */ });
 
-    const off = window.cth.onTelemetryEvent?.((e: TelemetryEvent) => {
+    const off = window.apex.onTelemetryEvent?.((e: TelemetryEvent) => {
       if (e.kind === 'tool_result' && e.span.agentId === agentId) {
         setSpans((prev) => [...prev, e.span].slice(-200));
       } else if (e.kind === 'api_error' && e.agentId === agentId) {

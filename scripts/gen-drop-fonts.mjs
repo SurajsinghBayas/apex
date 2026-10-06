@@ -12,8 +12,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FILES = {
-  inter: 'src/renderer/src/assets/fonts/inter-latin-var.woff2',
-  jetbrainsMono: 'src/renderer/src/assets/fonts/jetbrains-mono-latin-var.woff2'
+  sans: 'src/renderer/src/assets/fonts/barlow-latin-500.woff2',
+  mono: 'src/renderer/src/assets/fonts/ibm-plex-mono-latin-500.woff2'
 };
 
 const b64 = Object.fromEntries(
@@ -31,17 +31,16 @@ const out = `/**
  * Google Fonts fetch, nothing to hang on a blocked fonts.googleapis.com.
  *
  * Generated from the SAME woff2 the app ships:
- *   - Inter    → src/renderer/src/assets/fonts/inter-latin-var.woff2 (drop --font-sans; substitutes Geist)
- *   - JetBrains Mono → …/jetbrains-mono-latin-var.woff2 (drop --font-mono, exact)
- * Both are variable (one file spans weight 400–700). Regenerate with
- * scripts/gen-drop-fonts.mjs if the woff2 change. Do not hand-edit the base64.
+ *   - Barlow 500 → src/renderer/src/assets/fonts/barlow-latin-500.woff2 (drop --font-sans; substitutes Geist)
+ *   - IBM Plex Mono 500 → …/ibm-plex-mono-latin-500.woff2 (drop --font-mono, exact)
+ * Regenerate with scripts/gen-drop-fonts.mjs if the woff2 change. Do not hand-edit the base64.
  */
 
 export const DROP_FONT_WOFF2_BASE64 = {
-  inter: '${b64.inter}',
-  jetbrainsMono: '${b64.jetbrainsMono}'
+  sans: '${b64.sans}',
+  mono: '${b64.mono}'
 } as const;
 `;
 
 writeFileSync('src/shared/dropFonts.ts', out);
-console.log('wrote src/shared/dropFonts.ts (inter %d + jbm %d base64 chars)', b64.inter.length, b64.jetbrainsMono.length);
+console.log('wrote src/shared/dropFonts.ts (sans %d + mono %d base64 chars)', b64.sans.length, b64.mono.length);

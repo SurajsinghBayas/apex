@@ -11,11 +11,11 @@ favicon.type = 'image/png';
 favicon.href = brandLogo;
 document.head.appendChild(favicon);
 
-const splashMark = document.querySelector('#cth-splash .mk');
+const splashMark = document.querySelector('#apex-splash .mk');
 if (splashMark) {
   const img = document.createElement('img');
   img.src = brandLogo;
-  img.alt = 'Munder Difflin';
+  img.alt = 'Apex';
   img.style.cssText = 'height:56px;width:auto;display:block';
   splashMark.replaceWith(img);
 }

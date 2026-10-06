@@ -1,8 +1,8 @@
 /**
- * Realtime Michael — voice toggle + live state indicator (card rt-3, Phase 1).
+ * Realtime Legend — voice toggle + live state indicator (card rt-3, Phase 1).
  *
- * A reusable mic button for the god/orchestrator agent ("Michael"). It consumes the
- * already-built `useRealtimeMichael()` voice-loop hook (a shared module-level singleton —
+ * A reusable mic button for the god/orchestrator agent ("Legend"). It consumes the
+ * already-built `useRealtimeLegend()` voice-loop hook (a shared module-level singleton —
  * see realtime/session.ts) and exposes a single start/stop control plus a live indicator
  * of the loop's status.
  *
@@ -14,7 +14,7 @@
  * Click behaviour: status==='off' → connect(); anything else → disconnect().
  *
  * Rendered in two places (AgentCard for the god card, FullscreenTerminal header when
- * Michael is fullscreen). It is intentionally state-only / hook-only so both can mount it.
+ * Legend is fullscreen). It is intentionally state-only / hook-only so both can mount it.
  */
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { PixelButton } from './PixelButton';
 import { Icon } from './Icon';
 import { useStore } from '@/store/store';
-import { useRealtimeMichael, type RealtimeStatus } from '@/realtime/session';
+import { useRealtimeLegend, type RealtimeStatus } from '@/realtime/session';
 
 /** Per-status presentation: button variant, SHORT label, dot color, and (optional)
  *  animation for the live-state indicator dot. Maps hook.status → visuals.
@@ -45,50 +45,50 @@ const STATE_VIEW: Record<
   off: {
     variant: 'secondary',
     labelKey: 'realtimeToggle.talk',
-    dot: 'var(--cth-ink-300)',
+    dot: 'var(--apex-ink-300)',
     helpKey: 'realtimeToggle.helpOff'
   },
   connecting: {
     variant: 'secondary',
     labelKey: 'realtimeToggle.connecting',
-    dot: 'var(--cth-lemon)',
-    anim: 'cth-blink 700ms steps(2, end) infinite',
+    dot: 'var(--apex-lemon)',
+    anim: 'apex-blink 700ms steps(2, end) infinite',
     helpKey: 'realtimeToggle.helpConnecting'
   },
   listening: {
     variant: 'primary',
     labelKey: 'realtimeToggle.listening',
-    dot: 'var(--cth-mint)',
-    anim: 'cth-pulse 1000ms steps(2, end) infinite',
+    dot: 'var(--apex-mint)',
+    anim: 'apex-pulse 1000ms steps(2, end) infinite',
     helpKey: 'realtimeToggle.helpListening',
-    activeBg: 'var(--cth-mint)'
+    activeBg: 'var(--apex-mint)'
   },
   responding: {
     variant: 'primary',
     labelKey: 'realtimeToggle.speaking',
-    dot: 'var(--cth-sky)',
-    anim: 'cth-pulse 600ms steps(2, end) infinite',
+    dot: 'var(--apex-sky)',
+    anim: 'apex-pulse 600ms steps(2, end) infinite',
     helpKey: 'realtimeToggle.helpSpeaking',
-    activeBg: 'var(--cth-sky)'
+    activeBg: 'var(--apex-sky)'
   },
   working: {
     variant: 'destructive',
     labelKey: 'realtimeToggle.working',
-    dot: 'var(--cth-coral)',
-    anim: 'cth-blink 500ms steps(2, end) infinite',
+    dot: 'var(--apex-coral)',
+    anim: 'apex-blink 500ms steps(2, end) infinite',
     helpKey: 'realtimeToggle.helpWorking'
   }
 };
 
-export interface RealtimeMichaelToggleProps {
+export interface RealtimeLegendToggleProps {
   /** Compact form for the fullscreen header / tight rows — hides the text label. */
   compact?: boolean;
 }
 
-export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggleProps) {
+export function RealtimeLegendToggle({ compact = false }: RealtimeLegendToggleProps) {
   const { t } = useTranslation();
   const hasOpenAiKey = useStore((s) => s.hasOpenAiKey);
-  const { status, error, connect, disconnect } = useRealtimeMichael();
+  const { status, error, connect, disconnect } = useRealtimeLegend();
   // Measured viewport coords, not a CSS offset. The agent dock clips its
   // children, so a popover positioned inside the card gets sliced at the card's
   // edge no matter how it is anchored — which is exactly what happened. A portal
@@ -120,7 +120,7 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
   };
 
   // Jump straight to the tab that holds the key. App owns the Settings modal's
-  // open state, so this goes through the `cth:` window-event convention rather
+  // open state, so this goes through the `apex:` window-event convention rather
   // than threading a callback down through AgentCard/FullscreenTerminal.
   // Target is VOICE, not Agents & Models: the key is settable in both, but only
   // one of them explains what it is for.
@@ -128,7 +128,7 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
     e.stopPropagation();
     setHint(null);
     window.dispatchEvent(
-      new CustomEvent('cth:open-settings', { detail: { section: 'Voice' } })
+      new CustomEvent('apex:open-settings', { detail: { section: 'Voice' } })
     );
   };
 
@@ -186,7 +186,7 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
   return (
     <span
       title={title}
-      className="cth-titlebar-nodrag"
+      className="apex-titlebar-nodrag"
       // minWidth:0 is what actually stops the overflow: without it this inline-flex
       // keeps its max-content width and pushes past the card's edge no matter what
       // the label inside does.
@@ -202,7 +202,7 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
         // Live mic → a clear accent fill (mint listening / sky speaking) so the
         // active button never reads as a flat black primary. Skipped when disabled
         // (no key) and when off/connecting, so those states are untouched.
-        style={!noKey && view.activeBg ? { background: view.activeBg, color: 'var(--cth-ink-900)' } : undefined}
+        style={!noKey && view.activeBg ? { background: view.activeBg, color: 'var(--apex-ink-900)' } : undefined}
       >
         <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
           {/* Live-state indicator dot — color + animation reflect the loop status. */}
@@ -212,14 +212,14 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
               width: 6,
               height: 6,
               flexShrink: 0,
-              background: noKey ? 'var(--cth-ink-300)' : view.dot,
-              boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+              background: noKey ? 'var(--apex-ink-300)' : view.dot,
+              boxShadow: 'inset 0 0 0 1px var(--apex-ink-300)',
               animation: noKey ? 'none' : view.anim
             }}
           />
           <Icon name="mic" />
           {!compact && (
-            <span style={{ fontFamily: 'var(--cth-font-ui)' }}>
+            <span style={{ fontFamily: 'var(--apex-font-ui)' }}>
               {noKey ? t('realtimeToggle.talk') : t(view.labelKey)}
             </span>
           )}
@@ -267,15 +267,15 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
                 flexDirection: 'column',
                 gap: 5,
                 boxSizing: 'border-box',
-                background: 'var(--cth-paper-100)',
+                background: 'var(--apex-paper-100)',
                 // Matches the note editor's portalled popover: hairline + a hard
                 // drop shadow, so it reads as floating above the dock rather than
                 // as part of whichever card it happens to cover.
-                boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
-                fontFamily: 'var(--cth-font-ui)',
+                boxShadow: 'inset 0 0 0 1.5px var(--apex-ink-500), 4px 4px 0 rgba(26,19,32,0.25)',
+                fontFamily: 'var(--apex-font-ui)',
                 fontSize: 11,
                 lineHeight: '15px',
-                color: 'var(--cth-ink-900)',
+                color: 'var(--apex-ink-900)',
                 textAlign: 'left',
                 whiteSpace: 'normal'
               }}
@@ -287,8 +287,8 @@ export function RealtimeMichaelToggle({ compact = false }: RealtimeMichaelToggle
                 style={{
                   border: 'none', background: 'none', padding: 0, cursor: 'pointer',
                   alignSelf: 'flex-start',
-                  fontFamily: 'var(--cth-font-ui)', fontSize: 11, lineHeight: '15px',
-                  color: 'var(--cth-ink-900)', textDecoration: 'underline'
+                  fontFamily: 'var(--apex-font-ui)', fontSize: 11, lineHeight: '15px',
+                  color: 'var(--apex-ink-900)', textDecoration: 'underline'
                 }}
               >
                 {t('realtimeToggle.setItUpNow')}

@@ -63,7 +63,12 @@ const SHIPPED = {
     ["openai/gpt-5-mini", "GPT-5 mini (OpenAI)"],
     ["openrouter/anthropic/claude-sonnet-4.5", "Claude Sonnet 4.5 (OpenRouter)"],
     ["google/gemini-2.5-pro", "Gemini 2.5 Pro (Google)"],
-    ["local/llama3", "Local · OpenAI-compatible (set base-URL)"]
+    ["local/llama3", "Local · OpenAI-compatible (set base-URL)"],
+    ["mantle/deepseek.v3.2", "DeepSeek V3.2 (Mantle)"],
+    ["mantle/moonshotai.kimi-k2.5", "Kimi K2.5 (Mantle)"],
+    ["mantle/qwen.qwen3-235b-a22b-2507", "Qwen3 235B (Mantle)"],
+    ["mantle/google.gemma-3-27b-it", "Gemma 3 27B (Mantle)"],
+    ["mantle/deepseek.v3.1", "DeepSeek V3.1 (Mantle)"]
   ],
   crush: [
     [undefined, "Crush default (config)"],
